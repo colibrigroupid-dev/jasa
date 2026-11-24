@@ -1936,9 +1936,11 @@
     const bazaKr = pak[500] ? 500 : klyuchi[0], za500 = +pak[bazaKr] / bazaKr;
     const kT = (kr) => { const t = kr * za500; return '≈ ' + tng(t >= 1000 ? okr(t) : Math.round(t / 10) * 10); };
     const dejstviya = [['Пост с картинкой', p1], ['Пост с тремя вариантами картинки', p3], ['Афиша или карусель', cena('afisha')], ['Сценарий рилса или план на неделю', cena('rils')], ['Ещё одна картинка', cena('image')]].concat(S.ceny.video && S.ceny.video['720p'] ? [['Видео 5 секунд', +S.ceny.video['720p']]] : [], S.ceny.kino && S.ceny.kino.razbor ? [['Разбор сценария кино', +S.ceny.kino.razbor]] : []);
-    const gostPostov = Math.floor(gostKr() / p1);
+    // 24.11: наклейка подарка — только гостю и по тому, что у него осталось: цел — «N кр в подарок», частично — «Осталось N кр», ноль — нет
+    const ostKr = S.me && S.me.guest ? Math.floor(+S.me.kredity || 0) : 0, ostPostov = Math.floor(ostKr / p1);
+    const nakleika = ostKr < 1 ? '' : `<span class="stik cn-stik"><b>${ostKr >= gostKr() ? gostKr() + ' кр в подарок' : 'Осталось ' + ostKr + ' кр'}</b><small>${ostPostov >= 1 ? `хватит на ${ostPostov} ${postSl(ostPostov)} с картинкой` : 'на пост не хватит'}</small></span>`;
     main.innerHTML = `<div class="cn">
-      <div class="cn-top"><h1>Цены</h1><span class="stik cn-stik"><b>${gostKr()} кр в подарок</b><small>хватит на ${gostPostov} ${postSl(gostPostov)} с картинкой</small></span></div>
+      <div class="cn-top"><h1>Цены</h1>${nakleika}</div>
       <p class="cn-lead">Выберите, кто вы, — покажем ваш месяц в тенге.</p>
       <div class="cn-kto" role="group" aria-label="Кто вы">${MESYAC.map((m) => `<button type="button" class="chip ${m.kod === kto ? 'on' : ''}" data-kto="${m.kod}" aria-pressed="${m.kod === kto}">${esc(m.chip)}</button>`).join('')}<button type="button" class="chip ${kto === 'svoj' ? 'on' : ''}" data-kto="svoj" aria-pressed="${kto === 'svoj'}">Другое: посчитать самому</button></div>
       <div class="cn-pan" id="cnpan">${panel()}</div>
