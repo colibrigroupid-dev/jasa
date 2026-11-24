@@ -725,8 +725,8 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .shell,.mhead,.tabbar{position:relative;z-index:1}
 .shell{position:relative}
 .mob .mhead{background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.mob .tabbar{background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-:root[data-theme="dark"] .mob .tabbar{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+/* 24.11: меню непрозрачное — сквозь 92 % просвечивали крупные цены и заголовки */
+.mob .tabbar{background:var(--surface)}
 
 /* --- типографика --- */
 body{font-size:var(--fs-text);line-height:1.5}
@@ -1241,6 +1241,9 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .mob .cn-stik small{font-size:11px}
 .cn-lead{font-size:var(--fs-lead);color:var(--text);margin:16px 0 14px}
 .cn-kto{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+/* 24.11: невыбранный вариант — с фоном карточки и рамкой ≥ 3:1 к странице; раньше почти сливался с фоном */
+.cn-kto .chip:not(.on){background:var(--surface);border-color:color-mix(in srgb,var(--ink) 52%,var(--bg));color:var(--ink)}
+.vhod-v-pole .mh-in{display:none}
 .cn-pan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .mob .cn-pan{grid-template-columns:minmax(0,1fr);gap:12px}
 .cn-mes,.cn-rek{border-radius:var(--r);padding:22px;border:1px solid var(--line-soft);box-shadow:var(--shadow);min-width:0}

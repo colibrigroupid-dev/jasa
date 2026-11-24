@@ -264,7 +264,7 @@
     const c = Math.floor(+S.credits || 0);
     const guest = S.me && S.me.guest, ph = guest ? postovHvatit() : 0;   // S.me приходит после запуска, поэтому цены и кошельки к этому мигу уже объявлены
     const sig = slot + c + (guest ? 'g' + ph : '') + UI(); if (headSig === sig) return; headSig = sig;
-    h.innerHTML = slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? 'Подарок: ' + gostKr() + ' кредитов один раз, без входа. Пост с картинкой — до ' + priceOf('post') + ' кр' : 'Ваши кредиты'}">${guest && ph >= 1 ? ph + ' ' + postSl(ph) + ' · 0 ₸' : c + ' кр' + (guest ? '<small>сегодня</small>' : '')}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
+    h.innerHTML = slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? podarokFraza() + ', один раз.' : 'Ваши кредиты'}">${guest && ph >= 1 ? c + ' кр · ' + ph + ' ' + postSl(ph) : c + ' кр'}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
   }
   document.addEventListener('click', (e) => { if (e.target.closest('#mhelp')) { const f = $('#fab'); if (f) f.click(); } });
   // Первый вход: один экран «Выберите язык», пока не выбран — приложение не показываем. Язык влияет на тексты результатов, кнопки пока русские.
@@ -285,6 +285,7 @@
     const h = (location.hash || '#/sozdat').replace('#/', '').split('?')[0];
     const fn = routes[h] || sozdat;
     openSec(routes[h] ? h : 'sozdat');
+    document.documentElement.classList.remove('vhod-v-pole');   // признак экрана «Создать»: на других экранах вход — в шапке
     drawNav(); drawHead();
     overlays.slice().forEach((o) => o.close()); syncOverlays();
     if (S.voiceAbort) S.voiceAbort();
@@ -403,9 +404,13 @@
       // «закончились» — только при нуле; остаток есть — честно, сколько осталось (находка шлифовки 15.11)
       const ost = Math.floor(d), vhodT = 'Войдите через Telegram: ' + trialFraza() + '.';
       $('#cwarntx').textContent = gostKonec ? (ost >= 1 ? `Осталось ${ost} кр — ${S.tip === 'post' ? 'на пост не хватит' : 'нужно до ' + p + ' кр'}. ${vhodT}` : `Подарочные ${gostKr()} кредитов закончились. ${vhodT}`) : vne ? `С подписки ${(TIPS_SHORT[S.tip] || 'это').toLowerCase()} не идёт: нужно до ${p} личных кр, у вас ${Math.floor(d)}` : `Не хватает: нужно до ${p} кр, у вас ${Math.floor(d)}`;
-      $('#go').firstChild.textContent = gostKonec ? 'Войти ' : low ? 'Пополнить ' : 'Сделать ';
-      $('#go').classList.toggle('low', low);
-      $('#price').style.display = low ? 'none' : '';
+      // 24.11: у гостя одно «Войти» на экране. Поле пустое — вход в шапке, кнопка поля «Сделать» (вход она и не открывала); набран
+      // запрос, на который не хватает, — вход в кнопке поля с объяснением, в шапке прячем
+      const vhodVPole = !!gostKonec && has, nehvat = low && (has || !gostKonec);
+      document.documentElement.classList.toggle('vhod-v-pole', vhodVPole);
+      $('#go').firstChild.textContent = vhodVPole ? 'Войти ' : nehvat ? 'Пополнить ' : 'Сделать ';
+      $('#go').classList.toggle('low', nehvat);
+      $('#price').style.display = nehvat ? 'none' : '';
       $$('#tips .chip[data-tip] .cp').forEach((c) => { c.textContent = priceOf(c.parentElement.dataset.tip); });
       $$('#sg [data-sgp]').forEach((c) => { c.textContent = 'до ' + priceOf(c.dataset.sgp) + ' кр'; });
       const st = $('#stik');   // наклейка: на сколько постов с картинкой хватает прямо сейчас — в постах, не в кредитах
