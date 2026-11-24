@@ -44,7 +44,7 @@ header.night{background:var(--night);border-color:transparent}header.night .logo
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 1.3rem var(--disp);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
 .logo i{width:28px;height:28px;border-radius:9px;background:var(--ink);position:relative}.logo i::after{content:"";position:absolute;left:8px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
-header nav{display:flex;gap:22px;font-size:.95rem;color:var(--muted)}header nav a{text-decoration:none}header nav a:hover{color:var(--ink)}
+header nav{display:flex;gap:22px;margin-left:clamp(28px,3vw,40px);white-space:nowrap;font-size:.95rem;color:var(--muted)}/* отступ от логотипа: свободное место забирает margin-left:auto переключателя языка, без своего отступа меню стояло вплотную (24.11) */@media (max-width:1000px){header nav{gap:14px}}header nav a{text-decoration:none}header nav a:hover{color:var(--ink)}
 /* hero */
 .hero{padding:clamp(56px,8vw,110px) 0 clamp(56px,7vw,96px);background:var(--night);color:var(--night-text);position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 560px at 10% -10%,var(--glow-2),transparent 62%),radial-gradient(820px 560px at 100% 110%,var(--glow-1),transparent 62%)}
