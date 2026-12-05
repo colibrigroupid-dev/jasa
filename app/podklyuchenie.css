@@ -1,13 +1,13 @@
 /* Страница согласия MCP (app/podklyuchenie.html). Токены — как в кабинете (app/styles.css), шрифт — системный:
    страница не ходит на чужие адреса. dizajn-ux 15.11.2026. */
 :root{
-  --bg:#F4EFE4;--surface:#FFFDF8;--surface-2:#F6F1E6;--line:#DCD4C4;--ink:#15192A;--text:#1F2435;--muted:#575D6E;
+  --bg:#F5F1E8;--surface:#FFFDF8;--surface-2:#F6F1E6;--line:#DCD4C4;--ink:#15192A;--text:#1F2435;--muted:#575D6E;
   --accent:#FF4D1F;--accent-ink:#111111;--accent-text:#B33208;--ok:#149A74;--ok-soft:#DCF3E9;--bad:#D8402C;
   --r:22px;--r-sm:14px;--ui:"Noto Sans",-apple-system,"system-ui","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#12151E;--surface:#1B2029;--surface-2:#232937;--line:#343C4E;--ink:#F5F1E8;--text:#E6E2D9;--muted:#A6AAB9;
+  --bg:#15192A;--surface:#20263A;--surface-2:#283048;--line:#3B4560;--ink:#F5F1E8;--text:#E6E2D9;--muted:#A6AAB9;
   --accent-ink:#141414;--accent-text:#FF9A72;--ok:#3BCB9A;--ok-soft:#173A2F;--bad:#FF6B5A;color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -19,8 +19,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.5 var(
 .pk{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;min-height:100dvh}
 .pk-shapka{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pk-logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em;color:var(--ink)}
-.pk-logo i{width:24px;height:24px;border-radius:7px;background:var(--ink);display:inline-grid;place-items:center}
-.pk-logo i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.pk-logo .znak{display:block;height:34px;width:auto}
 .pk-yaz{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
 .pk-yaz button{min-width:44px;min-height:40px;border:0;border-radius:999px;background:none;font:600 .82rem/1 var(--ui);color:var(--muted);cursor:pointer}
 .pk-yaz button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}

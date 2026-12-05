@@ -145,7 +145,7 @@
   const nextSwitch = () => { const d = new Date(); const t = new Date(d); t.setMinutes(0, 0, 0); t.setHours(isEvening(d) && d.getHours() >= EVE_FROM ? 24 + EVE_TO : (isEvening(d) ? EVE_TO : EVE_FROM)); return t.getTime(); };
   const autoTheme = () => (isEvening() || (TG && TG.colorScheme === 'dark')) ? 'dark' : 'light';
   function currentTheme() { const m = store.get('themeManual', null); return m && m.until > Date.now() ? m.t : autoTheme(); }
-  function applyTheme() { const t = currentTheme(); document.documentElement.dataset.theme = t; const mc = $('meta[name=theme-color]'); if (mc) mc.content = t === 'dark' ? '#12151E' : '#F4EFE4'; if (TG) { try { const c = t === 'dark' ? '#12151E' : '#F4EFE4'; TG.setHeaderColor && TG.setHeaderColor(c); TG.setBackgroundColor && TG.setBackgroundColor(c); TG.setBottomBarColor && TG.setBottomBarColor(t === 'dark' ? '#1B2029' : '#FFFDF8'); } catch (e) { /* старый клиент */ } } }
+  function applyTheme() { const t = currentTheme(); document.documentElement.dataset.theme = t; const mc = $('meta[name=theme-color]'); if (mc) mc.content = t === 'dark' ? '#15192A' : '#F5F1E8'; if (TG) { try { const c = t === 'dark' ? '#15192A' : '#F5F1E8'; TG.setHeaderColor && TG.setHeaderColor(c); TG.setBackgroundColor && TG.setBackgroundColor(c); TG.setBottomBarColor && TG.setBottomBarColor(t === 'dark' ? '#20263A' : '#FFFDF8'); } catch (e) { /* старый клиент */ } } }
   applyTheme();
   setInterval(applyTheme, 60000);   // вкладка открыта на закате — слой переключается сам
   document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(); });
@@ -260,7 +260,7 @@
   function drawHead() {
     const h = $('#mhead'); if (!h) return;
     const name = S.brandName || (S.brend && S.brend.name) || '';
-    const slot = (S.brandId || S.brend) && name ? `<a class="mh-proj" id="mproj" href="#/brend"><span class="av">${esc(name.trim().charAt(0).toUpperCase())}</span><span class="n">${esc(name)}</span></a>` : `<a class="mh-proj" id="mproj" href="#/sozdat"><span class="av logo"></span><span class="n">JASA</span></a>`;
+    const slot = (S.brandId || S.brend) && name ? `<a class="mh-proj" id="mproj" href="#/brend"><span class="av">${esc(name.trim().charAt(0).toUpperCase())}</span><span class="n">${esc(name)}</span></a>` : `<a class="mh-proj" id="mproj" href="#/sozdat"><span class="av logo"><img class="znachok" src="/app/jasa-znachok.svg" alt="" width="32" height="32"></span><span class="n">JASA</span></a>`;
     const c = Math.floor(+S.credits || 0);
     const guest = S.me && S.me.guest, ph = guest ? postovHvatit() : 0;   // S.me приходит после запуска, поэтому цены и кошельки к этому мигу уже объявлены
     const sig = slot + c + (guest ? 'g' + ph : '') + UI(); if (headSig === sig) return; headSig = sig;
@@ -274,7 +274,7 @@
     Promise.race([S.meP, new Promise((r) => setTimeout(r, 1500))]).then(() => {
       if (store.get('yazyk', null) || S.yazykChosen || $('#langfirst')) return;
       const m = document.createElement('div'); m.id = 'langfirst'; m.className = 'lf'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'lft');
-      m.innerHTML = `<div class="lf-in"><span class="logo"><span class="mark"></span>JASA</span><h1 id="lft">Выберите язык</h1><p class="lf-sub">Тілді таңдаңыз · Choose a language</p><div class="lf-btns">${Object.entries(LANG_LABEL).map(([k, v]) => `<button type="button" data-l="${k}">${v}<small>${({ ru: 'тексты и меню по-русски', kz: 'мәтіндер қазақша, мәзір әзірге орысша', en: 'texts in English, menu in Russian for now' })[k]}</small></button>`).join('')}</div></div>`;
+      m.innerHTML = `<div class="lf-in"><span class="logo" role="img" aria-label="JASA"><img class="znak znak-s" src="/app/jasa-znak.svg" alt="" width="91" height="45"><img class="znak znak-t" src="/app/jasa-znak-temnyj.svg" alt="" width="91" height="45"></span><h1 id="lft">Выберите язык</h1><p class="lf-sub">Тілді таңдаңыз · Choose a language</p><div class="lf-btns">${Object.entries(LANG_LABEL).map(([k, v]) => `<button type="button" data-l="${k}">${v}<small>${({ ru: 'тексты и меню по-русски', kz: 'мәтіндер қазақша, мәзір әзірге орысша', en: 'texts in English, menu in Russian for now' })[k]}</small></button>`).join('')}</div></div>`;
       const lock = { close() { /* выбор обязателен: закрыть нельзя */ } };
       document.body.appendChild(m); document.documentElement.classList.add('lf-open'); overlays.push(lock); syncOverlays();
       const first = $('button', m); if (first) first.focus({ preventScroll: true });

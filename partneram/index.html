@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JASA · партнёрам</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#F4EFE4">
+<meta name="theme-color" content="#F5F1E8">
 <!-- 24.11: /partneram/ отвечал 404 — короткая страница с переходом на раздел под кодом (auditorii/). В меню сайта её нет, в robots.txt закрыта. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315192A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FF4D1F'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/app/jasa-znachok.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4EFE4;--surface:#FFFDF8;--line:#DCD4C4;--ink:#15192A;--muted:#575D6E;--accent:#FF4D1F;--accent-ink:#111;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#12151E;--surface:#1B2029;--line:#343C4E;--ink:#F5F1E8;--muted:#A6AAB9;--accent-ink:#141414;color-scheme:dark}}
+:root{--bg:#F5F1E8;--surface:#FFFDF8;--line:#DCD4C4;--ink:#15192A;--muted:#575D6E;--accent:#FF4D1F;--accent-ink:#111;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#15192A;--surface:#20263A;--line:#3B4560;--ink:#F5F1E8;--muted:#A6AAB9;--accent-ink:#141414;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 Onest,"Noto Sans",system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:24px 16px 40px;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
 .verh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:inline-flex;align-items:center;gap:10px;font:700 1.2rem Geologica,Onest,sans-serif;color:var(--ink);text-decoration:none;min-height:44px}
-.logo i{width:26px;height:26px;border-radius:8px;background:var(--ink);display:grid;place-items:center}.logo i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.logo .znak{display:block;height:42px;width:auto;margin-left:-4px}.logo .znak-t{display:none}@media (prefers-color-scheme:dark){.logo .znak-s{display:none}.logo .znak-t{display:block}}
 .yaz{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
 .yaz button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:none;font:600 .82rem/1 Onest,sans-serif;color:var(--muted);cursor:pointer}
 .yaz button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -31,7 +31,7 @@ p{margin:0;color:var(--muted)}
 </head>
 <body>
 <main>
-  <div class="verh"><a class="logo" href="/"><i aria-hidden="true"></i>JASA</a><span class="yaz" role="group" aria-label="Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="kz">KZ</button><button type="button" data-ui="en">EN</button></span></div>
+  <div class="verh"><a class="logo" href="/" aria-label="JASA"><img class="znak znak-s" src="/app/jasa-znak.svg" alt="" width="91" height="45"><img class="znak znak-t" src="/app/jasa-znak-temnyj.svg" alt="" width="91" height="45"></a><span class="yaz" role="group" aria-label="Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="kz">KZ</button><button type="button" data-ui="en">EN</button></span></div>
   <h1 data-i="h1">Страница для партнёров — по коду</h1>
   <p data-i="p">Код доступа присылаем лично. Если он у вас есть, откройте раздел и введите его.</p>
   <a class="btn" href="/partneram/auditorii/" data-i="b">Ввести код</a>

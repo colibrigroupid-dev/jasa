@@ -22,7 +22,7 @@
 .id-cap b{font-weight:600;color:var(--ink);font-size:var(--fs-small);line-height:1.25}
 .id-foto{position:relative;display:block}
 .id-nisha{display:inline-block;margin-left:2px;padding:2px 8px;border-radius:999px;background:var(--nc,var(--surface-2));color:#15192A;font-weight:600}
-.id-n-kofejnya{--nc:#FFC48A}.id-n-pekarnya{--nc:#FFE066}.id-n-barber{--nc:#8FD3FF}.id-n-salon{--nc:#FFB3D1}.id-n-studiya{--nc:#C9B6FF}.id-n-magazin{--nc:#F6C1FF}.id-n-cvety{--nc:#C8F06A}.id-n-ucheba{--nc:#7FE0C4}.id-n-deti{--nc:#FF9E9E}.id-n-uslugi{--nc:#A8E6F0}
+.id-n-kofejnya{--nc:#FFB59E}.id-n-pekarnya{--nc:#7FE0C4}.id-n-barber{--nc:#FFD9CC}.id-n-salon{--nc:#CFF3E8}.id-n-studiya{--nc:#FF9C80}.id-n-magazin{--nc:#A9EBD8}.id-n-cvety{--nc:#FFC6B5}.id-n-ucheba{--nc:#5FD6B4}.id-n-deti{--nc:#FFE8DF}.id-n-uslugi{--nc:#E3F8F1}
 .id-novoe{position:absolute;bottom:10px;right:10px;padding:5px 10px;border-radius:999px;background:#FFFDF8;border:2px solid #15192A;box-shadow:2px 2px 0 #15192A;color:#15192A;font:700 12px/1 var(--body);transform:rotate(-4deg)}
 .id-cap small{color:var(--dim);font-size:12px;line-height:1.35}
 .id-prim{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-right:6px}

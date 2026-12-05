@@ -6,21 +6,21 @@
 <title>Презентация за 10 минут · JASA</title>
 <meta name="description" content="Ответьте на четыре вопроса — JASA соберёт слайды, текст выступления и вопросы, которые вам зададут. Защита диплома, питч инвестору, коммерческое предложение. PDF и PPTX.">
 <meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#15192A" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Четыре вопроса — и у вас презентация">
 <meta property="og:description" content="Слайды, текст выступления и вопросы комиссии или инвестора. Защита диплома, питч, коммерческое предложение — по-русски и по-казахски.">
 <meta property="og:url" content="https://jasa.asia/prezentaciya/">
-<meta property="og:image" content="https://jasa.asia/og.png">
+<meta property="og:image" content="https://jasa.asia/og.png?v=2">
 <link rel="canonical" href="https://jasa.asia/prezentaciya/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2315192A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FF4D1F'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/app/jasa-znachok.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{
   --bg:#F5F1E8;--bg-2:#EDE7DA;--surface:#FFFDF8;--field:#FFFFFF;--line:#DED7C9;--line-soft:#EAE4D7;
   --ink:#15192A;--text:#1C2133;--muted:#5A6070;--dim:#6B7080;
-  --accent:#D93A0A;--accent-ink:#FFFFFF;--accent-soft:#FFE8DF;--ok:#0E8C66;--bad:#C0321F;
+  --accent:#FF4D1F;--accent-ink:#111111;--accent-text:#B33208;--accent-soft:#FFE8DF;--mint:#7FE0C4;--ok:#0E8C66;--bad:#C0321F;
   --body:Onest,system-ui,sans-serif;--disp:Geologica,Onest,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
   --step-0:clamp(1rem,.96rem + .2vw,1.125rem);--step-1:clamp(1.15rem,1.05rem + .5vw,1.4rem);
   --step-3:clamp(2.2rem,1.4rem + 3.6vw,4.4rem);--r:18px;--r-sm:12px;
@@ -28,14 +28,14 @@
   --shadow:0 1px 2px rgba(21,25,42,.06),0 18px 40px -20px rgba(21,25,42,.28);
   color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f0f0f;--bg-2:#161616;--surface:#1c1c1c;--field:#262626;--line:#383838;--line-soft:#2a2a2a;
-  --ink:#f2f2f2;--text:#ececec;--muted:#aaa;--dim:#8f8f8f;--accent:#FF5A2C;--accent-ink:#141414;--accent-soft:#3a2219;--ok:#27c79a;--bad:#ff7a66;
+  --bg:#15192A;--bg-2:#1A1F31;--surface:#20263A;--field:#2C3450;--line:#3B4560;--line-soft:#2F3750;
+  --ink:#F5F1E8;--text:#E6E2D9;--muted:#A6AAB9;--dim:#8A8FA0;--accent:#FF4D1F;--accent-ink:#141414;--accent-text:#FF9A72;--accent-soft:#3C2419;--ok:#27c79a;--bad:#ff7a66;
   --shadow:0 1px 2px rgba(0,0,0,.5),0 18px 40px -20px rgba(0,0,0,.7);color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 var(--step-0)/1.55 var(--body);min-height:100dvh;overflow-x:hidden}
-::selection{background:var(--accent);color:#fff}
+::selection{background:var(--accent);color:var(--accent-ink)}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
@@ -47,13 +47,13 @@ p{margin:0;text-wrap:pretty}
 header{border-bottom:1px solid var(--line-soft)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 1.3rem var(--disp);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
-.logo i{width:22px;height:22px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
-.logo i::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.logo .znak{display:block;height:42px;width:auto;margin-left:-4px}.logo .znak-t{display:none}@media (prefers-color-scheme:dark){.logo .znak-s{display:none}.logo .znak-t{display:block}}
+
 .vhod{font-weight:500;color:var(--muted);text-decoration:none;padding:10px 4px}.vhod:hover{color:var(--ink)}
 
 .intro{padding:clamp(36px,6vw,80px) 0 clamp(24px,4vw,44px);max-width:900px}
 .intro h1{font-size:var(--step-3);font-weight:700;margin-top:14px}
-.intro h1 em{font-style:normal;color:var(--accent)}
+.intro h1 em{font-style:normal;color:var(--accent-text)}
 .lead{font-size:var(--step-1);line-height:1.4;color:var(--muted);margin-top:18px;max-width:46ch}
 
 .stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3.4vw,56px);align-items:start;padding-bottom:clamp(48px,7vw,96px)}
@@ -89,8 +89,8 @@ textarea.field{min-height:132px;resize:vertical;line-height:1.5}
 .mic textarea{padding-right:56px}
 .mic button{position:absolute;right:8px;top:8px;width:42px;height:42px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;color:var(--ink);transition:background .2s}
 .mic button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.mic button[aria-pressed=true]{background:var(--accent);color:#fff;animation:puls 1.2s infinite}
-@keyframes puls{50%{box-shadow:0 0 0 8px rgba(217,58,10,.18)}}
+.mic button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);animation:puls 1.2s infinite}
+@keyframes puls{50%{box-shadow:0 0 0 8px rgba(255,77,31,.22)}}
 .primery{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .primery button{font-size:.85rem;color:var(--muted);padding:6px 12px;border-radius:999px;background:var(--bg-2);text-align:left}
 .primery button:hover{color:var(--ink)}
@@ -105,7 +105,7 @@ textarea.field{min-height:132px;resize:vertical;line-height:1.5}
 .svodka li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
 .svodka span{grid-column:1;color:var(--dim);font:500 .74rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
 .svodka b{grid-column:1;font-weight:500;color:var(--ink);overflow-wrap:anywhere;line-height:1.35}
-.svodka button{grid-column:2;grid-row:1/3;align-self:center;color:var(--accent);font-size:.9rem;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.svodka button{grid-column:2;grid-row:1/3;align-self:center;color:var(--accent-text);font-size:.9rem;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 .step[hidden]{display:none}
 .step{animation:vhod .5s var(--ease)}
 @keyframes vhod{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -168,7 +168,7 @@ footer .wrap{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-betw
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="/"><i></i>JASA</a><a class="vhod" href="/app/#/kabinet">Войти</a></div></header>
+<header><div class="wrap"><a class="logo" href="/" aria-label="JASA"><img class="znak znak-s" src="/app/jasa-znak.svg" alt="" width="91" height="45"><img class="znak znak-t" src="/app/jasa-znak-temnyj.svg" alt="" width="91" height="45"></a><a class="vhod" href="/app/#/kabinet">Войти</a></div></header>
 
 <main class="wrap">
   <section class="intro">
