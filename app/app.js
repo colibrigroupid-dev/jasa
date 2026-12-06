@@ -426,7 +426,11 @@
     };
     const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; $$('#tips .chip').forEach((c) => c.classList.toggle('on', c.dataset.tip === S.tip)); const k3 = $('#kart3'); if (k3) k3.classList.toggle('hide', !['post', 'afisha', 'karusel'].includes(S.tip)); drawPrice(); };
     $('#kart3').addEventListener('click', () => { const v = S_KART() === 3 ? 1 : 3; store.set('kartinki', v); $('#kart3').classList.toggle('on', v === 3); $('#kart3').setAttribute('aria-pressed', v === 3); drawPrice(); });
-    const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; if (!ta.value.trim()) { const dp = $('#cdop'); if (dp) dp.hidden = true; $$('#sg .sg-card.on').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); } drawPrice(); };
+    const vys = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
+    // 06.12 · выпуск 15: первый grow() идёт из drawCredits при ответе /api/me — часто до загрузки Onest; казахская подсказка в запасном
+    // шрифте переносилась, поле застревало на 57 px вместо 48 и лист закрывал «Готовые идеи». Высоту пересчитываем, когда шрифты готовы.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (ta.isConnected) vys(); });
+    const grow = () => { vys(); if (!ta.value.trim()) { const dp = $('#cdop'); if (dp) dp.hidden = true; $$('#sg .sg-card.on').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); } drawPrice(); };
     ta.addEventListener('input', grow);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !$('html').classList.contains('mob')) { e.preventDefault(); go(); } });
     $('#tips').addEventListener('click', (e) => {

@@ -1326,3 +1326,13 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .vp .bs-link:disabled{opacity:.6}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+
+/* 06.12 · выпуск 15 · лист ввода на телефоне одной высоты на ru, kk, en и не закрывает «Готовые идеи».
+   Казахская подсказка «Не керек екенін айтыңыз немесе жазыңыз» в 18 px не влезала в строку: поле росло на 20 px, лист
+   поднимался на кнопку. Порядок координатора: 15 px всем — kk 306 px при поле 290/305 (360/375) не влезла; 14 px всем —
+   kk 285,4 px влезает (на 360 запас 4,6 px). Ниже 14 px не опускаемся, без многоточия: уже 360 px поле сразу в две строки у всех языков. */
+.mob .composer textarea::placeholder{font-size:14px}
+@media (max-width:359px){.mob .composer textarea{min-height:68px}}
+/* «Готовые идеи» целиком на первом экране 375×812: кнопка на 16 px выше, запас до листа ~10 px, высота пальца 48 px */
+.mob .hero.sgon .examples{margin-top:12px}
+.mob .examples .more-ideas{min-height:48px;padding-top:7px;padding-bottom:7px}
