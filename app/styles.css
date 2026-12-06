@@ -785,7 +785,7 @@ p{color:var(--text)}
 .hero{margin:4vh 0 36px;max-width:none}
 .hero.first{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,30vw,420px);grid-template-rows:auto auto auto;column-gap:clamp(28px,5vw,80px);row-gap:0;align-items:start;align-content:start;max-width:1180px}
 .hero.first>*{grid-column:1}
-.hero.first h1{max-width:12ch}
+.hero.first h1{max-width:14ch}
 .hero.first p{max-width:34ch}
 .hero h1{font-weight:700;line-height:.98;letter-spacing:-.04em}
 .hero p{font-size:var(--fs-lead);color:var(--text);margin-top:18px}
@@ -1216,24 +1216,24 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .hero-top h1{min-width:0}
 .hero h1 em{color:var(--accent-ink);background:var(--accent);padding:0 .13em .03em;border-radius:.15em;display:inline-block;transform:rotate(-1.5deg)}
 .hero h1 em::after{display:none}
-.hero.first h1{font-family:"Sofia Sans Extra Condensed",var(--disp);font-weight:800;letter-spacing:-.005em;line-height:.9;font-size:clamp(5rem,3rem + 6.4vw,8.6rem);white-space:nowrap}
-.mob .hero.first h1{font-size:clamp(3.2rem,16.4vw,4.1rem);letter-spacing:0}
+.hero.first h1{font-family:"Fira Sans Extra Condensed",var(--disp);font-weight:800;letter-spacing:-.005em;line-height:.9;font-size:clamp(4.3rem,2.6rem + 5.5vw,7.4rem);white-space:nowrap}
+.mob .hero.first h1{font-size:clamp(2.95rem,15vw,3.75rem);letter-spacing:0}
 .stik{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 16px;border-radius:18px;background:var(--ink);color:var(--ink-fg);text-align:center;text-decoration:none;transform:rotate(5deg);box-shadow:var(--shadow-lift);transition:transform .2s var(--ease)}
 .stik[hidden]{display:none}
-.stik b{font:800 2rem/1 "Sofia Sans Extra Condensed",var(--disp);letter-spacing:.01em;white-space:nowrap}
+.stik b{font:800 2rem/1 "Fira Sans Extra Condensed",var(--disp);letter-spacing:.01em;white-space:nowrap}
 .stik small{font:600 12px/1.2 var(--body);opacity:.86;white-space:nowrap}
 @media (hover:hover){.stik:hover{transform:rotate(0deg) scale(1.04)}}
 .stik:active{transform:rotate(0deg) scale(.97)}
 /* на телефоне наклейке нет места рядом с заголовком: то же самое говорит плашка в шапке («2 поста · 0 ₸») */
 .mob .stik{display:none}
 .mob .mh-cr.gost{font-family:var(--body);font-weight:600;letter-spacing:-.01em}
-@media (max-height:720px){.mob .hero.first h1{font-size:clamp(3rem,14vw,3.3rem)}.mob .hero.sgon .sg{margin-top:9px}}
+@media (max-height:720px){.mob .hero.first h1{font-size:clamp(2.75rem,12.8vw,3rem)}.mob .hero.sgon .sg{margin-top:9px}}
 
 /* 10.11 · «Цены» (№273, №213): кто вы → ваш месяц в тенге → что взять; сетка тарифов ниже. Числа — с сервера (app.js · tarify) */
 .cn{max-width:1080px}
 .cn-top{display:flex;align-items:center;gap:16px}
-.cn-top h1{font:800 clamp(4.4rem,3rem + 5vw,7.4rem)/.9 "Sofia Sans Extra Condensed",var(--disp);letter-spacing:-.005em;color:var(--ink);margin:0}
-.mob .cn-top h1{font-size:clamp(3.2rem,16vw,4rem)}
+.cn-top h1{font:800 clamp(4.4rem,3rem + 5vw,7.4rem)/.9 "Fira Sans Extra Condensed",var(--disp);letter-spacing:-.005em;color:var(--ink);margin:0}
+.mob .cn-top h1{font-size:clamp(2.8rem,14vw,3.5rem)}
 .cn-stik{cursor:default}
 .mob .stik.cn-stik{display:flex;padding:8px 12px;border-radius:14px}
 .mob .cn-stik b{font-size:1.45rem}
@@ -1252,7 +1252,7 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .cn-mes li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:var(--fs-text);color:var(--ink)}
 .cn-mes li span:last-child{color:var(--dim);font-size:var(--fs-small);text-align:right}
 .cn-itog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;padding-top:16px;border-top:2px solid var(--ink)}
-.cn-itog b{font:800 clamp(3rem,2.2rem + 3vw,4.6rem)/.9 "Sofia Sans Extra Condensed",var(--disp);color:var(--accent-ink);background:var(--accent);padding:.05em .16em .02em;border-radius:.14em;transform:rotate(-1.5deg);white-space:nowrap}
+.cn-itog b{font:800 clamp(3rem,2.2rem + 3vw,4.6rem)/.9 "Fira Sans Extra Condensed",var(--disp);color:var(--accent-ink);background:var(--accent);padding:.05em .16em .02em;border-radius:.14em;transform:rotate(-1.5deg);white-space:nowrap}
 .cn-itog span{color:var(--muted);font-size:var(--fs-small)}
 .cn-rek{background:var(--ink);color:var(--ink-fg);display:flex;flex-direction:column;gap:10px}
 .cn-rek .caps{color:inherit;opacity:.7}
