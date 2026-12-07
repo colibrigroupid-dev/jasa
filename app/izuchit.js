@@ -8,7 +8,7 @@
   let vybor = store.get('izVybor', ['tekst', 'smysl', 'kak']);
   let fajl = null;
   const kr = (n) => n ? (Math.round(n * 10) / 10).toLocaleString('ru-RU') + ' кр' : 'бесплатно';
-  const tg = (n) => n ? ' ≈ ' + Math.round(n * 10).toLocaleString('ru-RU') + ' ₸' : '';   // 1 кр ≈ 10 ₸ (пакет 2 000 кр = 19 990 ₸)
+  const tg = (n) => n ? ' ≈ ' + Math.round(n * 10).toLocaleString('ru-RU') + ' ₸' : '';   // 1 кр ≈ 10 ₸ (пакет «Бизнес»: 1 100 кр = 10 990 ₸)
   const VSE = () => arr(L.vse_kody);
 
   style();

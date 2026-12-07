@@ -93,6 +93,7 @@
     const r = await fetch(API_BASE + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
     if (r.status === 429) throw Object.assign(new Error('Слишком много запросов — подождите минуту и попробуйте снова'), { status: 429 });
     const j = await r.json().catch(() => ({ error: 'Сервис временно недоступен, попробуйте через минуту' }));
+    if (r.status === 402 && j.kod === 'net_kreditov' && S.me && !S.me.guest) { S.toastNe = String(j.error || ''); setTimeout(() => kupitList({ prichina: j.error }), 0); setTimeout(() => { S.toastNe = ''; }, 1500); }   // не хватило кредитов — сразу лист покупки, а не только текст отказа
     if (!r.ok) { const er = new Error(j.error || ('Сервис временно недоступен (' + r.status + ')')); er.status = r.status; er.kod = j.kod || ''; er.telo = j; throw er; }   // kod и тело — экрану «одного окна» (znak_negoden, hesh_ustarel, golos_pusto)   // 402 у гостя — пробные кончились: экран предлагает войти
     setTimeout(drawHead, 0);   // бренд или кредиты могли смениться: шапка догоняет
     return j;
@@ -269,7 +270,7 @@
     const c = Math.floor(+S.credits || 0);
     const guest = S.me && S.me.guest, ph = guest ? postovHvatit() : 0;   // S.me приходит после запуска, поэтому цены и кошельки к этому мигу уже объявлены
     const sig = slot + c + (guest ? 'g' + ph : '') + UI(); if (headSig === sig) return; headSig = sig;
-    h.innerHTML = slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? podarokFraza() + ', один раз.' : 'Ваши кредиты'}">${guest && ph >= 1 ? c + ' кр · ' + ph + ' ' + postSl(ph) : c + ' кр'}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
+    h.innerHTML = slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? podarokFraza() + ', один раз.' : 'Пополнить'}">${guest && ph >= 1 ? c + ' кр · ' + ph + ' ' + postSl(ph) : c + ' кр'}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
   }
   document.addEventListener('click', (e) => { if (e.target.closest('#mhelp')) { const f = $('#fab'); if (f) f.click(); } });
   // Первый вход: один экран «Выберите язык», пока не выбран — приложение не показываем. Язык влияет на тексты результатов, кнопки пока русские.
@@ -387,9 +388,9 @@
           <div class="cmp-dop" id="cdop" hidden></div>
           <div class="cmp-warn" id="cwarn">${ico('i-warn')}<span id="cwarntx"></span></div>
           <div class="cmp-act">
-            <button type="button" class="cmp-mode" id="mode" aria-haspopup="dialog" title="Формат, картинка, стиль">${ico('i-sliders')}<span id="modetx">${TIPS_SHORT[S.tip]} · до ${priceOf(S.tip)} кр</span></button>
-            <div class="chips" id="tips">${Object.entries(TIPS).map(([k, v]) => `<button class="chip ${k === S.tip ? 'on' : ''} ${TIPS_MAIN.includes(k) || k === S.tip || store.get('tipsAll', false) ? '' : 'hide'}" data-tip="${k}">${v}<small class="cp">${priceOf(k)}</small></button>`).join('')}${store.get('tipsAll', false) ? '' : '<button class="chip ghost" id="tipsmore" type="button" title="Карусель, план на неделю, презентация">ещё</button>'}<button class="chip ${store.get('tipsAll', false) ? '' : 'hide'}" data-prez type="button" title="Отдельный мастер: слайды, речь и тайминг, выгрузка PPTX и PDF">Презентация →</button></div>
-            <button type="button" class="chip ${S_KART() === 3 ? 'on' : ''} ${['post', 'afisha', 'karusel'].includes(S.tip) ? '' : 'hide'}" id="kart3" aria-pressed="${S_KART() === 3}" title="Сразу три варианта картинки от трёх художников вместо одной. Остальные можно дорисовать потом по 12 кр">×3 картинки</button>
+            <button type="button" class="cmp-mode" id="mode" aria-haspopup="dialog" title="Формат, картинка, стиль">${ico('i-sliders')}<span id="modetx">${TIPS_SHORT[S.tip]}</span></button>
+            <div class="chips" id="tips">${Object.entries(TIPS).map(([k, v]) => `<button class="chip ${k === S.tip ? 'on' : ''} ${TIPS_MAIN.includes(k) || k === S.tip || store.get('tipsAll', false) ? '' : 'hide'}" data-tip="${k}">${v}</button>`).join('')}${store.get('tipsAll', false) ? '' : '<button class="chip ghost" id="tipsmore" type="button" title="Карусель, план на неделю, презентация">ещё</button>'}<button class="chip ${store.get('tipsAll', false) ? '' : 'hide'}" data-prez type="button" title="Отдельный мастер: слайды, речь и тайминг, выгрузка PPTX и PDF">Презентация →</button></div>
+            <button type="button" class="chip ${S_KART() === 3 ? 'on' : ''} ${['post', 'afisha', 'karusel'].includes(S.tip) ? '' : 'hide'}" id="kart3" aria-pressed="${S_KART() === 3}" title="Сразу три варианта картинки от трёх художников вместо одной. Остальные можно дорисовать потом">×3 картинки</button>
             <span class="sp"></span>
             <button type="button" class="cmp-mic" id="mic" aria-label="Сказать голосом">${ico('i-mic')}</button>
             <button type="button" class="cmp-go" id="go">Сделать <small id="price"></small></button>
@@ -416,17 +417,15 @@
       $('#go').firstChild.textContent = vhodVPole ? 'Войти ' : nehvat ? 'Пополнить ' : 'Сделать ';
       $('#go').classList.toggle('low', nehvat);
       $('#price').style.display = nehvat ? 'none' : '';
-      $$('#tips .chip[data-tip] .cp').forEach((c) => { c.textContent = priceOf(c.parentElement.dataset.tip); });
-      $$('#sg [data-sgp]').forEach((c) => { c.textContent = 'до ' + priceOf(c.dataset.sgp) + ' кр'; });
       const st = $('#stik');   // наклейка: на сколько постов с картинкой хватает прямо сейчас — в постах, не в кредитах
       if (st) {
         const p1 = +((S.ceny.zadanie || {}).post) || 21, k = postovHvatit(), gost = S.me ? !!S.me.guest : !(S.session || TG);
         const krG = S.me ? Math.floor(+S.me.kredity || 0) : gostKr();   // гость: подарок целиком или сколько осталось — той же мерой
         st.innerHTML = k >= 1 && gost ? `<b>${krG >= gostKr() ? gostKr() + ' кр в подарок' : 'Осталось ' + krG + ' кр'}</b><small>хватит на ${k} ${postSl(k)} с картинкой</small>`
-          : k >= 1 ? `<b>${k} ${postSl(k)}</b><small>с картинкой на счету</small>` : `<b>${p1} кр</b><small>пост с картинкой</small>`;
+          : `<b>${k} ${postSl(k)}</b><small>с картинкой на счету</small>`;
         st.hidden = false;
       }
-      $('#modetx').textContent = TIPS_SHORT[S.tip] + ' · до ' + priceOf(S.tip) + ' кр';
+      $('#modetx').textContent = TIPS_SHORT[S.tip];
       $('#go').title = link ? 'С разбором ссылки-примера. Больше этой суммы не спишем' : 'Больше этой суммы не спишем. Текст по факту, картинки только готовые. ' + rechTxt(true);
     };
     const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; $$('#tips .chip').forEach((c) => c.classList.toggle('on', c.dataset.tip === S.tip)); const k3 = $('#kart3'); if (k3) k3.classList.toggle('hide', !['post', 'afisha', 'karusel'].includes(S.tip)); drawPrice(); };
@@ -480,7 +479,7 @@
       sgBox.innerHTML = `<div class="sg-head"><span class="sg-list" aria-hidden="true"><i>${SG_MES3[den.m - 1]}</i><b>${den.d}</b></span><span class="sg-tx"><b>Сегодня, ${SG.DNI[wd].toLowerCase()}</b><span>${den.d} ${SG_MES[den.m - 1]}${sprosit ? '' : ` · <button type="button" class="sg-kto" id="sgkto" title="Сменить дело">${esc(n ? (window.JASA_I18N ? window.JASA_I18N.pole(n, 'dlya') : n.dlya) : 'выбрать дело')}${ico('i-chevr')}</button>`}</span></span></div>
         ${sprosit ? `<div class="sg-q"><b>Чем занимаетесь?</b><span>Покажем три повода для поста на сегодня</span></div>
         <div class="sg-nishi" role="group" aria-label="Чем занимаетесь">${D.nishi.map((x) => `<button type="button" class="sg-n ${n && n.id === x.id ? 'on' : ''}" data-n="${esc(x.id)}" aria-pressed="${!!(n && n.id === x.id)}"><i aria-hidden="true">${SG_ZNAK[x.id] || '•'}</i><span>${esc(sgKorotko(x))}</span></button>`).join('')}<button type="button" class="sg-n skip" data-n="">${sgVybor ? 'Оставить как есть' : 'Пропустить'}</button></div>` : ''}
-        <div class="sg-cards" id="sgcards">${sgKart.map((c, i) => `<button type="button" class="sg-card v-${esc(c.vid)}" data-i="${i}" aria-pressed="false" title="${esc(tr(c, 'q'))}"><span class="sg-vis">${vis(c)}<span class="sg-met">${esc(metka(c))}</span></span><span class="sg-body"><b class="sg-z">${esc(tr(c, 'z'))}</b><span class="sg-qq${c.p ? ' pp' : ''}">${esc(c.p ? tr(c, 'p') : tr(c, 'q'))}</span><span class="sg-go"><b>${esc(tipN(c.tip))}</b><em data-sgp="${esc(TIPS[c.tip] ? c.tip : 'post')}">до ${priceOf(TIPS[c.tip] ? c.tip : 'post')} кр</em>${ico('i-chevr')}</span></span></button>`).join('')}</div>`;
+        <div class="sg-cards" id="sgcards">${sgKart.map((c, i) => `<button type="button" class="sg-card v-${esc(c.vid)}" data-i="${i}" aria-pressed="false" title="${esc(tr(c, 'q'))}"><span class="sg-vis">${vis(c)}<span class="sg-met">${esc(metka(c))}</span></span><span class="sg-body"><b class="sg-z">${esc(tr(c, 'z'))}</b><span class="sg-qq${c.p ? ' pp' : ''}">${esc(c.p ? tr(c, 'p') : tr(c, 'q'))}</span><span class="sg-go"><b>${esc(tipN(c.tip))}</b>${ico('i-chevr')}</span></span></button>`).join('')}</div>`;
     };
     if (sgBox) {
       sgDraw(true);
@@ -497,7 +496,7 @@
         ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (er) { /* старый браузер */ }
       });
     } else exZapas();
-    const go = () => { const { n } = priceNow(); if (ta.value.trim() && n < 1) { hap('error'); sessionStorage.setItem('jasa:draft', JSON.stringify({ tip: S.tip, text: ta.value })); location.hash = '#/kabinet'; return; } hap('medium'); send(); };
+    const go = () => { const { n } = priceNow(); if (ta.value.trim() && n < 1) { hap('error'); if (S.me && !S.me.guest) { kupitList(); return; } sessionStorage.setItem('jasa:draft', JSON.stringify({ tip: S.tip, text: ta.value })); location.hash = '#/kabinet'; return; } hap('medium'); send(); };
     $('#go').addEventListener('click', go);
     $('#mode').addEventListener('click', () => { hap('light'); settings(); });
     // лист «Настройки результата»: тип, бренд, стиль, цена
@@ -506,13 +505,13 @@
       const sum = () => { const { p, n, d, vne } = priceNow(); const low = n < 1; const el = $('#bssum'); el.classList.toggle('low', low); el.textContent = low ? (vne ? `С подписки ${(TIPS_SHORT[S.tip] || 'это').toLowerCase()} не идёт: нужно до ${p} личных кр, у вас ${Math.floor(d)}` : `Не хватает: нужно до ${p} кр, у вас ${Math.floor(d)}`) : `До ${p} кр · хватит на ${n}${vne ? ' · с личных кредитов' : ''}`; };
       const html = `${bsHead('Настройки')}
         <div class="bs-lab">Формат</div>
-        <div class="bs-tiles">${Object.entries(TIPS).map(([k, v]) => `<button type="button" class="bs-tile ${k === S.tip ? 'on' : ''}" data-tip="${k}" aria-pressed="${k === S.tip}">${v}<small>до ${priceOf(k)} кр</small></button>`).join('')}<button type="button" class="bs-tile" data-prez>Слайды<small>мастер →</small></button></div>
+        <div class="bs-tiles">${Object.entries(TIPS).map(([k, v]) => `<button type="button" class="bs-tile ${k === S.tip ? 'on' : ''}" data-tip="${k}" aria-pressed="${k === S.tip}">${v}</button>`).join('')}<button type="button" class="bs-tile" data-prez>Слайды<small>мастер →</small></button></div>
         <details class="bs-more" ${S.aspect !== 'auto' || S.hud !== 'auto' || S.kartOpis || S_KART() === 3 ? 'open' : ''}><summary>Картинка: размер, кто рисует, своё описание</summary>
         <div class="bs-lab">Размер картинки</div>
         <div class="bs-tiles kart">${[['auto', 'Авто', 'подберём под формат'], ['4:5', '4:5', 'лента Instagram'], ['1:1', '1:1', 'квадрат'], ['9:16', '9:16', 'сторис · TikTok'], ['16:9', '16:9', 'широкая']].map(([k, v, d]) => `<button type="button" class="bs-tile ${S.aspect === k ? 'on' : ''}" data-aspect="${k}" aria-pressed="${S.aspect === k}">${v}<small>${d}</small></button>`).join('')}</div>
         <div class="bs-lab">Кто рисует</div>
-        <div class="bs-tiles kart">${[['auto', 'Авто', 'фото для поста, надписи для афиши'], ['gpt', 'Надписи и графика', 'афиши, текст на картинке'], ['nb', 'Фото и люди', 'кадры как с камеры'], ['seedream', 'Арт и стиль', 'иллюстрации'], ['vse', 'Все три сразу', '+24 кр · три варианта']].map(([k, v, d]) => { const on = k === 'vse' ? S_KART() === 3 : (S_KART() !== 3 && S.hud === k); return `<button type="button" class="bs-tile ${on ? 'on' : ''}" data-hud="${k}" aria-pressed="${on}">${v}<small>${d}</small></button>`; }).join('')}</div>
-        <p class="small dim" style="margin:-4px 0 10px">Другие варианты картинки можно дорисовать потом — по 12 кр.</p>
+        <div class="bs-tiles kart">${[['auto', 'Авто', 'фото для поста, надписи для афиши'], ['gpt', 'Надписи и графика', 'афиши, текст на картинке'], ['nb', 'Фото и люди', 'кадры как с камеры'], ['seedream', 'Арт и стиль', 'иллюстрации'], ['vse', 'Все три сразу', 'три варианта на выбор']].map(([k, v, d]) => { const on = k === 'vse' ? S_KART() === 3 : (S_KART() !== 3 && S.hud === k); return `<button type="button" class="bs-tile ${on ? 'on' : ''}" data-hud="${k}" aria-pressed="${on}">${v}<small>${d}</small></button>`; }).join('')}</div>
+        <p class="small dim" style="margin:-4px 0 10px">Другие варианты картинки можно дорисовать потом.</p>
         <div class="bs-lab">Что на картинке</div>
         <div class="bs-tiles kart"><button type="button" class="bs-tile ${S.kartOpis ? '' : 'on'}" data-kmode="auto" aria-pressed="${!S.kartOpis}">Авто<small>подберём по тексту поста</small></button><button type="button" class="bs-tile ${S.kartOpis ? 'on' : ''}" data-kmode="svoe" aria-pressed="${!!S.kartOpis}">Своё описание<small>скажите или напишите</small></button></div>
         <div id="kopis" class="${S.kartOpis ? '' : 'hide'}">${opisBlock('kopista', S.kartOpis)}</div>
@@ -545,7 +544,6 @@
           if (th.dataset.hud === 'vse') store.set('kartinki', 3); else { store.set('kartinki', 1); S.hud = th.dataset.hud; store.set('hud', S.hud); }
           $$('.bs-tile[data-hud]', b.el).forEach((x) => { x.classList.toggle('on', x === th); x.setAttribute('aria-pressed', x === th); });
           const k3 = $('#kart3'); if (k3) { k3.classList.toggle('on', S_KART() === 3); k3.setAttribute('aria-pressed', S_KART() === 3); }
-          $$('.bs-tile[data-tip]', b.el).forEach((x) => { const sm = x.querySelector('small'); if (sm) sm.textContent = 'до ' + priceOf(x.dataset.tip) + ' кр'; });
           sum(); return;
         }
         const sw = e.target.closest('#bssw'); if (sw) { hap('sel'); S.useBrend = !S.useBrend; store.set('useBrend', S.useBrend); sw.classList.toggle('on', S.useBrend); sw.setAttribute('aria-checked', S.useBrend); return; }
@@ -645,7 +643,7 @@
   function receptyHtml() {
     if (!S.recepty.length) return '<span class="dim small">Загружаю идеи…</span>';
     const ib = document.querySelector('#ideas em'); if (ib) ib.textContent = S.recepty.length || '';
-    return S.recepty.map((r) => `<button class="rec" data-rec="${esc(r.id)}"><span class="kind">${esc(TIPS[r.tip] || r.tip)}</span><b>${esc(r.nazvanie)}</b><small>${esc(r.dlya)}</small>${r.rezultat ? `<small class="rz">${esc(r.rezultat)}</small>` : ''}<span class="rp">${esc(priceLabel(r.tip))}</span></button>`).join('');
+    return S.recepty.map((r) => `<button class="rec" data-rec="${esc(r.id)}"><span class="kind">${esc(TIPS[r.tip] || r.tip)}</span><b>${esc(r.nazvanie)}</b><small>${esc(r.dlya)}</small>${r.rezultat ? `<small class="rz">${esc(r.rezultat)}</small>` : ''}</button>`).join('');
   }
   function receptForm(r, onGo) {
     const m = document.createElement('div'); m.className = 'modal';
@@ -1180,6 +1178,7 @@
   function toast(msg) {
     let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     if (/не |ошиб|законч|нужно|нет |исчерпан|войдите/i.test(String(msg))) S.lastError = String(msg);
+    if (S.toastNe && String(msg) === S.toastNe) return;   // тот же отказ уже стоит в листе покупки: вторая плашка закрывала бы кнопки «Купить»
     t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => (t.style.opacity = 0), 4000);
   }
 
@@ -1363,7 +1362,7 @@
       </div></div>`;
     // резерв разбора по длине: ступени из /api/ceny.razbor [[до минут, кр], …, [null, кр]] (сервер держит ровно столько, факт не выше); запасной — 100
     const rezervRazbora = (text) => { const min = text.trim() ? text.trim().split(/\s+/).length / 180 : 0; const st = Array.isArray(S.ceny && S.ceny.razbor) ? S.ceny.razbor : null; if (!st) return 100; const r = st.find((x) => x[0] == null || min <= +x[0]); return r ? +r[1] || 100 : 100; };
-    const ta = $('#script'); const cnt = () => { $('#cnt').textContent = ta.value ? Math.round(ta.value.split(/\s+/).length / 180 * 10) / 10 + ' стр · ' + ta.value.length + ' зн' : ''; const n = rezervRazbora(ta.value); const r = $('#scres'); const kp = S.ceny && S.ceny.kino && +S.ceny.kino.razbor ? S.ceny.kino : null; if (kp) { const cena = S.kinoPovtor ? kp.povtor : kp.razbor; const pl = $('.topbar .pill'); if (pl) { pl.textContent = (S.kinoPovtor ? 'новая версия · ' : 'разбор · ') + cena + ' кр'; pl.title = 'Одна цена за разбор. Не соберём отчёт — вернём всё'; } $('#run').textContent = (S.kinoPovtor ? 'Разобрать новую версию · ' : 'Разобрать сценарий · ') + cena + ' кр'; if (r) r.textContent = 'Одна цена за разбор. Не соберём отчёт — вернём все ' + cena + ' кр. Займёт 5–15 минут, можно уйти с экрана'; const lich = S.me && S.me.koshelki ? (+S.me.koshelki.dar || 0) + (+S.me.koshelki.lichnye || 0) : null; const pv = $('#scpovtor'); if (pv) { const malo = lich != null && lich < cena; pv.classList.toggle('hide', !malo); pv.innerHTML = malo ? 'Не хватает ' + Math.ceil(cena - lich) + ' кр' + ((+S.me.koshelki.den || 0) > 0 ? ': дневные кредиты подписки на разбор не идут' : '') + '. <a href="#/kabinet">Пополнить</a>' : ''; } return; } if (r) r.textContent = `Держим до ${n} кр, спишем по факту — обычно 80–90 % от этой суммы, лишнее вернём. Займёт 5–15 минут, можно уйти с экрана`; };
+    const ta = $('#script'); const cnt = () => { $('#cnt').textContent = ta.value ? Math.round(ta.value.split(/\s+/).length / 180 * 10) / 10 + ' стр · ' + ta.value.length + ' зн' : ''; const n = rezervRazbora(ta.value); const r = $('#scres'); const kp = S.ceny && S.ceny.kino && +S.ceny.kino.razbor ? S.ceny.kino : null; if (kp) { const cena = S.kinoPovtor ? kp.povtor : kp.razbor; const pl = $('.topbar .pill'); if (pl) { pl.textContent = (S.kinoPovtor ? 'новая версия · ' : 'разбор · ') + cena + ' кр'; pl.title = 'Одна цена за разбор. Не соберём отчёт — вернём всё'; } $('#run').textContent = (S.kinoPovtor ? 'Разобрать новую версию · ' : 'Разобрать сценарий · ') + cena + ' кр'; if (r) r.textContent = 'Одна цена за разбор. Не соберём отчёт — вернём все ' + cena + ' кр. Займёт 5–15 минут, можно уйти с экрана'; const lich = S.me && S.me.koshelki ? (+S.me.koshelki.dar || 0) + (+S.me.koshelki.lichnye || 0) : null; const pv = $('#scpovtor'); if (pv) { const malo = lich != null && lich < cena; pv.classList.toggle('hide', !malo); pv.innerHTML = malo ? 'Не хватает ' + Math.ceil(cena - lich) + ' кр' + ((+S.me.koshelki.den || 0) > 0 ? ': дневные кредиты подписки на разбор не идут' : '') + '. <a href="#/kabinet" data-popolnit>Пополнить</a>' : ''; } return; } if (r) r.textContent = `Держим до ${n} кр, спишем по факту — обычно 80–90 % от этой суммы, лишнее вернём. Займёт 5–15 минут, можно уйти с экрана`; };
     ta.addEventListener('input', cnt); cnt();   // цена на кнопке видна сразу, до первого символа
     $('#pick').addEventListener('click', () => $('#file').click());
     $('#file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { ta.value = t; cnt(); }); });
@@ -1600,7 +1599,7 @@
     if (svezhij && $('#newrun')) {
       const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn sm'; pb.id = 'povtor'; pb.textContent = 'Новая версия · ' + kp2.povtor + ' кр'; pb.title = 'Повторный разбор после правок — дешевле, пока этому разбору меньше ' + (kp2.povtor_dnej || 30) + ' дней';
       $('#newrun').before(pb);
-      pb.addEventListener('click', () => { S.kinoPovtor = j.id; S.job = null; store.set('job', null); renderIntake(); toast('Вставьте новую версию сценария — разберём за ' + kp2.povtor + ' кр'); });
+      pb.addEventListener('click', () => { S.kinoPovtor = j.id; S.job = null; store.set('job', null); renderIntake(); toast('Вставьте новую версию сценария'); });
     }
     $('#otchet').addEventListener('click', (e) => { if (window.JASA_OTCHET) window.JASA_OTCHET.skachat(j, e.currentTarget, { standart: true }); else toast('Обновите страницу — модуль отчёта не загрузился'); });
     const ou = $('#otchet-u'); if (ou) ou.addEventListener('click', async (e) => {   // «Уникальный»: обложка один раз (12 кр), дальше PDF с ней бесплатно
@@ -1745,14 +1744,95 @@
       ${row('Личные', k.lichnye, 'оплаченные, не сгорают')}
     </div>`;
   }
+  // ---------- лист покупки (выпуск 21): три пакета карточками, одно нажатие — счёт, оплата переводом в Kaspi ----------
+  // Открывается с баланса в шапке, из «Пополнить» и сам — когда сервер отказал из-за нехватки кредитов (ответ 402 с kod net_kreditov).
+  const oplCeny = () => (S.me && S.me.ceny_oplaty) || (S.ceny && S.ceny.oplata) || {};
+  const spc = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const multSl = (x) => { const a = x % 10, b = x % 100; return a === 1 && b !== 11 ? 'мультик' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'мультика' : 'мультиков'; };
+  // мультики на карточке — только когда раздел открыт этому человеку или всем: закрытое не обещаем
+  const multikVidno = () => { const m = oplCeny().mera || {}; return +m.multik > 0 && !!(m.multik_vsem || (S.me && S.me.reels)); };
+  // что даёт пакет: посты с картинкой и мультики для Instagram — по тем же ценам, по которым списывает сервер
+  function paketMera(kr) {
+    const m = oplCeny().mera || {}, n = Math.floor(kr / (+m.post || postCena())), out = [n + ' ' + postSl(n) + ' с картинкой'];
+    const k = multikVidno() ? Math.floor(kr / +m.multik) : 0;
+    if (k >= 1) out.push('или ' + k + ' ' + multSl(k) + ' на ' + (+m.multik_sek || 15) + ' секунд');
+    return out;
+  }
+  function paketKarty(vid) {   // vid: 'svoi' — «Старт», «Бизнес», «Про»; 'agent' — пакет агентствам
+    const o = oplCeny(), pak = o.pakety || {}, im = imenaPaketov(o), ag = String(o.agentstvo || ''), hot = String(o.populyarnyj || '');
+    const sv = String(podsvet() || '').replace(/\s/g, '');
+    const kl = Object.keys(pak).filter((k) => +k > 0 && +pak[k] > 0 && (vid === 'agent' ? k === ag : k !== ag)).sort((a, b) => a - b);
+    return `<div class="pk-karty ${kl.length === 1 ? 'odin' : ''}">${kl.map((k) => `<div class="pk ${k === hot ? 'hot' : ''} ${sv === k ? 'on' : ''}">${k === hot ? '<span class="pk-zn">Популярный</span>' : ''}
+      <h4 data-no-i18n>${esc(im[k] || '')}</h4><div class="pk-cena" data-no-i18n>${tng(pak[k])}</div><p class="pk-kr">${spc(k)} кредитов</p>
+      <ul>${paketMera(+k).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <button type="button" class="btn ${k === hot ? 'accent' : 'quiet'}" data-kupit="paket" data-paket="${esc(k)}">Купить</button></div>`).join('')}</div>`;
+  }
+  let kupitOtkryt = null;
+  function kupitList(o) {
+    o = o || {};
+    if (!S.me || S.me.guest) { location.hash = '#/kabinet'; return null; }   // гостю сначала вход: кредиты зачисляются на аккаунт
+    if (kupitOtkryt) return kupitOtkryt;
+    let vid = o.vid === 'agent' ? 'agent' : 'svoi';
+    const estAgent = () => { const c = oplCeny(); return !!(c.agentstvo && (c.pakety || {})[c.agentstvo]); };
+    const seg = () => (estAgent() ? `<div class="bs-seg pk-seg" role="group" aria-label="Кому пакет">${[['svoi', 'Для себя'], ['agent', 'Агентствам']].map(([k, t]) => `<button type="button" data-pk-vid="${k}" class="${vid === k ? 'on' : ''}" aria-pressed="${vid === k}">${t}</button>`).join('')}</div>` : '');
+    const telo = () => `${o.prichina ? `<p class="pk-pr">${esc(String(o.prichina).replace(/\s*(Пополнить можно в кабинете\.|Кабинетте толтыруға болады\.)\s*$/, ''))}</p>` : ''}${seg()}${paketKarty(vid)}
+      <p class="small dim pk-sn">Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi.</p>
+      <a class="bs-link" href="#/stoimost" data-bs-close>Сколько что стоит</a>`;
+    const schetHtml = (s, rk) => {
+      const rekv = rk && rk.gotovo ? `<div class="rekv">${['poluchatel', 'kaspi', 'iban', 'bin'].filter((k) => rk[k]).map((k) => `<span><span>${({ poluchatel: 'Получатель', kaspi: 'Kaspi', iban: 'IBAN', bin: 'БИН' })[k]}</span>: <b data-copy="${esc(rk[k])}" data-no-i18n title="Скопировать">${esc(rk[k])}</b></span>`).join('')}</div>` : `<p class="small muted">${esc((rk || {}).tekst || '')}</p>`;
+      return `<div class="pk-schet"><div class="pk-sum"><b data-no-i18n>${tng(s.tenge)}</b>${podpisSchet(s)}</div>
+        <p class="small"><span>Счёт</span> <b class="mono" data-copy="${esc(s.id)}" data-no-i18n title="Скопировать номер">${esc(s.id)}</b>${s.naznachenie ? ` · <span>назначение платежа:</span> <b data-copy="${esc(s.naznachenie)}" data-no-i18n>${esc(s.naznachenie)}</b>` : ''}</p>
+        ${rekv}
+        <label class="pk-chek"><span>Номер чека Kaspi — с ним проверим быстрее</span><input id="pkchek" type="text" autocomplete="off" maxlength="64"></label>
+        <button type="button" class="btn accent" data-pk-oplatil="${esc(s.id)}">Я оплатил</button>
+        <p class="small dim">Переведите сумму в Kaspi и нажмите «Я оплатил». Кредиты зачислим после проверки перевода.${s.do ? ` <span>Оплатить до:</span> <span data-no-i18n>${esc(s.do)}</span>` : ''}</p>
+        <button type="button" class="bs-link" data-pk-nazad>Выбрать другой пакет</button></div>`;
+    };
+    const b = bsheet(`${bsHead('Пополнить')}<div id="pkl">${telo()}</div>`, () => { kupitOtkryt = null; });
+    kupitOtkryt = b;
+    const root = $('#pkl', b.el);
+    root.onclick = async (e) => {
+      const v = e.target.closest('[data-pk-vid]');
+      if (v) { hap('sel'); vid = v.dataset.pkVid; root.innerHTML = telo(); return; }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('Скопировано'); } catch (er) { toast(cp.dataset.copy); } return; }
+      if (e.target.closest('[data-pk-nazad]')) { root.innerHTML = telo(); return; }
+      const op = e.target.closest('[data-pk-oplatil]');
+      if (op) {
+        op.disabled = true;
+        try { const r = await api('/api/schet/oplatil', { schet: op.dataset.pkOplatil, chek: ($('#pkchek', root) || {}).value || '', iz: 'app' }); toast(r.soobshchenie_ru || r.soobshchenie || 'Получили'); b.close(); loadMe().then(() => { if ((location.hash || '').startsWith('#/kabinet') && S.me) drawKab(S.me); }); }
+        catch (er) { toast(er.message); op.disabled = false; }
+        return;
+      }
+      const k = e.target.closest('[data-kupit="paket"]'); if (!k) return;
+      if (root.dataset.zhdu) return;   // счёт уже выставляется: второе нажатие по соседнему пакету не делает второй счёт
+      hap('medium'); k.disabled = true; root.dataset.zhdu = '1';
+      try {
+        const r = await api('/api/schet', { tip: 'paket', paket: k.dataset.paket }); await loadMe();
+        const s = arr(S.me && S.me.scheta).find((x) => x.id === r.schet.id) || r.schet;
+        root.innerHTML = schetHtml(s, (S.me && S.me.rekvizity) || r.rekvizity);
+        if ((location.hash || '').startsWith('#/kabinet') && S.me) drawKab(S.me);
+      } catch (er) { toast(er.message); k.disabled = false; } finally { delete root.dataset.zhdu; }
+    };
+    return b;
+  }
+  // баланс в шапке (телефон) и в боковой колонке (компьютер), ссылки «Пополнить» — открывают лист; гостю остаётся путь ко входу
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('#mcred, .credits[data-popolnit], a[data-popolnit]'); if (!c) return;
+    if (!S.me || S.me.guest) { if (c.tagName !== 'A') location.hash = '#/kabinet'; return; }
+    e.preventDefault(); hap('sel'); kupitList();
+  });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.credits[data-popolnit]')) { e.preventDefault(); e.target.click(); } });
   function kupitHtml(m) {
     const c = m.ceny_oplaty || {}; const p = c.podpiska || { tenge: 3990, dnej: 30, v_den: 45 }; const pod = m.podpiska;
-    const pak = Object.entries(c.pakety || { 500: 5990, 2000: 19990, 10000: 89990 });
+    const ag = String(c.agentstvo || ''), agT = ag && (c.pakety || {})[ag];
     return `<div class="card" id="popolnit"><span class="caps">Купить</span>
       <div class="kupit-pod ${pod && pod.aktivna ? 'on' : ''}"><div><b>«Каждый день»</b><p class="small muted">${esc(denStroka(p))}. ${podIdyot() ? 'Идут на посты, афиши, карусели и картинки; видео, презентации и кино — с личных кредитов. ' : ''}${esc(p.dnej)} дней.</p></div>
         <button class="btn sm accent" data-kupit="podpiska">${pod && pod.aktivna ? 'Продлить' : 'Выставить счёт'} · ${tng(p.tenge)}</button></div>
       <span class="caps" style="display:block;margin-top:14px">Пакеты · не сгорают</span>
-      <div class="chips pakety">${pak.map(([n, t]) => `<button class="chip ${podsvet() === n || podsvet() === n.replace(/(\d)(?=(\d{3})$)/, '$1 ') ? 'on' : ''}" data-kupit="paket" data-paket="${esc(n)}">${esc(n)} кр · ${tng(t)} <small class="dim">${(t / n).toFixed(1).replace('.', ',')} ₸/кр</small></button>`).join('')}</div>
+      ${paketKarty('svoi')}
+      ${agT ? `<button type="button" class="chip pk-ag ${String(podsvet() || '').replace(/\s/g, '') === ag ? 'on' : ''}" data-kupit="paket" data-paket="${esc(ag)}"><span>Агентствам: ${spc(ag)} кредитов</span> <b data-no-i18n>${tng(agT)}</b></button>` : ''}
+      <p class="small" style="margin-top:10px"><a href="#/stoimost">Сколько что стоит</a></p>
       <div class="summa"><input id="summa" type="number" min="${esc((c.summa || {}).min || 1000)}" step="100" placeholder="Своя сумма, ₸" inputmode="numeric"><button class="btn sm quiet" data-kupit="summa">Счёт на сумму</button><small class="dim">по ${esc((c.summa || {}).tenge_za_kr || 14)} ₸ за кредит — пакеты выгоднее</small></div>
       <p class="small dim" style="margin-top:10px">Счёт оплачивается в Kaspi, кредиты зачисляются после подтверждения. Один чек — одно зачисление.</p></div>`;
   }
@@ -1882,20 +1962,21 @@
   // Цены — один список тарифов для кабинета и лендинга (site/index.html, секция #ceny): строки, цены и числа постов сверяет test_tarify_sovpadenie.py.
   /*TARIFY*/const TARIFY = [
     {"n": "Бесплатно", "p": "0 ₸", "per": "", "kto": "Попробовать", "li": ["50 кредитов в подарок — хватит на 2 поста с картинкой", "один раз, без входа и без пополнения", "после входа через Telegram: ещё 42 кредита — около 2 постов"], "knopka": "Попробовать бесплатно"},
-    {"n": "Каждый день", "p": "3 990 ₸", "per": "за 30 дней", "kto": "Кафе, салон, магазин", "li": ["{chto} каждый день", "посты, афиши, карусели, картинки", "внутри: {v_den} кредитов каждое утро, не копятся"], "li_zapas": ["пост с картинкой каждый день", "посты, афиши, карусели, картинки", "дневные кредиты не копятся"], "knopka": "Оформить", "podpiska": true, "hot": true},
-    {"n": "Студент", "p": "1 990 ₸", "per": "разово", "kto": "Учусь", "li": ["защита диплома со слайдами и речью — 99 кредитов", "и ещё 4 поста с картинкой", "внутри: 200 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "200"},
-    {"n": "Pro", "p": "24 990 ₸", "per": "разово", "kto": "SMM, агентство", "li": ["119 постов с картинкой — или 55 с тремя вариантами", "до 10 брендов клиентов", "внутри: 2 500 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "2500"}
+    {"n": "Каждый день", "p": "3 990 ₸", "per": "за 30 дней", "kto": "Пост каждый день", "li": ["{chto} каждый день", "посты, афиши, карусели, картинки", "внутри: {v_den} кредитов каждое утро, не копятся"], "li_zapas": ["пост с картинкой каждый день", "посты, афиши, карусели, картинки", "дневные кредиты не копятся"], "knopka": "Оформить", "podpiska": true},
+    {"n": "Старт", "p": "5 990 ₸", "per": "разово", "kto": "Для начала", "li": ["26 постов с картинкой", "или 1 мультик для Instagram на 15 секунд", "внутри: 550 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "550"},
+    {"n": "Бизнес", "p": "10 990 ₸", "per": "разово", "kto": "Кафе, салон, магазин", "li": ["52 поста с картинкой", "или 2 мультика для Instagram на 15 секунд", "внутри: 1 100 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "1100", "hot": true, "znak": "Популярный"},
+    {"n": "Про", "p": "24 990 ₸", "per": "разово", "kto": "SMM, ведёте клиентов", "li": ["123 поста с картинкой", "или 6 мультиков для Instagram на 15 секунд", "до 10 брендов клиентов", "внутри: 2 600 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "2600"}
   ];/*/TARIFY*/
   // «Ваш месяц» по аудиториям (№273): что человеку обычно нужно за месяц. Числа — гипотеза до интервью; цены действий и пакетов берутся с сервера.
   // tip — действие с ценой из /api/ceny (post, afisha, karusel, rils, plan, image); kr — действие с постоянной ценой (сверяет test_tarify_sovpadenie).
   /*MESYAC*/const MESYAC = [
     {"kod": "kafe", "chip": "Кафе, салон, студия", "kto": "кофейня у дома", "nishi": ["kofe", "pekarnya", "barber", "salon", "fitnes", "cvety", "uslugi"], "mes": [{"n": 12, "tip": "post", "t": "постов с картинкой", "s": "3 в неделю"}, {"n": 2, "tip": "afisha", "t": "афиши к акциям"}, {"n": 4, "tip": "plan", "t": "плана на неделю"}], "alt": "podpiska"},
     {"kod": "shop", "chip": "Магазин в Instagram", "kto": "магазин подарков", "nishi": ["magazin"], "mes": [{"n": 8, "tip": "post", "t": "постов с картинкой", "s": "2 в неделю"}, {"n": 4, "tip": "karusel", "t": "карусели товара"}, {"n": 8, "tip": "image", "t": "картинок товара"}, {"n": 4, "tip": "plan", "t": "плана на неделю"}]},
-    {"kod": "smm", "chip": "Веду соцсети клиентов", "kto": "SMM, пять клиентов", "nishi": [], "delit": 5, "mes": [{"n": 60, "tip": "post", "t": "постов с картинкой", "s": "12 на клиента"}, {"n": 10, "tip": "afisha", "t": "афиш", "s": "2 на клиента"}, {"n": 20, "tip": "plan", "t": "планов на неделю"}], "rek": "2500"},
+    {"kod": "smm", "chip": "Веду соцсети клиентов", "kto": "SMM, пять клиентов", "nishi": [], "delit": 5, "mes": [{"n": 60, "tip": "post", "t": "постов с картинкой", "s": "12 на клиента"}, {"n": 10, "tip": "afisha", "t": "афиш", "s": "2 на клиента"}, {"n": 20, "tip": "plan", "t": "планов на неделю"}], "rek": "2600"},
     {"kod": "uch", "chip": "Учебный центр", "kto": "курсы и репетиторы", "nishi": ["ucheba", "deti"], "mes": [{"n": 12, "tip": "post", "t": "постов с картинкой", "s": "3 в неделю"}, {"n": 8, "tip": "afisha", "t": "афиш набора", "s": "4 на казахском, 4 на русском"}, {"n": 4, "tip": "rils", "t": "сценария рилсов"}]},
-    {"kod": "stud", "chip": "Учусь", "kto": "студент перед защитой", "nishi": [], "mes": [{"n": 1, "kr": 99, "t": "Защита диплома: слайды и речь"}, {"n": 4, "tip": "post", "t": "поста с картинкой"}], "rek": "200", "razovo": true}
+    {"kod": "stud", "chip": "Учусь", "kto": "студент перед защитой", "nishi": [], "mes": [{"n": 1, "kr": 99, "t": "Защита диплома: слайды и речь"}, {"n": 4, "tip": "post", "t": "поста с картинкой"}], "razovo": true}
   ];/*/MESYAC*/
-  const PAKETY_ZAPAS = { 500: 5990, 2000: 19990, 10000: 89990 };   // если сервер ещё не ответил; свои цены он присылает в /api/ceny.oplata и /api/me
+  const PAKETY_ZAPAS = { 550: 5990, 1100: 10990, 2600: 24990, 10000: 89990 };   // если сервер ещё не ответил; свои цены он присылает в /api/ceny.oplata и /api/me
   function tarify(povtor) {
     if (!S.me && !povtor) loadMe().then(() => { if ((location.hash || '').startsWith('#/tarify')) tarify(true); });   // цены пакетов приходят с сервера: дорисуем, когда ответит
     const opl = (S.ceny && S.ceny.oplata) || (S.me && S.me.ceny_oplaty) || {};
@@ -1903,10 +1984,11 @@
     let klyuchi = Object.keys(pak).map(Number).filter((k) => k > 0 && +pak[k] > 0).sort((x, y) => x - y);
     if (!klyuchi.length) { Object.keys(pak).forEach((k) => delete pak[k]); Object.assign(pak, PAKETY_ZAPAS); imena = {}; klyuchi = Object.keys(pak).map(Number).sort((x, y) => x - y); }
     const zd = S.ceny.zadanie || {}, cena = (tip) => (tip === 'image' ? +S.ceny.image || 12 : +zd[tip] || (tip === 'rils' || tip === 'plan' ? 6 : 21));
-    const p1 = cena('post'), p3 = +((S.ceny.zadanie_3 || {}).post) || 45;
+    const p1 = cena('post');
     const sp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     const okr = (x) => Math.round(x / 100) * 100;   // «≈ 3 800 ₸»: расчёт, а не цена покупки — округляем до сотен
-    const vybor = (kr, rek) => { const bez = klyuchi.filter((k) => !imena[k]), obych = bez.length ? bez : klyuchi;   // сам подбираю только среди обычных пакетов: именные («Студент», Pro) — по своей аудитории
+    const agKr = +opl.agentstvo || 10000;
+    const vybor = (kr, rek) => { const bez = klyuchi.filter((k) => k !== agKr), obych = (bez.length ? bez : klyuchi).concat(bez.length && klyuchi.includes(agKr) ? [agKr] : []);   // сначала «Старт», «Бизнес», «Про»; пакет агентствам — когда их не хватает
       const r = rek && pak[rek] != null ? +rek : (obych.find((k) => k >= kr) || obych[obych.length - 1]); return { kr: r, tenge: +pak[r], imya: imena[r] || '' }; };
     const naSkolko = (m) => (m < 1.25 ? 'на месяц' : m < 1.75 ? 'на полтора месяца' : m < 2.5 ? 'на два месяца' : m < 3.5 ? 'на три месяца' : m >= 12 ? 'больше чем на год' : 'на ' + Math.floor(m) + (Math.floor(m) < 5 ? ' месяца' : ' месяцев'));
     const svoj = Object.assign({ post: 3, af: 2, rl: 4 }, store.get('cenySvoj', null) || {});
@@ -1939,12 +2021,9 @@
     };
     // сетка №213: цена — с сервера; пакетный тариф виден, только если сервер такой пакет продаёт
     const vidno = TARIFY.filter((t) => !t.paket || pak[t.paket] != null);
-    const liT = (t) => (!t.podpiska ? t.li : pod && typeof pod.chto === 'string' && pod.chto && +pod.v_den > 0 ? t.li.map((x) => x.split('{chto}').join(pod.chto).split('{v_den}').join(String(Math.round(+pod.v_den)))) : (t.li_zapas || []));   // «Каждый день»: фраза и число с сервера
+    const liT = (t) => (!t.podpiska ? t.li.filter((x) => multikVidno() || !/мультик/.test(x)) : pod && typeof pod.chto === 'string' && pod.chto && +pod.v_den > 0 ? t.li.map((x) => x.split('{chto}').join(pod.chto).split('{v_den}').join(String(Math.round(+pod.v_den)))) : (t.li_zapas || []));   // «Каждый день»: фраза и число с сервера
     const cenaT = (t) => (t.paket && pak[t.paket] != null ? tng(pak[t.paket]) : t.podpiska && pod && pod.tenge ? tng(pod.tenge) : t.p);
     const prochie = klyuchi.filter((k) => !TARIFY.some((t) => t.paket === String(k)));
-    const bazaKr = pak[500] ? 500 : klyuchi[0], za500 = +pak[bazaKr] / bazaKr;
-    const kT = (kr) => { const t = kr * za500; return '≈ ' + tng(t >= 1000 ? okr(t) : Math.round(t / 10) * 10); };
-    const dejstviya = [['Пост с картинкой', p1], ['Пост с тремя вариантами картинки', p3], ['Афиша или карусель', cena('afisha')], ['Сценарий рилса или план на неделю', cena('rils')], ['Ещё одна картинка', cena('image')]].concat(S.ceny.video && S.ceny.video['720p'] ? [['Видео 5 секунд', +S.ceny.video['720p']]] : [], S.ceny.kino && S.ceny.kino.razbor ? [['Разбор сценария кино', +S.ceny.kino.razbor]] : []);
     // 24.11: наклейка подарка — только гостю и по тому, что у него осталось: цел — «N кр в подарок», частично — «Осталось N кр», ноль — нет
     const ostKr = S.me && S.me.guest ? Math.floor(+(typeof S.credits === 'number' ? S.credits : S.me.kredity) || 0) : 0, ostPostov = Math.floor(ostKr / p1);
     const nakleika = ostKr < 1 ? '' : `<span class="stik cn-stik"><b>${ostKr >= gostKr() ? gostKr() + ' кр в подарок' : 'Осталось ' + ostKr + ' кр'}</b><small>${ostPostov >= 1 ? `хватит на ${ostPostov} ${postSl(ostPostov)} с картинкой` : 'на пост не хватит'}</small></span>`;
@@ -1954,24 +2033,42 @@
       <div class="cn-kto" role="group" aria-label="Кто вы">${MESYAC.map((m) => `<button type="button" class="chip ${m.kod === kto ? 'on' : ''}" data-kto="${m.kod}" aria-pressed="${m.kod === kto}">${esc(m.chip)}</button>`).join('')}<button type="button" class="chip ${kto === 'svoj' ? 'on' : ''}" data-kto="svoj" aria-pressed="${kto === 'svoj'}">Другое: посчитать самому</button></div>
       <div class="cn-pan" id="cnpan">${panel()}</div>
       <h2 class="cn-h2">Все варианты</h2>
-      <div class="tiers">${vidno.map((t) => `<div class="tier ${t.hot ? 'hot' : ''}"><span class="caps">${esc(t.kto)}</span><h3>${esc(t.n)}</h3><div class="price">${esc(cenaT(t))}${t.per ? `<small> ${esc(t.per)}</small>` : ''}</div><ul>${liT(t).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="btn ${t.hot ? 'accent' : 'quiet'}" data-tarif="${esc(t.n)}">${esc(t.knopka)}</button></div>`).join('')}</div>
-      ${prochie.length ? `<p class="muted cn-pak">Пакеты кредитов, не сгорают: ${esc(prochie.map((k) => Math.floor(k / p1) + ' ' + postSl(Math.floor(k / p1)) + ' (' + sp(k) + ' кр) — ' + tng(pak[k])).join(' · '))}. Купить — в Кабинете.</p>` : ''}
-      <details class="cn-det"><summary>Сколько стоит одно действие</summary><ul>${dejstviya.map(([t, kr]) => `<li><span>${esc(t)}</span><span>до ${kr} кр · ${esc(kT(kr))}</span></li>`).join('')}</ul><p class="small muted">В тенге — по пакету на ${sp(bazaKr)} кредитов. Цена стоит на кнопке до запуска; больше этой суммы не спишем.</p></details>
-      <p class="muted cn-kak">Как платить сейчас: в Кабинете выставляете счёт, переводите в Kaspi по реквизитам, мы подтверждаем вручную — и кредиты на балансе.</p></div>`;
+      <div class="tiers">${vidno.map((t) => `<div class="tier ${t.hot ? 'hot' : ''}">${t.znak ? `<span class="pk-zn">${esc(t.znak)}</span>` : ''}<span class="caps">${esc(t.kto)}</span><h3>${esc(t.n)}</h3><div class="price">${esc(cenaT(t))}${t.per ? `<small> ${esc(t.per)}</small>` : ''}</div><ul>${liT(t).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="btn ${t.hot ? 'accent' : 'quiet'}" data-tarif="${esc(t.n)}">${esc(t.knopka)}</button></div>`).join('')}</div>
+      ${prochie.map((k) => `<p class="muted cn-pak">${esc('Агентствам: ' + sp(k) + ' кредитов — ' + tng(pak[k]) + '. Это ' + Math.floor(k / p1) + ' ' + postSl(Math.floor(k / p1)) + ' с картинкой.')} <button type="button" class="lnk" data-paket="${k}">Купить</button></p>`).join('')}
+      <p class="muted cn-kak">Как платить: нажимаете «Купить», переводите в Kaspi по реквизитам и нажимаете «Я оплатил». Мы проверяем перевод — и кредиты на балансе.</p></div>`;
     main.onclick = (e) => {
       const ch = e.target.closest('[data-kto]');
       if (ch) { hap('sel'); kto = ch.dataset.kto; store.set('cenyKto', kto); $$('[data-kto]', main).forEach((x) => { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch); }); $('#cnpan').innerHTML = panel(); return; }
       const sv = e.target.closest('[data-sv]');
       if (sv) { hap('sel'); const k = sv.dataset.sv, lim = k === 'post' ? 14 : 40; svoj[k] = Math.max(0, Math.min(lim, (+svoj[k] || 0) + (+sv.dataset.d))); store.set('cenySvoj', svoj); $('#cnpan').innerHTML = panel(); const f = $(`[data-sv="${k}"][data-d="${sv.dataset.d}"]`, main); if (f) f.focus({ preventScroll: true }); return; }
       const pk = e.target.closest('[data-paket]');
-      if (pk) { hap('medium'); S.podsvetPaket = pk.dataset.paket; S.podsvetDo = Date.now() + 300000; S.podsvetSkroll = true; location.hash = '#/kabinet'; return; }   // Кабинет → «Пополнить» с подсвеченным пакетом
+      const kupit = (paket) => { hap('medium'); S.podsvetPaket = String(paket); S.podsvetDo = Date.now() + 300000; if (S.me && !S.me.guest) { kupitList({ vid: +paket === agKr ? 'agent' : 'svoi' }); return; } S.podsvetSkroll = true; location.hash = '#/kabinet'; };   // вошедшему — лист покупки с подсвеченным пакетом; гостю — кабинет: сначала вход
+      if (pk) { kupit(pk.dataset.paket); return; }
       const b = e.target.closest('[data-tarif]'); if (!b) return;
       const t = TARIFY.find((x) => x.n === b.dataset.tarif); if (!t) return;
       if (t.podpiska) { location.hash = '#/kabinet'; return; }   // «Каждый день» оформляется в Кабинете
       if (!t.paket) { location.hash = '#/sozdat'; return; }
-      S.podsvetPaket = t.paket; S.podsvetDo = Date.now() + 300000; S.podsvetSkroll = true; location.hash = '#/kabinet';
+      kupit(t.paket);
     };
   }
+
+  // ---------- «Сколько что стоит»: все цены действий одним списком (выпуск 21) ----------
+  // Сюда ведут ссылки из кабинета и из листа покупки. Числа и названия приходят с сервера (/api/me → prajs): своих цен у экрана нет.
+  function stoimost(povtor) {
+    const tut = () => (location.hash || '').startsWith('#/stoimost');
+    if (!povtor) loadMe().then(() => { if (tut()) stoimost(true); });
+    const gr = arr(S.me && S.me.prajs), o = oplCeny(), pak = o.pakety || {};
+    const men = Object.keys(pak).filter((k) => +k > 0 && +pak[k] > 0).sort((a, b) => a - b)[0], za = men ? +pak[men] / +men : 0;
+    const kT = (kr) => { const t = kr * za; return '≈ ' + tng(t >= 1000 ? Math.round(t / 100) * 100 : Math.round(t / 10) * 10); };
+    const cena = (vid, kr) => (vid === 'do' ? 'до ' + spc(kr) + ' кр' : vid === 'okolo' ? 'около ' + spc(kr) + ' кр' : vid === 'plus' ? '+' + spc(kr) + ' кр' : spc(kr) + ' кр');
+    main.innerHTML = topbar('Сколько что стоит') + `<div class="st">
+      <p class="st-lead">Цена каждого действия стоит на кнопке до запуска — больше неё не спишем. Здесь все цены одним списком.</p>
+      ${gr.length ? gr.map((g) => `<div class="card st-gr"><span class="caps">${esc(g.gruppa)}</span><ul>${arr(g.stroki).map(([t, vid, kr]) => `<li><span>${esc(t)}</span><span class="st-c"><b>${esc(cena(vid, kr))}</b>${za ? `<small data-no-i18n>${esc(kT(kr))}</small>` : ''}</span></li>`).join('')}</ul></div>`).join('') : (S.me ? '<div class="warn">Цены не загрузились. Обновите страницу.</div>' : KAB_SKELET)}
+      ${za ? `<p class="small muted st-sn">В тенге — по пакету «${esc(imenaPaketov(o)[men] || spc(men))}». В пакетах побольше кредит дешевле.</p>` : ''}
+      <div class="st-kn"><button type="button" class="btn accent" data-popolnit-kn>Пополнить</button><a class="btn quiet" href="#/kabinet">В кабинет</a></div></div>`;
+    main.onclick = (e) => { if (e.target.closest('[data-popolnit-kn]')) { if (S.me && !S.me.guest) kupitList(); else location.hash = '#/kabinet'; } };
+  }
+  routes.stoimost = stoimost;
 
   // =====================================================================
   // ПОМОЩНИК (по образцу Plumar Support): частое — правилами и бесплатно, остальное — моделью

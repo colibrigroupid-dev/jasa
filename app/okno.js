@@ -426,7 +426,7 @@
     return `<div class="ok-kart ${k.sost}"><b class="ok-kart-chto">${d(k.nadpis)}</b>
       ${k.ponyal ? `<p class="ok-ponyal"><span class="ok-caps">Понял так</span> ${d(k.ponyal)}</p>` : ''}
       <button type="button" class="ok-btn acc ok-kart-btn" data-nazhat="${i}" aria-label="${esc((k.sost === 'idet' ? tr('Делаю…') : tr('Сделать')) + (typeof k.kr_do === 'number' ? ' · ' + (k.kr_do ? tr('до ' + k.kr_do + ' кр') : tr('бесплатно')) : ''))}" ${k.sost !== 'zhdet' || net ? 'disabled' : ''}><span>${k.sost === 'idet' ? 'Делаю…' : 'Сделать'}</span>${typeof k.kr_do === 'number' ? `<span class="ok-cena">${k.kr_do ? 'до ' + esc(k.kr_do) + ' кр' : 'бесплатно'}</span>` : ''}</button>
-      ${net ? `<p class="ok-note">${ico('i-warn')}<span>Кредитов меньше, чем нужно.</span></p><a class="ok-btn sm" href="#/tarify">Пополнить</a>` : typeof k.ostanetsya === 'number' && k.kr_do ? `<p class="ok-small">${esc('Спишем не больше — останется ' + k.ostanetsya + ' кр.')}</p>` : ''}
+      ${net ? `<p class="ok-note">${ico('i-warn')}<span>Кредитов меньше, чем нужно.</span></p><a class="ok-btn sm" href="#/tarify" data-popolnit>Пополнить</a>` : typeof k.ostanetsya === 'number' && k.kr_do ? `<p class="ok-small">${esc('Спишем не больше — останется ' + k.ostanetsya + ' кр.')}</p>` : ''}
       ${k.oshibka ? `<p class="ok-small ok-err">${d(k.oshibka)}</p>` : ''}
       ${k.sost === 'zhdet' ? `<button type="button" class="ok-link" data-nenado="${i}">Не надо</button>` : ''}</div>`;
   }
