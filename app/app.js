@@ -1292,7 +1292,10 @@
   // =====================================================================
   // Мои каналы — профиль страниц, где человек публикует. Хранится в карте бренда (папка «Каналы и страницы»),
   // поэтому копирайтер и план публикаций видят площадки сами. Автопостинг — отдельным шагом, без макетов и чужих цифр.
-  const PLOSHCHADKI = ['Telegram', 'Instagram', 'TikTok', 'VK', 'YouTube', 'Threads', 'WhatsApp', 'Сайт'];
+  const PLOSHCHADKI = ['Telegram', 'Instagram', 'TikTok', 'YouTube', 'VK', 'Facebook', 'Threads', 'Одноклассники', 'LinkedIn', 'WhatsApp', 'Kaspi', 'Сайт'];
+  // Соцсеть из профиля бренда → место «Выложу сам» в публикации: в срок напомним и отдадим готовый пост. Telegram подключается
+  // отдельно (нужен администратор канала), сайт — не площадка публикации.
+  const MESTO_KOD = { Instagram: 'instagram', TikTok: 'tiktok', YouTube: 'youtube', VK: 'vk', Facebook: 'facebook', Threads: 'threads', 'Одноклассники': 'ok', LinkedIn: 'linkedin', WhatsApp: 'whatsapp', Kaspi: 'kaspi' };
   const CHASTOTA = ['каждый день', '3–4 раза в неделю', 'раз в неделю', 'по событиям'];
   async function kanaly() {
     main.innerHTML = topbar('Мои каналы') + '<div id="kn"><div class="working"><span class="spin"></span><span>Открываю…</span></div></div>';
@@ -1304,6 +1307,9 @@
     const b = d.brands.find((x) => x.id === d.active) || d.brands[0];
     if (!b) { box.innerHTML = head + '<div class="card" style="max-width:680px"><b>Сначала назовите бренд</b><p class="small muted" style="margin:6px 0 12px">Каналы привязаны к бренду. Если ведёте нескольких клиентов, у каждого свои.</p><a class="btn accent sm" href="#/brend">Назвать бренд</a></div>'; return; }
     const lines = () => String(((b.sections.kanaly || {}).fields || {}).spisok || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    let publ = false;   // публикация включена этому человеку: соцсеть бренда сразу появляется в «Куда»
+    try { await api('/api/zavod/kanaly?brend=' + encodeURIComponent(b.id)); publ = true; } catch (e) { publ = false; }
+    if (!$('#kn')) return;
     const save = async (list) => {
       const r = await api('/api/brend/sohranit', { bid: b.id, kod: 'kanaly', polya: { spisok: list.join('\n') } });
       Object.assign(b, r.brand); draw();
@@ -1311,22 +1317,24 @@
     function draw() {
       const L = lines();
       box.innerHTML = head + `<div class="kgrid"><div>
-        <span class="caps">${esc(b.name)} · ${L.length ? L.length + ' ' + (L.length === 1 ? 'канал' : L.length < 5 ? 'канала' : 'каналов') : 'пока пусто'}</span>
-        <div class="klist">${L.map((l, i) => { const [pl, adr, ...rest] = l.split(' · '); return `<div class="chan"><div class="ico">${esc((pl || '?').slice(0, 2).toUpperCase())}</div><div><b>${esc(adr || pl)}</b><small>${esc([pl].concat(rest).join(' · '))}</small></div><button class="btn sm ghost" data-del="${i}" title="Убрать">×</button></div>`; }).join('') || '<p class="dim small" style="margin:10px 0">Каналов пока нет.</p>'}</div>
-        <p class="dim small" style="margin-top:14px">Автопубликация — скоро: сначала Telegram, потом Instagram.</p>
+        <span class="caps"><span data-no-i18n>${esc(b.name)}</span> · <span>${L.length ? L.length + ' ' + (L.length === 1 ? 'канал' : L.length < 5 ? 'канала' : 'каналов') : 'пока пусто'}</span></span>
+        <div class="klist">${L.map((l, i) => { const [pl, adr, ...rest] = l.split(' · '); return `<div class="chan"><div class="ico">${esc((pl || '?').slice(0, 2).toUpperCase())}</div><div><b data-no-i18n>${esc(adr || pl)}</b><small data-no-i18n>${esc([pl].concat(rest).join(' · '))}</small></div><button class="btn sm ghost" data-del="${i}" title="Убрать">×</button></div>`; }).join('') || '<p class="dim small" style="margin:10px 0">Каналов пока нет.</p>'}</div>
+        <p class="dim small" style="margin-top:14px">${publ ? 'В Telegram-канал пост выходит сам. В остальные соцсети напомним в нужное время и отдадим готовый пост — выложить останется вам.' : 'Автопубликация — скоро: сначала Telegram, потом Instagram.'}</p>
       </div><form class="card" id="kf" autocomplete="off"><span class="caps">Добавить канал</span>
-        <div class="field" style="margin-top:12px"><label for="kp">Площадка</label><select id="kp">${PLOSHCHADKI.map((x) => `<option>${x}</option>`).join('')}</select></div>
+        <div class="field" style="margin-top:12px"><label for="kp">Площадка</label><select id="kp">${PLOSHCHADKI.map((x) => `<option value="${x}">${x}</option>`).join('')}</select></div>
         <div class="field"><label for="ka">Адрес</label><input id="ka" placeholder="@moj_kanal или ссылка" required></div>
         <div class="field"><label for="ko">О чём и для кого</label><input id="ko" placeholder="новинки меню, для студентов"></div>
-        <div class="field"><label for="kc">Как часто публикуете</label><select id="kc">${CHASTOTA.map((x) => `<option>${x}</option>`).join('')}</select></div>
+        <div class="field"><label for="kc">Как часто публикуете</label><select id="kc">${CHASTOTA.map((x) => `<option value="${x}">${x}</option>`).join('')}</select></div>
         <button class="btn accent" type="submit">Добавить</button></form></div>`;
       $$('[data-del]', box).forEach((x) => x.addEventListener('click', async () => { const L2 = lines(); L2.splice(+x.dataset.del, 1); try { await save(L2); } catch (e) { toast(e.message); } }));
       $('#kf').addEventListener('submit', async (e) => {
         e.preventDefault();
         const adr = $('#ka').value.trim().replace(/\s*·\s*/g, ' '); if (!adr) return;
         const o = $('#ko').value.trim().replace(/\s*·\s*/g, ', ');
-        const line = [$('#kp').value, adr, o, $('#kc').value].filter(Boolean).join(' · ');
-        try { await save(lines().concat(line).slice(0, 20)); toast('Канал добавлен'); } catch (er) { toast(er.message); }
+        const pl = $('#kp').value;
+        const line = [pl, adr, o, $('#kc').value].filter(Boolean).join(' · ');
+        try { await save(lines().concat(line).slice(0, 20)); toast('Канал добавлен'); } catch (er) { toast(er.message); return; }
+        if (publ && MESTO_KOD[pl]) { try { await api('/api/zavod/mesto', { ploshchadka: MESTO_KOD[pl], brend: b.id }, { 'X-Operaciya': crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2) }); } catch (er) { toast(er.message); /* профиль сохранён; место добавится кнопкой «+» в листе «Опубликовать» */ } }
       });
     }
     draw();

@@ -14,6 +14,7 @@
   const d = (s) => `<span data-no-i18n>${esc(s)}</span>`;
   const ico = (n) => `<svg class="ok-i" aria-hidden="true"><use href="#${n}"/></svg>`;
   const klyuch = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2));
+  const imyaMesta = (m) => (en() && ({ vk: 'VK', ok: 'OK' })[m.ploshchadka]) || m.imya || m.ploshchadka;   /* имена соцсетей даёт сервер; в английском — латиницей */
   const kz = () => !!(window.JASA_I18N && window.JASA_I18N.ui === 'kz');
   const en = () => !!(window.JASA_I18N && window.JASA_I18N.ui === 'en');
   const poYazyku = (o, pole) => (o ? (kz() ? o[pole + '_kz'] || o[pole + '_ru'] : o[pole + '_ru'] || o[pole + '_kz']) || '' : '');
@@ -318,9 +319,10 @@
       await chernovikKakNaEkrane(P);
       if (g !== pok || O.post !== P) return;
       sohranit();
-      const [k, p] = await Promise.all([api('/api/zavod/kanaly'), api('/api/zavod/podskazka')]);
+      const [k, p] = await Promise.all([api('/api/zavod/kanaly' + (P.post_id ? '?post=' + encodeURIComponent(P.post_id) : '')), api('/api/zavod/podskazka')]);   /* каналы бренда, в котором написан пост */
       if (g !== pok || !O.list) return;
       O.kanaly = arr(k.kanaly); O.bot = k.bot || '@jasa_asia_bot'; O.podskazka = p.podskazka || null;
+      O.mesta = arr(k.mesta); O.listBrend = k.brend || null;   /* все соцсети и бренд, в котором человек работает */
       O.list.vybrany = O.kanaly.filter((x) => x.status === 'podklyuchen' && (x.vybran || O.kanaly.length === 1)).map((x) => x.id);
       O.list.zagr = false; sohranit();
     } catch (e) { if (g !== pok || !O.list) return; O.list.zagr = false; O.list.oshibka = e.message; }
@@ -346,7 +348,11 @@
     risovat(true);
   }
   async function dobavitMesto(pl) {
-    try { const o = await api('/api/zavod/mesto', { ploshchadka: pl }, { 'X-Operaciya': klyuch() }); O.kanaly = O.kanaly.filter((x) => x.id !== o.kanal.id).concat([o.kanal]); O.list.vybrany.push(o.kanal.id); }
+    try {
+      const o = await api('/api/zavod/mesto', { ploshchadka: pl, brend: (O.listBrend && O.listBrend.id) || '' }, { 'X-Operaciya': klyuch() });
+      O.kanaly = O.kanaly.filter((x) => x.id !== o.kanal.id).concat([o.kanal]);
+      if (!O.list.vybrany.includes(o.kanal.id)) O.list.vybrany.push(o.kanal.id);
+    }
     catch (e) { O.list.oshibka = e.message; }
     risovat();
   }
@@ -456,7 +462,7 @@
     return `<div class="ok-insta"><span class="ok-caps">Отдаём готовое</span><ol>
       ${P.kartinka ? `<li>${vlozhenie(P.kartinka)}<div><b>${eRolik(P.kartinka) ? 'Сохраните ролик' : 'Сохраните картинку'}</b><a class="ok-btn sm" href="${esc(absUrl(P.kartinka))}" download="${eRolik(P.kartinka) ? 'jasa-rolik.mp4' : 'jasa-post.jpg'}" target="_blank" rel="noopener">Сохранить</a></div></li>` : ''}
       <li><div><b>Скопируйте текст</b><button type="button" class="ok-btn sm" data-kopirovat>Скопировать</button></div></li>
-      <li><div><b>Вставьте в Instagram, WhatsApp или Kaspi</b><span class="ok-small">Хотите, напомню выложить в нужное время — нажмите «Опубликовать» и отметьте Instagram.</span></div></li></ol></div>`;
+      <li><div><b>Вставьте в свою соцсеть или мессенджер</b><span class="ok-small">Хотите, напомню выложить в нужное время — нажмите «Опубликовать» и отметьте, куда.</span></div></li></ol></div>`;
   }
   function rezultatHtml(r) {
     if (!r) return '';
@@ -530,7 +536,10 @@
     const kogdaTekst = L.kogda === 'sejchas' ? 'сейчас' : L.kogda === 'vybor' ? kogdaSlovami(tsIz(isoAlm(L.den, L.vremya))) : pod ? kogdaSlovami(pod.kogda_ts * 1000) : 'сейчас';
     const niki = tg.filter((x) => L.vybrany.includes(x.id)).map((x) => x.nik).join(', ');
     const dni = Array.from({ length: 7 }, (_, i) => den(Date.now() + i * 864e5));
-    const mesta = ['instagram', 'whatsapp', 'kaspi'].filter((pl) => !tg.some((x) => x.ploshchadka === pl));
+    const mestaVse = arr(O.mesta).length ? arr(O.mesta) : [{ ploshchadka: 'instagram', imya: 'Instagram' }, { ploshchadka: 'whatsapp', imya: 'WhatsApp' }, { ploshchadka: 'kaspi', imya: 'Kaspi' }];   /* сервер прежней версии списка не даёт */
+    const mesta = mestaVse.filter((m) => !tg.some((x) => x.ploshchadka === m.ploshchadka));
+    const mestaVidno = L.vseMesta ? mesta : mesta.slice(0, 4);
+    const br = O.listBrend && O.listBrend.imya;
     return `<div class="ok-fon" data-zakryt></div><section class="ok-list" role="dialog" aria-modal="true" aria-label="Опубликовать">
       <div class="ok-list-top"><h2>Опубликовать</h2><button type="button" class="ok-okr sm" data-zakryt aria-label="Закрыть">${ico('i-x')}</button></div>
       <div class="ok-list-post">${P.kartinka ? vlozhenie(P.kartinka) : ''}<p data-no-i18n>${esc(String(P.tekst || '').split('\n')[0])}</p></div>
@@ -540,10 +549,10 @@
         <label class="ok-rad"><input type="radio" name="ok-kogda" value="vybor" ${L.kogda === 'vybor' ? 'checked' : ''}><i></i><span>Выбрать день и время</span></label>
         ${L.kogda === 'vybor' ? `<div class="ok-vybor"><div class="ok-dni">${dni.map((dd) => `<button type="button" class="ok-chipbtn" data-den="${dd}" aria-pressed="${L.den === dd}" data-no-i18n>${esc(denSlovo(tsIz(dd + 'T12:00:00+05:00')))}</button>`).join('')}</div><label class="ok-vr"><span>Время</span><input type="time" id="ok-vr" class="ok-inp" value="${esc(L.vremya)}"></label></div>` : ''}
       </fieldset>
-      <fieldset><legend class="ok-caps">Куда</legend>
-        ${tg.map((x) => `<label class="ok-gal"><input type="checkbox" data-kanal="${x.id}" ${L.vybrany.includes(x.id) ? 'checked' : ''}><i>${ico('i-check')}</i><span><b data-no-i18n>${esc(x.nik)}</b><small>${x.sposob === 'napomnim' ? 'напомним и отдадим готовое' : 'выйдет сам'}</small></span></label>`).join('')}
+      <fieldset><legend class="ok-caps"><span>Куда</span>${br ? ` · <span data-no-i18n>${esc(br)}</span>` : ''}</legend>
+        ${tg.map((x) => `<label class="ok-gal"><input type="checkbox" data-kanal="${x.id}" ${L.vybrany.includes(x.id) ? 'checked' : ''}><i>${ico('i-check')}</i><span><b data-no-i18n>${esc(x.sposob === 'napomnim' ? imyaMesta({ ploshchadka: x.ploshchadka, imya: x.nik }) : x.nik)}</b><small>${x.sposob === 'napomnim' ? 'напомним и отдадим готовое' : 'выйдет сам'}</small></span></label>`).join('')}
         ${!tg.some((x) => x.ploshchadka === 'telegram') ? '<button type="button" class="ok-link" data-kanal-nov>Подключить Telegram-канал</button>' : ''}
-        ${mesta.length ? `<div class="ok-pods">${mesta.map((pl) => `<button type="button" class="ok-mini" data-mesto="${pl}">+ <span data-no-i18n>${pl === 'instagram' ? 'Instagram' : pl === 'whatsapp' ? 'WhatsApp' : 'Kaspi'}</span></button>`).join('')}</div>` : ''}
+        ${mesta.length ? `<div class="ok-pods">${mestaVidno.map((m) => `<button type="button" class="ok-mini" data-mesto="${esc(m.ploshchadka)}">+ <span data-no-i18n>${esc(imyaMesta(m))}</span></button>`).join('')}${mesta.length > mestaVidno.length ? '<button type="button" class="ok-link" data-mesta-vse>Ещё соцсети</button>' : ''}</div>` : ''}
       </fieldset>
       ${arr(P.problemy).length ? `<p class="ok-note bad">${ico('i-warn')}<span data-no-i18n>${esc(arr(P.problemy).map((x) => (kz() ? x.kz : x.ru) || '').join(' '))}</span></p>` : ''}
       ${L.oshibka ? `<p class="ok-note bad">${ico('i-warn')}<span data-no-i18n>${esc(L.oshibka)}</span></p>` : ''}
@@ -644,6 +653,7 @@
     on('#ok-da', daOpublikovat);
     on('[data-den]', (b) => { O.list.den = b.dataset.den; risovat(); });
     on('[data-mesto]', (b) => dobavitMesto(b.dataset.mesto));
+    on('[data-mesta-vse]', () => { if (O.list) { O.list.vseMesta = true; risovat(); } });
     on('[data-kanal-nov]', async () => { O.kanal = { nik: '', itog: null, izLista: !!O.list }; O.list = null; risovat();
       if (!O.bot) { try { const k = await api('/api/zavod/kanaly'); O.bot = k.bot; O.kanaly = arr(k.kanaly); risovat(); } catch (e) { /* бот по умолчанию */ } } });
     on('#ok-prov', () => { O.kanal.nik = ($('#ok-nik') || {}).value || ''; proveritKanal(); });
