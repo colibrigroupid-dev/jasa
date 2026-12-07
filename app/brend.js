@@ -203,6 +203,35 @@
     try { await api('/api/brend/shablon', { kod }); await load(); cur = 'logo'; draw(); toast('Карта Welluma собрана: лого, палитра, голос, право'); } catch (e) { toast(e.message); }
   }
 
+  /* 07.12 · Александр: нажал на название бренда в шапке — хочет видеть все свои бренды и переходить между ними.
+     Имя бренда в шапке открывает лист «Мои бренды»; выбранный бренд становится рабочим везде (сервер помнит выбор). */
+  let vyborIdet = false;
+  async function vybor() {
+    if (vyborIdet) return; vyborIdet = true;
+    try { await load(); } catch (e) { toast(e.message); return; } finally { vyborIdet = false; }
+    if (!D.brands.length) { location.hash = '#/brend'; return; }
+    const row = (x) => { const on = x.id === D.active; return `<button type="button" class="bs-row ${on ? 'on' : ''}" data-bid="${esc(x.id)}" aria-pressed="${on}"><span class="av" data-no-i18n>${esc(String(x.name || '').trim().charAt(0).toUpperCase())}</span><span class="tx"><b data-no-i18n>${esc(x.name)}</b><small>${on ? 'Сейчас пишем от него' : 'Перейти к этому бренду'}</small></span>${on ? '<svg class="ic bv-ok" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</button>`; };
+    const s = J.bsheet(`${J.bsHead('Мои бренды')}<div class="bvybor">${D.brands.map(row).join('')}</div><button type="button" class="btn accent bv-new" data-bnew>+ Новый бренд</button><a class="bs-link" href="#/brend" data-bs-close>Открыть карту бренда</a>`);
+    const zamok = (v) => $$('[data-bid]', s.el).forEach((x) => { x.disabled = v; });
+    s.el.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-bnew]')) {
+        s.close(); const name = await J.prompt('Как называется бренд или блог?'); if (!name) return;
+        try { await api('/api/brend/sozdat', { name }); await load(); cur = 'golos'; } catch (er) { toast(er.message); return; }
+        if ((location.hash || '').startsWith('#/brend')) J.route(); else location.hash = '#/brend';
+        return;
+      }
+      const r = e.target.closest('[data-bid]'); if (!r || r.disabled) return;
+      if (r.dataset.bid === D.active) { s.close(); return; }
+      zamok(true);
+      try { await api('/api/brend/aktivnyj', { bid: r.dataset.bid }); await load(); cur = 'golos'; } catch (er) { toast(er.message); zamok(false); return; }
+      s.close(); J.route();   // шапка, пилюля на «Создать» и карта бренда — уже от нового бренда
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('#mproj'); if (!a || a.getAttribute('href') !== '#/brend' || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); vybor();
+  });
+
   J.routes.brend = screen;
   if ((location.hash || '').startsWith('#/brend')) J.route();
   // имя активного бренда для пилюли на «Создать» — сразу при загрузке

@@ -539,6 +539,13 @@ svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .bs-lang button.on{background:var(--ink);color:var(--ink-fg)}
 .bs-lang button small{font-weight:400;font-size:13px;opacity:.7}
 .bs-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:6px;color:var(--muted);font-size:15px}
+/* 07.12 · лист «Мои бренды» из шапки */
+.bvybor{display:grid;gap:6px;margin-bottom:6px}
+.bvybor .bs-row{padding:0 12px;border-radius:12px;background:var(--surface-2,var(--bg));border:0;font:inherit;cursor:pointer}
+.bvybor .bs-row.on{background:var(--accent-soft)}
+.bvybor .bs-row:disabled{opacity:.6;cursor:default}
+.bvybor .bv-ok{color:var(--accent-text,var(--accent))}
+.bs-panel .bv-new{width:100%;min-height:48px;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--sab) + 130px);transform:translateX(-50%);background:var(--ink);color:var(--ink-fg);padding:12px 18px;border-radius:14px;z-index:99;max-width:90vw;font-size:15px;box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none}
 
 @media (min-width:901px){.bs{align-items:center}.bs-panel{border-radius:22px;padding-bottom:20px}.bs-grab{display:none}}

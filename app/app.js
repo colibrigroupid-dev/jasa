@@ -1164,7 +1164,7 @@
     });
   }
   function askPrompt(msg, def, max) {
-    if (!TG) { const v = window.prompt(msg, def || ''); return Promise.resolve(v == null ? null : v.trim() || null); }
+    // 07.12: лист и вне Telegram — системное окно prompt() на телефоне чужое на вид, а встроенные браузеры его не показывают вовсе
     return new Promise((res) => {
       let done = false;
       const b = bsheet(`${bsHead(msg)}<input class="bs-inp" id="bsinp" value="${esc(def || '')}" maxlength="${max || 200}" autocomplete="off"><button type="button" class="bs-done" id="bsok">Готово</button>`, () => { if (!done) { done = true; res(null); } });
