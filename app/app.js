@@ -167,6 +167,7 @@
     { r: 'trendy', i: 'i-trend', n: 'Тренды', tag: 'KZ', d: 'Что сейчас заходит' },
     { r: 'izuchit', i: 'i-lupa', n: 'Изучить', tag: 'Рилс', d: 'Разобрать чужой ролик по ссылке' },
     { r: 'biblioteka', i: 'i-lib', n: 'Библиотека', s: 'Архив', d: 'Ваши посты и картинки-образцы для стиля' },
+    { r: 'reels', i: 'i-multik', n: 'Мультик для Reels', s: 'Reels', tag: 'новое', d: 'Короткий мультик для Instagram, до 30 секунд', esli: 'reels' },
     { r: 'multiki', i: 'i-multik', n: 'Мультики', tag: 'Урок', d: 'Мультик к уроку, шаг за шагом' },
     { r: 'prezentacii', i: 'i-slides', n: 'Презентации', s: 'Слайды', tag: 'PPTX', d: 'Защита, курсовая, питч, КП' },
     { r: 'scenariy', i: 'i-film', n: 'Кино', tag: 'Studio', d: 'Разбор сценария фильма или сериала' },
@@ -179,8 +180,10 @@
   S.made = +store.get('made', S.feed.filter((x) => x.state === 'done').length) || 0;
   function openSec(r) { if (routes[r] && !S.open.includes(r)) { S.open.push(r); store.set('open', S.open); drawNav(); } }
   const navLink = (x) => `<a href="#/${x.r}" data-r="${x.r}"><svg><use href="#${x.i}"/></svg>${x.n}${x.tag ? `<span class="tag">${x.tag}</span>` : ''}</a>`;
+  // пункт с «esli» виден только тем, кому сервер открыл раздел (поле в /api/me): закрытый раздел в меню не дразнит
+  const navList = () => NAV.filter((x) => !x.esli || (S.me && S.me[x.esli]));
   function drawNav() {
-    const vis = NAV.filter((x) => S.open.includes(x.r)), rest = NAV.filter((x) => !S.open.includes(x.r));
+    const vis = navList().filter((x) => S.open.includes(x.r)), rest = navList().filter((x) => !S.open.includes(x.r));
     $('#nav').innerHTML = vis.map(navLink).join('') + (rest.length ? `<button class="navmore" type="button" data-more><svg><use href="#i-grid"/></svg>Ещё разделы<span class="tag">${rest.length}</span></button>` : '');
     const cur = (location.hash || '#/sozdat').replace('#/', '').split('?')[0];
     let tb = vis.filter((x) => x.r !== 'kabinet').slice(0, 4);
@@ -252,12 +255,13 @@
   }
   if (!TG) setTimeout(gruppaZov, 40000);
   function moreSheet() {
-    const b = bsheet(`${bsHead('Разделы')}<div class="morelist">${NAV.map((x) => `<a href="#/${x.r}" class="${S.open.includes(x.r) ? 'is' : ''}"><svg><use href="#${x.i}"/></svg><span><b>${x.n}</b><small>${x.d}</small></span>${S.open.includes(x.r) ? '' : '<em>новое</em>'}</a>`).join('')}</div><a class="bs-link gr-link" href="${GRUPPA_URL}" target="_blank" rel="noopener" data-gruppa>Группа обучения в Telegram →</a><button type="button" class="bs-link" data-theme-switch>Сменить тему</button>`);
+    const b = bsheet(`${bsHead('Разделы')}<div class="morelist">${navList().map((x) => `<a href="#/${x.r}" class="${S.open.includes(x.r) ? 'is' : ''}"><svg><use href="#${x.i}"/></svg><span><b>${x.n}</b><small>${x.d}</small></span>${S.open.includes(x.r) ? '' : '<em>новое</em>'}</a>`).join('')}</div><a class="bs-link gr-link" href="${GRUPPA_URL}" target="_blank" rel="noopener" data-gruppa>Группа обучения в Telegram →</a><button type="button" class="bs-link" data-theme-switch>Сменить тему</button>`);
     b.el.addEventListener('click', (e) => { if (e.target.closest('a')) b.close(); const t = e.target.closest('[data-theme-switch]'); if (t) { $('#theme').click(); b.close(); } });
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
   if (S.brandId) S.open.includes('brend') || S.open.push('brend');   // бренд уже есть — его раздел сразу в меню
   drawNav();
+  S.meP.then(() => { if (S.me && S.me.reels) drawNav(); }).catch(() => { /* без профиля меню остаётся прежним */ });
   function drawHead() {
     const h = $('#mhead'); if (!h) return;
     const name = S.brandName || (S.brend && S.brend.name) || '';

@@ -10,7 +10,7 @@
   const J = window.JASA; if (!J) return;
   const { api, esc, $, $$, arr, toast, S, store } = J;
   const main = $('#main');
-  const VER = '10';
+  const VER = '11';
   const d = (s) => `<span data-no-i18n>${esc(s)}</span>`;
   const ico = (n) => `<svg class="ok-i" aria-hidden="true"><use href="#${n}"/></svg>`;
   const klyuch = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2));
@@ -430,9 +430,12 @@
       ${k.oshibka ? `<p class="ok-small ok-err">${d(k.oshibka)}</p>` : ''}
       ${k.sost === 'zhdet' ? `<button type="button" class="ok-link" data-nenado="${i}">Не надо</button>` : ''}</div>`;
   }
+  // Вложение поста: ролик (мультик для Reels кладёт в очередь .mp4) показываем плеером, остальное — картинкой.
+  const eRolik = (u) => /\.mp4(?:\?|$)/i.test(String(u || ''));
+  const vlozhenie = (u, bolshoe) => (eRolik(u) ? `<video src="${esc(absUrl(u))}" muted playsinline preload="metadata"${bolshoe ? ' controls' : ''}></video>` : `<img src="${esc(absUrl(u))}" alt=""${bolshoe ? ' loading="lazy"' : ''}>`);
   function postHtml() {
     const P = O.post; if (!P) return '';
-    const kart = P.kartinka ? `<img src="${esc(absUrl(P.kartinka))}" alt="" loading="lazy">` : P.imgJob && !P.imgOshibka ? `<div class="ok-risuyu" role="status"><i class="ok-puls"></i><span>Рисую картинку…</span></div>` : '';
+    const kart = P.kartinka ? vlozhenie(P.kartinka, true) : P.imgJob && !P.imgOshibka ? `<div class="ok-risuyu" role="status"><i class="ok-puls"></i><span>Рисую картинку…</span></div>` : '';
     const ruki = O.pravkaRuki;
     return `<figure class="ok-post"><figcaption class="ok-caps">Так увидят пост</figcaption><div class="ok-post-telo">${kart}
       ${P.imgOshibka ? `<p class="ok-small ok-err">${d(P.imgOshibka)}${P.imgBesplatno ? ' <span>Кредиты за картинку не списаны.</span>' : ''}</p>` : ''}
@@ -451,7 +454,7 @@
   function zabratHtml() {
     const P = O.post; if (!P) return '';
     return `<div class="ok-insta"><span class="ok-caps">Отдаём готовое</span><ol>
-      ${P.kartinka ? `<li><img src="${esc(absUrl(P.kartinka))}" alt=""><div><b>Сохраните картинку</b><a class="ok-btn sm" href="${esc(absUrl(P.kartinka))}" download="jasa-post.jpg" target="_blank" rel="noopener">Сохранить</a></div></li>` : ''}
+      ${P.kartinka ? `<li>${vlozhenie(P.kartinka)}<div><b>${eRolik(P.kartinka) ? 'Сохраните ролик' : 'Сохраните картинку'}</b><a class="ok-btn sm" href="${esc(absUrl(P.kartinka))}" download="${eRolik(P.kartinka) ? 'jasa-rolik.mp4' : 'jasa-post.jpg'}" target="_blank" rel="noopener">Сохранить</a></div></li>` : ''}
       <li><div><b>Скопируйте текст</b><button type="button" class="ok-btn sm" data-kopirovat>Скопировать</button></div></li>
       <li><div><b>Вставьте в Instagram, WhatsApp или Kaspi</b><span class="ok-small">Хотите, напомню выложить в нужное время — нажмите «Опубликовать» и отметьте Instagram.</span></div></li></ol></div>`;
   }
@@ -495,7 +498,7 @@
       : st === 'napomnili' ? `<button type="button" class="ok-mini acc" data-nap="gotovo" data-napc="${c.id}">Выложено</button><button type="button" class="ok-mini" data-nap="pozzhe" data-napc="${c.id}">Через час</button>`
       : st === 'opublikovan' && /^https?:\/\//i.test(c.ssylka || '') ? `<a class="ok-mini" href="${esc(c.ssylka)}" target="_blank" rel="noopener">Открыть пост</a>` : '';
     const prich = poYazyku(c, 'prichina');
-    return `<article class="ok-cel ${st}"><time data-no-i18n>${c.kogda_ts ? chas(c.kogda_ts * 1000) : '—'}</time>${p.kartinka ? `<img src="${esc(absUrl(p.kartinka))}" alt="" loading="lazy">` : '<i class="ok-bezk"></i>'}
+    return `<article class="ok-cel ${st}"><time data-no-i18n>${c.kogda_ts ? chas(c.kogda_ts * 1000) : '—'}</time>${p.kartinka ? vlozhenie(p.kartinka) : '<i class="ok-bezk"></i>'}
       <div class="ok-cel-t"><p data-no-i18n>${esc(p.nachalo || '')}</p><span class="ok-cel-m"><span class="ok-chip" data-no-i18n>${esc((c.kanal || {}).nik || '')}</span><span class="ok-st ${st}">${STAT[st] || st}</span></span>${prich ? `<span class="ok-prich" data-no-i18n>${esc(prich)}</span>` : ''}</div>
       ${knopki ? `<div class="ok-cel-k">${knopki}</div>` : ''}
       ${O.perenos === c.id && !mini ? `<div class="ok-perenos"><button type="button" class="ok-chipbtn" data-na="chas" data-post="${p.id}" data-ts="${c.kogda_ts}">На час позже</button><button type="button" class="ok-chipbtn" data-na="zavtra" data-post="${p.id}" data-ts="${c.kogda_ts}">Завтра в то же время</button></div>` : ''}</article>`;
@@ -514,7 +517,7 @@
       ${!celi.length ? '<p class="ok-och-pusto">Пока ничего не запланировано. Сделайте пост и нажмите «Опубликовать».</p>' : ''}
       ${vnim.length ? `<div class="ok-den vnim"><h3>Нужны вы</h3>${vnim.map((c) => celHtml(c)).join('')}</div>` : ''}
       ${dni.map((dd) => `<div class="ok-den"><h3><span data-no-i18n>${esc(denSlovo(tsIz(dd + 'T12:00:00+05:00'), true))}</span></h3>${ost.filter((c) => den(c.kogda_ts * 1000) === dd).map((c) => celHtml(c)).join('')}</div>`).join('')}
-      ${arr(Q.chernoviki).length ? `<div class="ok-den"><h3>Черновики</h3>${arr(Q.chernoviki).slice(0, 10).map((p) => `<article class="ok-cel"><time>—</time>${arr(p.media)[0] ? `<img src="${esc(absUrl(p.media[0].fajl))}" alt="">` : '<i class="ok-bezk"></i>'}<div class="ok-cel-t"><p data-no-i18n>${esc(String(p.tekst || '').split('\n')[0])}</p></div><div class="ok-cel-k"><button type="button" class="ok-mini acc" data-chernovik="${p.id}">Опубликовать</button></div></article>`).join('')}</div>` : ''}
+      ${arr(Q.chernoviki).length ? `<div class="ok-den"><h3>Черновики</h3>${arr(Q.chernoviki).slice(0, 10).map((p) => `<article class="ok-cel"><time>—</time>${arr(p.media)[0] ? vlozhenie(p.media[0].fajl) : '<i class="ok-bezk"></i>'}<div class="ok-cel-t"><p data-no-i18n>${esc(String(p.tekst || '').split('\n')[0])}</p></div><div class="ok-cel-k"><button type="button" class="ok-mini acc" data-chernovik="${p.id}">Опубликовать</button></div></article>`).join('')}</div>` : ''}
       <div class="ok-pods"><button type="button" class="ok-mini" data-kanal-nov>Подключить Telegram-канал</button></div>
       <p class="ok-small ok-almaty">Время — по Алматы.</p></section>`;
   }
@@ -530,7 +533,7 @@
     const mesta = ['instagram', 'whatsapp', 'kaspi'].filter((pl) => !tg.some((x) => x.ploshchadka === pl));
     return `<div class="ok-fon" data-zakryt></div><section class="ok-list" role="dialog" aria-modal="true" aria-label="Опубликовать">
       <div class="ok-list-top"><h2>Опубликовать</h2><button type="button" class="ok-okr sm" data-zakryt aria-label="Закрыть">${ico('i-x')}</button></div>
-      <div class="ok-list-post">${P.kartinka ? `<img src="${esc(absUrl(P.kartinka))}" alt="">` : ''}<p data-no-i18n>${esc(String(P.tekst || '').split('\n')[0])}</p></div>
+      <div class="ok-list-post">${P.kartinka ? vlozhenie(P.kartinka) : ''}<p data-no-i18n>${esc(String(P.tekst || '').split('\n')[0])}</p></div>
       <fieldset><legend class="ok-caps">Когда</legend>
         <label class="ok-rad"><input type="radio" name="ok-kogda" value="sejchas" ${L.kogda === 'sejchas' ? 'checked' : ''}><i></i><span>Сейчас</span></label>
         ${pod ? `<label class="ok-rad"><input type="radio" name="ok-kogda" value="podskazka" ${L.kogda === 'podskazka' ? 'checked' : ''}><i></i><span><span data-no-i18n>${esc(kogdaZagl(pod.kogda_ts * 1000))}</span><em data-no-i18n>${esc(poYazyku(pod, 'pochemu'))}</em></span></label>` : ''}
@@ -670,8 +673,11 @@
   }
   function ekran() {
     stil();
+    // ссылка «#/sozdat?vid=ochered» (её даёт «Мультик для Reels», положив ролик в очередь) открывает сразу «Что выйдет»
+    const srazuOchered = /[?&]vid=ochered(?:&|$)/.test(location.hash || '');
+    if (srazuOchered) { O.vid = 'ochered'; zagruzitOchered(); }
     main.innerHTML = J.topbar('Создать', '', 'only-desk') + '<div class="okw" id="okw-mesto"></div>';
-    risovat(true);
+    risovat(!srazuOchered);
     if (O.post && O.post.imgJob && !O.post.kartinka && !O.post.imgOshibka) kartinkaZhdat();
     sverit();
   }
