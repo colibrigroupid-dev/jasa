@@ -40,6 +40,7 @@
     ceny: { image: 12, zadanie: { post: 21, afisha: 21, karusel: 21, rils: 6, plan: 6, dna: 6 }, zadanie_3: { post: 45, afisha: 45, karusel: 45, rils: 6, plan: 6, dna: 6 }, depo_prochitat: 2 },   // запас до ответа /api/ceny: одна картинка 21, три — 45 (09.11: было 45 и 45 — «Тарифы» показывали «пост с картинкой до 45»)
     recepty: [],
     stil: store.get('stil', []),
+    foto: (Array.isArray(store.get('foto', [])) ? store.get('foto', []) : []).filter((f) => f && /^[0-9a-f]{32}$/.test(f.id) && /^\/data\/foto\//.test(f.url)).slice(0, 10),   // своё фото к следующему посту (выпуск 24)
     lastError: '',
   };
   function spend(k, ostatok) { S.credits = typeof ostatok === 'number' ? ostatok : Math.max(0, Math.round((S.credits - (k || 0)) * 10) / 10); store.set('credits', S.credits); drawCredits(); }
@@ -99,7 +100,7 @@
     return j;
   }
   api('/api/status').then((s) => { S.status = s; }).catch(() => {});
-  api('/api/ceny').then((c) => { S.ceny = c; drawHead(); if (/^#\/kabinet/.test(location.hash) && S.me && S.me.guest && !TG && c.vhod_pochta === true && !$('#vp') && typeof kabinet === 'function') kabinet(); /* форма почты — только когда сервер сказал, что вход по почте открыт */ { const hh = document.getElementById('cmphint'); if (hh) hh.textContent = rechTxt(); } if ((location.hash || '').startsWith('#/tarify') && routes.tarify) routes.tarify(true); ['ask', 'script'].forEach((id) => { const ta = document.getElementById(id); if (ta) ta.dispatchEvent(new Event('input')); }); }).catch(() => {});
+  api('/api/ceny').then((c) => { S.ceny = c; drawHead(); if (/^#\/kabinet/.test(location.hash) && S.me && S.me.guest && !TG && c.vhod_pochta === true && !$('#vp') && typeof kabinet === 'function') kabinet(); /* форма почты — только когда сервер сказал, что вход по почте открыт */ { const hh = document.getElementById('cmphint'); if (hh) hh.textContent = rechTxt(); } { const fb = document.getElementById('fotobtn'); if (fb) fb.hidden = !c.foto; /* кнопка фото — когда сервер её объявил; цены могут прийти после поля */ } if ((location.hash || '').startsWith('#/tarify') && routes.tarify) routes.tarify(true); ['ask', 'script'].forEach((id) => { const ta = document.getElementById(id); if (ta) ta.dispatchEvent(new Event('input')); }); }).catch(() => {});
   api('/api/recepty').then((r) => { S.recepty = arr(r.recepty); const box = $('#recepty'); if (box) box.innerHTML = receptyHtml(); }).catch(() => {});
   // цена до запуска = тем же расчётом, что резерв на сервере (Plumar: «цена под кнопкой совпадает со счётом»)
   const LANG_LABEL = { ru: 'Русский', kz: 'Қазақша', en: 'English' };
@@ -163,6 +164,7 @@
   const NAV = [
     { r: 'sozdat', i: 'i-spark', n: 'Создать', d: 'Пост, рилс, афиша, карусель' },
     { r: 'idei', i: 'i-idea', n: 'Идеи', tag: 'новое', d: 'Готовые работы: посмотрите и сделайте такой же' },
+    { r: 'shablony', i: 'i-foto', n: 'Шаблоны', tag: 'новое', d: 'Готовый пост: замените название, цену и фото на свои' },
     { r: 'brend', i: 'i-dna', n: 'Мой бренд', s: 'Бренд', d: 'Чтобы тексты звучали как вы' },
     { r: 'kanaly', i: 'i-chan', n: 'Мои каналы', s: 'Каналы', d: 'Где вы публикуетесь' },
     { r: 'trendy', i: 'i-trend', n: 'Тренды', tag: 'KZ', d: 'Что сейчас заходит' },
@@ -377,13 +379,13 @@
         <div class="hero-top"><h1>${first ? 'Что <em>сделать</em>?' : 'Что ещё <em>сделать</em>?'}</h1>${first ? '<a class="stik" id="stik" href="#/tarify" title="Цены" hidden></a>' : ''}</div>
         ${TG && !store.get('gruppaKarta', 0) && !store.get('gruppaVstupil', 0) ? `<div class="gr-card" id="grcard"><span class="gr-tx"><b>Учимся вместе:</b> <span class="gr-dl">короткие уроки, разборы ваших постов, ответы — в группе JASA</span><span class="gr-kr">уроки и ответы в группе JASA</span></span><button type="button" class="btn sm accent" data-gruppa><span class="gr-dl">Вступить в группу</span><span class="gr-kr">Вступить</span></button><button type="button" class="gr-x" id="grx" aria-label="Скрыть приглашение в группу"><svg class="ic"><use href="#i-x"/></svg></button></div>` : ''}
         ${SG ? '<div class="sg" id="sg"></div>' : (first ? '<p>Скажите или напишите. Получите текст и картинку — или сразу три варианта.</p>' : '')}
-        <div class="examples" id="examples"><span id="exzapas"></span><button class="more-ideas" id="ideas" type="button" aria-expanded="${recOpen}"><span>Готовые идеи</span><em>${S.recepty.length || ''}</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-idei><span>Идеи с картинками</span><em>новое</em>${ico('i-chevr')}</button></div>
+        <div class="examples" id="examples"><span id="exzapas"></span><button class="more-ideas" id="ideas" type="button" aria-expanded="${recOpen}"><span>Готовые идеи</span><em>${S.recepty.length || ''}</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-idei><span>Идеи с картинками</span><em>новое</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-shablony><span>Шаблоны</span><em>новое</em>${ico('i-chevr')}</button></div>
       </section>
       <section class="recwrap ${recOpen ? '' : 'hide'}" id="recwrap"><div class="rechead"><span class="caps">Заполните пару полей, остальное сделаем сами</span><span class="dim small">цена до запуска</span></div><div class="recepty" id="recepty">${receptyHtml()}</div></section>
       <div class="feed" id="feed"></div>
       <div class="composer ${first ? '' : 'has-feed'}" id="composer">
         <div class="box">
-          ${stilPill()}${kartPill()}
+          ${stilPill()}${kartPill()}${fotoPill()}
           <textarea id="ask" rows="1" placeholder="${first ? 'Скажите или напишите, что нужно' : 'Что дальше?'}" enterkeyhint="send"></textarea>
           <div class="cmp-dop" id="cdop" hidden></div>
           <div class="cmp-warn" id="cwarn">${ico('i-warn')}<span id="cwarntx"></span></div>
@@ -392,6 +394,7 @@
             <div class="chips" id="tips">${Object.entries(TIPS).map(([k, v]) => `<button class="chip ${k === S.tip ? 'on' : ''} ${TIPS_MAIN.includes(k) || k === S.tip || store.get('tipsAll', false) ? '' : 'hide'}" data-tip="${k}">${v}</button>`).join('')}${store.get('tipsAll', false) ? '' : '<button class="chip ghost" id="tipsmore" type="button" title="Карусель, план на неделю, презентация">ещё</button>'}<button class="chip ${store.get('tipsAll', false) ? '' : 'hide'}" data-prez type="button" title="Отдельный мастер: слайды, речь и тайминг, выгрузка PPTX и PDF">Презентация →</button></div>
             <button type="button" class="chip ${S_KART() === 3 ? 'on' : ''} ${['post', 'afisha', 'karusel'].includes(S.tip) ? '' : 'hide'}" id="kart3" aria-pressed="${S_KART() === 3}" title="Сразу три варианта картинки от трёх художников вместо одной. Остальные можно дорисовать потом">×3 картинки</button>
             <span class="sp"></span>
+            <button type="button" class="cmp-mic ${S.foto.length ? 'on' : ''}" id="fotobtn" aria-label="Своё фото" title="Своё фото: пост по вашему фото, без рисования"${S.ceny && S.ceny.foto ? '' : ' hidden'}>${ico('i-foto')}</button>
             <button type="button" class="cmp-mic" id="mic" aria-label="Сказать голосом">${ico('i-mic')}</button>
             <button type="button" class="cmp-go" id="go">Сделать <small id="price"></small></button>
           </div>
@@ -401,9 +404,9 @@
       </div>`;
     const ta = $('#ask'), comp = $('#composer');
     // тип задания и цена меняются только здесь, чтобы цена не отставала от типа
-    const priceNow = () => { const link = LINK_RE.test(ta.value) ? (S.ceny.transcribe || 1) : 0; const d = dostupno(S.tip); return { link, p: priceOf(S.tip) + link, d, vne: vnePodpiski(S.tip), n: Math.floor(d / (priceOf(S.tip) + link)) }; };
+    const priceNow = () => { const link = LINK_RE.test(ta.value) ? (S.ceny.transcribe || 1) : 0; const d = dostupno(S.tip); const p0 = fotoEst() ? fotoCena() : priceOf(S.tip); return { link, p: p0 + link, d, vne: vnePodpiski(S.tip), n: Math.floor(d / (p0 + link)) }; };
     const drawPrice = () => {
-      const { link, p, n, d, vne } = priceNow(); const has = !!ta.value.trim(); const low = n < 1;
+      const { link, p, n, d, vne } = priceNow(); const has = !!ta.value.trim() || fotoEst(); const low = n < 1;
       comp.classList.toggle('has', has); comp.classList.toggle('low', low);
       $('#price').innerHTML = UI() === 'ru' ? `<span class="du">до </span>${p} кр` : esc(window.JASA_I18N.t('до ' + p + ' кр'));   // в других языках порядок слов свой: «21 кр дейін», «up to 21 cr»
       const gostKonec = low && S.me && S.me.guest && !TG;
@@ -426,9 +429,9 @@
         st.hidden = false;
       }
       $('#modetx').textContent = TIPS_SHORT[S.tip];
-      $('#go').title = link ? 'С разбором ссылки-примера. Больше этой суммы не спишем' : 'Больше этой суммы не спишем. Текст по факту, картинки только готовые. ' + rechTxt(true);
+      $('#go').title = link ? 'С разбором ссылки-примера. Больше этой суммы не спишем' : fotoEst() ? 'Пост по вашему фото: только текст, без рисования. Больше этой суммы не спишем' : 'Больше этой суммы не спишем. Текст по факту, картинки только готовые. ' + rechTxt(true);
     };
-    const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; $$('#tips .chip').forEach((c) => c.classList.toggle('on', c.dataset.tip === S.tip)); const k3 = $('#kart3'); if (k3) k3.classList.toggle('hide', !['post', 'afisha', 'karusel'].includes(S.tip)); drawPrice(); };
+    const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; if (S.tip !== 'post' && S.foto.length) { S.foto = []; store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); const fb = $('#fotobtn'); if (fb) fb.classList.remove('on'); toast('Своё фото — только для поста: фото убраны'); } $$('#tips .chip').forEach((c) => c.classList.toggle('on', c.dataset.tip === S.tip)); const k3 = $('#kart3'); if (k3) k3.classList.toggle('hide', !['post', 'afisha', 'karusel'].includes(S.tip)); drawPrice(); };
     $('#kart3').addEventListener('click', () => { const v = S_KART() === 3 ? 1 : 3; store.set('kartinki', v); $('#kart3').classList.toggle('on', v === 3); $('#kart3').setAttribute('aria-pressed', v === 3); drawPrice(); });
     const vys = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
     // 06.12 · выпуск 15: первый grow() идёт из drawCredits при ответе /api/me — часто до загрузки Onest; казахская подсказка в запасном
@@ -448,8 +451,13 @@
     $('#recepty').addEventListener('click', (e) => { const b = e.target.closest('[data-rec]'); if (!b) return; const r = S.recepty.find((x) => x.id === b.dataset.rec); if (r) receptForm(r, (tip, text, opts) => { setTip(tip); ta.value = text; grow(); send(Object.assign({ recept: r.id }, opts)); }); });
     const sp = $('#stilpill'); if (sp) sp.addEventListener('click', () => { S.stil = []; store.set('stil', S.stil); sp.remove(); toast('Стиль снят'); });
     const kp = $('#kartpill'); if (kp) kp.addEventListener('click', () => { S.kartOpis = ''; store.set('kartOpis', ''); kp.remove(); toast('Картинку подберём сами'); });
+    // своё фото (выпуск 24): фото идёт в пост как есть, текст пишется по нему — только пост, цена только за текст
+    const fotoPostavit = (sp) => { S.foto = arr(sp).slice(0, 10); store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); if (S.foto.length) { ta.insertAdjacentHTML('beforebegin', fotoPill()); fotoPillWire(); if (S.tip !== 'post') { setTip('post'); toast('Своё фото — для поста: выбрал «Пост»'); } } const fb = $('#fotobtn'); if (fb) fb.classList.toggle('on', !!S.foto.length); drawPrice(); };
+    const fotoPillWire = () => { const fp = $('#fotopill'); if (fp) fp.addEventListener('click', () => { hap('light'); fotoPostavit([]); toast('Фото убраны — картинку нарисуем'); }); };
+    fotoPillWire();
+    { const fb = $('#fotobtn'); if (fb) fb.addEventListener('click', () => { hap('light'); if (!J_FOTO()) { toast('Обновите страницу — раздел фото ещё грузится'); return; } J_FOTO().vybrat({ vybrano: S.foto, gotovo: fotoPostavit }); }); }
     // примеры только подставляют текст: кредиты списываются кнопкой «Сделать»
-    $('#examples').addEventListener('click', (e) => { if (e.target.closest('[data-idei]')) { hap('light'); location.hash = '#/idei'; return; } const b = e.target.closest('button[data-text]'); if (!b) return; hap('light'); setTip(b.dataset.tip); ta.value = b.dataset.text; grow(); });
+    $('#examples').addEventListener('click', (e) => { if (e.target.closest('[data-idei]')) { hap('light'); location.hash = '#/idei'; return; } if (e.target.closest('[data-shablony]')) { hap('light'); location.hash = '#/shablony'; return; } const b = e.target.closest('button[data-text]'); if (!b) return; hap('light'); setTip(b.dataset.tip); ta.value = b.dataset.text; grow(); });
     const exZapas = () => { const z = $('#exzapas'); if (z && first && !z.innerHTML) z.outerHTML = '<span class="caps">Попробуйте</span>' + EXAMPLES.map(([t, l, e]) => `<button type="button" data-tip="${t}" data-text="${esc(e)}"><span>${esc(l)}</span>${ico('i-chevr')}</button>`).join(''); };
     { const gc = $('#grcard'); if (gc) { gc.addEventListener('click', (e) => { if (e.target.closest('#grx') || e.target.closest('[data-gruppa]')) { store.set('gruppaKarta', 1); gc.remove(); const a = $('#ask'); if (a) a.focus({ preventScroll: true }); } }); } }   // скрыть или вступить — карточка больше не появляется
     // ---- «Сегодня» ----
@@ -571,7 +579,8 @@
     async function send(opts) {
       opts = opts && !(opts instanceof Event) ? opts : {};
       let text = ta.value.trim();
-      if (!text) { ta.focus(); toast('Напишите или скажите, что нужно, — или выберите пример выше'); return; }
+      const svoi = S.tip === 'post' && S.foto.length ? S.foto.slice() : null;   // своё фото: пост по фото, можно без слов
+      if (!text && !svoi) { ta.focus(); toast('Напишите или скажите, что нужно, — или выберите пример выше'); return; }
       // как у Plumar One: перед рекламой — три вопроса (для кого, где покажем, цель); можно пропустить
       if (!opts.reklama && !opts.pravka && /реклам|жарнама/i.test(text) && ['post', 'rils', 'afisha', 'karusel'].includes(S.tip)) {
         reklamaVoprosy((dop) => { if (dop) { ta.value = text + dop.tekst; grow(); } send(Object.assign({}, opts, { reklama: true, ploshchadka: dop && dop.ploshchadka })); });
@@ -582,7 +591,7 @@
         toast('Разбираю ролик-пример…');
         try { const r = await api('/api/transcribe', { url: link }); primer = r.text; spend(1, r.ostatok); text = text.replace(link, '').trim() || 'пост в подаче этого примера'; } catch (e) { toast('Не вышло разобрать пример: ' + e.message); }
       }
-      const item = { id: Date.now(), tip: S.tip, tema: text, yazyk: S.yazyk, state: 'working', primer, recept: opts.recept || '', besplatno: !!opts.besplatno };
+      const item = { id: Date.now(), tip: S.tip, tema: text || 'Пост по моим фото', yazyk: S.yazyk, state: 'working', primer, recept: opts.recept || '', besplatno: !!opts.besplatno, svoe: !!svoi, fotoIds: svoi ? svoi.map((f) => ({ id: f.id, url: f.url })) : undefined };
       const el = sheet(item);
       $('#feed').prepend(el);
       ta.value = ''; grow(); ta.blur();
@@ -598,8 +607,9 @@
         if (h) h.replaceWith(box); else el.appendChild(box);
       }, 15000);
       try {
-        const res = await api('/api/ask', { tip: item.tip, tema: text, kartinok: S_KART(), aspect: S.aspect === 'auto' ? undefined : S.aspect, hudozhnik: S.hud === 'auto' ? undefined : S.hud, kartinka_opisanie: S.kartOpis || undefined, yazyk: S.yazyk, fakty: fkTelo(), zapomnit: fkTelo() && S.fkZapomnit && S.useBrend && S.brandId ? true : undefined, brand_id: S.useBrend ? (S.brandId || null) : 'net', brend: S.useBrend && !S.brandId && S.brend ? S.brend : null, ploshchadka: opts.ploshchadka || (item.tip === 'rils' ? 'Instagram Reels / TikTok' : 'Instagram'), primer, depo: S.stil.length ? S.stil : undefined, besplatno: opts.besplatno || undefined });
+        const res = await api('/api/ask', { tip: item.tip, tema: text, kartinok: S_KART(), aspect: S.aspect === 'auto' ? undefined : S.aspect, hudozhnik: S.hud === 'auto' ? undefined : S.hud, kartinka_opisanie: S.kartOpis || undefined, yazyk: S.yazyk, fakty: fkTelo(), zapomnit: fkTelo() && S.fkZapomnit && S.useBrend && S.brandId ? true : undefined, brand_id: S.useBrend ? (S.brandId || null) : 'net', brend: S.useBrend && !S.brandId && S.brend ? S.brend : null, ploshchadka: opts.ploshchadka || (item.tip === 'rils' ? 'Instagram Reels / TikTok' : 'Instagram'), primer, depo: S.stil.length ? S.stil : undefined, besplatno: opts.besplatno || undefined, foto: svoi ? svoi.map((f) => f.id) : undefined });
         Object.assign(item, { state: 'done', result: res.result, kredity: res.kredity, imgJob: res.img_job, imgError: res.img_error || '', promty: res.promty, brand: res.brand || null, zid: res.zid || '', besplatno: !!res.besplatno });
+        if (arr(res.foto).length) { item.imgItems = arr(res.foto).map((f, i) => ({ variant: i + 1, url: f.url, svoe: true, ul: !!f.uluchsheno })); item.svoe = true; S.foto = []; store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); const fb = $('#fotobtn'); if (fb) fb.classList.remove('on'); }
         spend(res.kredity, res.ostatok);
         S.made += 1; store.set('made', S.made);
         if (!TG) setTimeout(gruppaZov, 4000);
@@ -724,6 +734,7 @@
     const proshloe = fakty ? '' : String((item.result && (item.result.text || item.result.hook || item.result.headline || item.result.caption || item.result.goal)) || '').slice(0, 600);
     // бесплатная переделка: тему и тип сервер берёт из записи результата, здесь — только подпись листа
     const tekst = besplatno ? item.tema + ' · переделка без ошибки' : item.tema + '\n\nПравка к прошлому варианту: ' + [prichiny.join(', '), t].filter(Boolean).join('; ') + (proshloe ? '.\nПрошлый вариант (начало): ' + proshloe : '') + (fakty ? '. Цены, даты и контакты — строго как в задании.' : '');
+    if (item.svoe && arr(item.fotoIds).length) { S.foto = arr(item.fotoIds).slice(0, 10); store.set('foto', S.foto); }   // переделка поста по фото — с теми же фото и по цене текста
     sessionStorage.setItem('jasa:prefill', JSON.stringify({ tip: item.tip, text: tekst, auto: true, recept: item.recept || '', besplatno: besplatno || '', poyasnenie: besplatno ? t : '' }));
     if ((location.hash || '#/sozdat').startsWith('#/sozdat')) route(); else location.hash = '#/sozdat';
   }
@@ -770,6 +781,15 @@
       btn.disabled = false; btn.textContent = o;
     });
   }
+  // своё фото (выпуск 24): выбранные фото — плашкой над полем; foto.js рисует лист выбора, обрезку и фильтры
+  const J_FOTO = () => window.JASA && window.JASA.foto;
+  const J_RAMKA = () => window.JASA && window.JASA.ramka;
+  const fotoEst = () => S.tip === 'post' && S.foto.length > 0 && !!(S.ceny && S.ceny.foto);
+  const fotoCena = () => +((S.ceny && S.ceny.foto && S.ceny.foto.post) || 6);
+  function fotoPill() {
+    if (!S.foto.length) return '';
+    return `<button class="pill on stilpill fo-pill" id="fotopill" type="button" title="Убрать фото"><span class="dot"></span>${S.foto.slice(0, 3).map((f) => `<img src="${esc(absUrl(f.url))}" alt="">`).join('')}Своё фото: ${S.foto.length} ×</button>`;
+  }
   function stilPill() {
     if (!S.stil.length) return '';
     return `<button class="pill on stilpill" id="stilpill" type="button" title="Снять стиль"><span class="dot"></span>Стиль: ${S.stil.length} ${S.stil.length === 1 ? 'картинка' : 'картинки'} ×</button>`;
@@ -806,6 +826,7 @@
       if (e.target.closest('[data-pub]')) { if (utStop(item, el, postText(item))) return; hap('light'); publish(item, el); return; }
       if (e.target.closest('[data-edit]')) { hap('light'); editor(item, el); return; }
       if (e.target.closest('[data-svoya]')) { hap('light'); svoyaKartinka(item, el); return; }
+      if (e.target.closest('[data-ramka]')) { hap('light'); J_RAMKA().otkryt(item, (url, z) => { item.imgItems = [{ variant: 0, url, svoe: true, ramka: true, ul: !!(z && z.uluchsheno) }].concat(arr(item.imgItems).filter((x) => !x.ramka)); store.set('feed', S.feed); const fresh = sheet(item); if (el.isConnected) el.replaceWith(fresh); fresh.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
       const pn = e.target.closest('[data-perenarisovat]');
       if (pn) {
         hap('medium'); pn.disabled = true; pn.textContent = 'Рисую, около минуты…';
@@ -869,6 +890,7 @@
   function threeImgs(item) {
     const its = arr(item.imgItems);
     const logo = item.brand && item.brand.logo;
+    if (its.length && item.svoe) return `<div class="caps rv" style="margin-top:16px">${its.length > 1 ? 'Ваши фото · первое — обложка' : 'Ваше фото'}</div><div class="imgs three">${its.filter((it) => it.url).map((it) => `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous">${it.ramka || it.ul ? `<div class="cap">${it.ramka && it.ul ? 'в рамке · обработано' : it.ramka ? 'в рамке' : 'обработано'}</div>` : ''}</div>`).join('')}</div>${J_RAMKA() && !item.shablon ? `<div class="zh-knopki rv" style="margin-top:26px"><button type="button" class="btn sm accent" data-ramka>${its.some((it) => it.ramka) ? 'Другая рамка' : 'Оформить в рамку'}</button><span class="small dim" style="align-self:center">Фото не меняем — вокруг него фон, заголовок и название</span></div>` : ''}`;
     if (its.length) return `<div class="caps rv" style="margin-top:16px">Выберите картинку${logo ? ' · лого поставим без искажений' : ''}</div><div class="imgs three">${its.map((it) => it.url ? `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous"><div class="cap">вариант ${esc(it.variant)}${it.svoya ? ' · по вашему описанию' : ''}</div>${logo ? `<button class="btn sm accent withlogo" data-src="${esc(absUrl(it.url))}" data-logo="${esc(absUrl(logo.url))}" data-ugol="${esc(logo.ugol)}" style="position:absolute;top:8px;right:8px">С лого</button>` : ''}</div>` : it.dorisovat ? `<div class="img dor rv" data-v="${esc(it.variant)}" data-kod="${esc(it.kod || '')}" data-prompt="${esc(it.prompt || '')}" data-aspect="${esc(it.aspect || '4:5')}"><div class="ph"></div><button class="btn sm accent draw" type="button">Нарисовать · 12 кр</button><div class="cap">вариант ${esc(it.variant)} · другой художник</div></div>` : `<div class="img rv"><div class="ph"></div><div class="cap">вариант ${esc(it.variant)}: ${esc(it.error || 'не вышло')}</div></div>`).join('')}</div>`;
     if (item.imgJob && item.imgZhdali) return `<div class="warn img-err rv"><p><b>Картинка рисуется дольше обычного.</b> Она появится здесь, когда будет готова; кредиты за неё спишем только за готовую.</p><div class="zh-knopki"><button type="button" class="btn sm accent" data-proverit>Проверить ещё раз</button></div></div>`;
     if (item.imgJob) return `<div class="working rv" style="margin-top:16px"><span class="spin"></span><span>Рисую, 1–2 минуты…</span></div>`;
@@ -886,7 +908,7 @@
   function publish(item, el) {
     const hi = $$('.hooks button', el).findIndex((b) => b.classList.contains('on')); if (hi > -1) item.hook = hi;
     const pics = arr(item.imgItems).filter((x) => x.url);
-    item.final = { text: postText(item), image: (pics[0] && pics[0].url) || '', ts: Date.now() }; store.set('feed', S.feed);
+    item.final = { text: postText(item), image: (pics[0] && pics[0].url) || '', images: item.svoe ? pics.map((x) => x.url) : undefined, ts: Date.now() }; store.set('feed', S.feed);
     const fresh = sheet(item); if (el.isConnected) el.replaceWith(fresh); fresh.scrollIntoView({ behavior: 'smooth', block: 'start' }); hap('success');
   }
   // «Своя картинка»: описание голосом или текстом → «Улучшить с ИИ» → выбранный художник рисует (12 кр + промпт ≤ 1)
@@ -965,7 +987,7 @@
         btn.disabled = false; btn.textContent = `Проверить и улучшить · ${cena} кр`; return;
       }
       if (e.target.closest('#eddone')) {
-        item.final = { text: ta.value.trim(), image: pick, ts: Date.now() }; store.set('feed', S.feed); b.close();
+        item.final = { text: ta.value.trim(), image: pick, images: item.svoe ? [pick].concat(pics.map((x) => x.url).filter((u) => u !== pick)) : undefined, ts: Date.now() }; store.set('feed', S.feed); b.close();
         const fresh = sheet(item); if (el.isConnected) el.replaceWith(fresh); fresh.scrollIntoView({ behavior: 'smooth', block: 'start' }); hap('success');
       }
     });
@@ -978,7 +1000,7 @@
     const L = { sebe: 'Себе в Telegram', share: 'Поделиться…', tg: 'В Telegram', wa: 'В WhatsApp', copy: 'Скопировать' };
     const rest = ['sebe', 'share', 'tg', 'wa', 'copy'].filter((k) => k !== prim && k !== vtoroj && (k !== 'share' || canShare));
     return `<div class="final rv"><div class="caps">Готово к публикации</div>
-      <div class="final-body">${f.image ? `<img src="${esc(absUrl(f.image))}" alt="">` : ''}<div class="posttext">${utMark(f.text)}</div></div>${utHint(f.text)}
+      <div class="final-body">${f.image ? `<img src="${esc(absUrl(f.image))}" alt="">` : ''}${arr(f.images).length > 1 ? `<span class="small dim">+ ещё ${arr(f.images).length - 1} фото</span>` : ''}<div class="posttext">${utMark(f.text)}</div></div>${utHint(f.text)}
       <div class="final-act">
         <button type="button" class="btn accent" data-fin="${prim}">${L[prim]}</button>${vtoroj ? `<button type="button" class="btn" data-fin="${vtoroj}">${L[vtoroj]}</button>` : ''}
         <button type="button" class="btn quiet" data-edit>Изменить</button>
@@ -994,7 +1016,8 @@
     if (k === 'share') {
       try {
         let files;
-        if (url && navigator.canShare) { const bl = await (await fetch(url)).blob(); const fl = new File([bl], 'jasa.' + ((bl.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: bl.type }); if (navigator.canShare({ files: [fl] })) files = [fl]; }
+        const vse = arr(f.images).length > 1 ? arr(f.images).map(absUrl) : (url ? [url] : []);   // свои фото поста — все, по порядку
+        if (vse.length && navigator.canShare) { const fls = await Promise.all(vse.map(async (u, i) => { const bl = await (await fetch(u)).blob(); return new File([bl], 'jasa-' + (i + 1) + '.' + ((bl.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: bl.type }); })); if (navigator.canShare({ files: fls })) files = fls; }
         if (navigator.share) { await navigator.share(Object.assign({ text }, files ? { files } : {})); return; }
       } catch (e) { if (e && e.name === 'AbortError') return; }
       copyPlain(text); toast('Текст скопирован — вставьте в приложение, картинку сохраните с экрана'); return;
@@ -1013,7 +1036,7 @@
       <div class="posttext rv" id="pt">${utMark(r.text || r._raw || '')}</div>${utHint(r.text)}
       <div class="tags rv" data-no-i18n>${(r.hashtags || []).map((t) => `<span>#${esc(t)}</span>`).join('')}</div>
       ${tgPreview(r, item)}
-      <dl class="kv rv"><dt>Когда</dt><dd>${esc(r.best_time || '—')}</dd></dl>
+      ${r.best_time || !item.shablon ? `<dl class="kv rv"><dt>Когда</dt><dd>${esc(r.best_time || '—')}</dd></dl>` : ''}
       ${r.kz_version ? `<details class="more rv"><summary>Қазақша нұсқа</summary><div class="kzbox">${esc(r.kz_version)}</div></details>` : ''}
       ${warnBlock(r.warnings)}${actionsBlock(editBtn(item))}`;
   }
