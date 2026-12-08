@@ -1025,7 +1025,7 @@
     if (k === 'sebe') {
       if (!S.me || S.me.guest) { toast('Отправка себе в Telegram — после входа'); location.hash = '#/kabinet'; return; }
       const o = btn.textContent; btn.disabled = true; btn.textContent = 'Отправляю…';
-      try { const r = await api('/api/otpravit_sebe', { tekst: f.text || '', image: f.image || '' }); toast(r.foto ? 'Ушло в Telegram: картинка и текст. Перешлите, куда нужно' : 'Текст ушёл в Telegram'); hap('success'); }
+      try { const r = await api('/api/otpravit_sebe', { tekst: f.text || '', image: f.image || '', images: arr(f.images) }); toast(r.skolko_foto > 1 ? 'Ушло в Telegram: ' + r.skolko_foto + ' фото альбомом и текст. Перешлите, куда нужно' : r.foto ? 'Ушло в Telegram: картинка и текст. Перешлите, куда нужно' : 'Текст ушёл в Telegram'); hap('success'); }
       catch (e) { toast(e.message); hap('error'); }
       btn.disabled = false; btn.textContent = o;
     }
