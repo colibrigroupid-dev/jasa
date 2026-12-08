@@ -181,6 +181,7 @@
       <p class="fo-note">Потяните фото, чтобы выбрать, какая часть попадёт в кадр.${esheN ? ` Ещё ${esheN} фото получат ту же обрезку и фильтр.` : ''}</p>
       <div class="bs-lab">Размер</div>
       <div class="bs-tiles kart">${Object.entries(RAZMERY).map(([k, v]) => `<button type="button" class="bs-tile ${n.razmer === k ? 'on' : ''}" data-fr="${k}">${k}<small>${v[2]}</small></button>`).join('')}</div>
+      <details class="bs-more fo-esche" id="foesche"${n.filtr !== 'net' ? ' open' : ''}><summary>Ещё: фильтр и улучшение</summary>
       <div class="bs-lab">Фильтр</div>
       <div class="fo-f" id="fofil">${Object.entries(FILTRY).map(([k, v]) => `<button type="button" class="fo-ft ${n.filtr === k ? 'on' : ''}" data-ff="${k}" aria-pressed="${n.filtr === k}"><canvas width="64" height="80"></canvas><span>${esc(v.n)}</span></button>`).join('')}</div>
       <label class="fo-sila"><span class="small">Сила</span><input type="range" id="fosila" min="0" max="100" step="5" value="${n.sila}" aria-label="Сила фильтра"><b class="small" id="fosilan">${n.sila}</b></label>
@@ -191,6 +192,7 @@
         <label class="fo-chk"><input type="checkbox" id="fodeti"><span>На фото нет детей — детские фото не улучшаем</span></label>
         <p class="fo-note">Лицо остаётся вашим: меняем только свет, чёткость и мягкость кожи. В посте у фото будет отметка «обработано».</p>
       </div>
+      </details>
       <label class="fo-chk fo-pravo"><input type="checkbox" id="fopravo" ${store.get('fotoPravo', 0) ? 'checked' : ''}><span>Фото моё или у меня есть право его публиковать. Люди на фото согласны на публикацию.</span></label>
       <button type="button" class="bs-done" id="fogo">${ims.length > 1 ? 'Добавить ' + ims.length + ' фото' : 'Добавить фото'}</button>`, () => { otmena = true; });
     const cv = $('#foprev', b.el);

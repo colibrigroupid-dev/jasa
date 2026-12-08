@@ -27,6 +27,9 @@
     job: store.get('job', null),
     fkZapomnit: !!store.get('fkZapomnit', false),
     yazykSvoj: !!store.get('yazykSvoj', false),
+    dlina: store.get('dlina', 'korotko') === 'podrobno' ? 'podrobno' : 'korotko',   // выпуск 25: длина поста, «коротко» по умолчанию
+    dvaYaz: !!store.get('dvaYaz', false),   // выпуск 25: пост «Қазақша + русский» — сначала казахский, ниже русский
+    plosh: store.get('plosh', 'Instagram'),   // выпуск 25: где выйдет пост (уходит в задание как площадка)
     nisha: store.get('nisha', ''),
     brandFakty: store.get('brandFakty', null),
     status: { key: false, images: false },
@@ -345,6 +348,14 @@
   ];
   const TIPS_MAIN = ['post', 'rils', 'afisha'];
   const TIPS_SHORT = { post: 'Пост', rils: 'Рилс', afisha: 'Афиша', karusel: 'Карусель', plan: 'План' };
+  // Выпуск 25 (отзыв тестировщицы 08.12: «много кнопок, непонятно, за что каждая»): в строке ввода видны только «Своё фото»,
+  // «Ещё» и «Сделать», под каждой — короткая строка «что будет». Формат, длина, язык, площадка, картинка и шаблоны — в листе «Ещё».
+  const PLOSHCHADKI_POSTA = [['Instagram', 'лента и подпись'], ['Telegram', 'канал или группа'], ['WhatsApp', 'статус и рассылка']];
+  const dvaYazNa = () => S.tip === 'post' && S.dvaYaz;
+  const modeTx = () => [S.tip === 'post' ? (S.dlina === 'podrobno' ? 'подробно' : 'коротко') : (TIPS_SHORT[S.tip] || 'Пост'), (dvaYazNa() ? 'KZ+RU' : (({ ru: 'RU', kz: 'KZ', en: 'EN' })[S.yazyk] || 'RU'))].map((x) => '<span>' + esc(x) + '</span>').join(' · ');
+  const GO_CAP = { post: 'текст и картинка', afisha: 'афиша с надписью', karusel: 'слайды и подпись', rils: 'сценарий видео', plan: 'план на 7 дней' };
+  const goCap = () => (S.tip === 'post' && fotoEst() ? 'текст к вашему фото' : S.tip === 'post' && S_KART() === 3 ? 'текст и 3 картинки' : GO_CAP[S.tip] || 'текст');
+  const phTx = (first) => (!first ? 'Что дальше?' : S.tip === 'post' ? 'О чём пост?' : 'Скажите или напишите, что нужно');
 
   // 10.11 · «Сегодня»: три повода на сегодня по делу человека. Расчёт и данные — segodnya.js (JASA_SG), здесь только экран.
   const SG = window.JASA_SG || null;
@@ -379,24 +390,22 @@
         <div class="hero-top"><h1>${first ? 'Что <em>сделать</em>?' : 'Что ещё <em>сделать</em>?'}</h1>${first ? '<a class="stik" id="stik" href="#/tarify" title="Цены" hidden></a>' : ''}</div>
         ${TG && !store.get('gruppaKarta', 0) && !store.get('gruppaVstupil', 0) ? `<div class="gr-card" id="grcard"><span class="gr-tx"><b>Учимся вместе:</b> <span class="gr-dl">короткие уроки, разборы ваших постов, ответы — в группе JASA</span><span class="gr-kr">уроки и ответы в группе JASA</span></span><button type="button" class="btn sm accent" data-gruppa><span class="gr-dl">Вступить в группу</span><span class="gr-kr">Вступить</span></button><button type="button" class="gr-x" id="grx" aria-label="Скрыть приглашение в группу"><svg class="ic"><use href="#i-x"/></svg></button></div>` : ''}
         ${SG ? '<div class="sg" id="sg"></div>' : (first ? '<p>Скажите или напишите. Получите текст и картинку — или сразу три варианта.</p>' : '')}
-        <div class="examples" id="examples"><span id="exzapas"></span><button class="more-ideas" id="ideas" type="button" aria-expanded="${recOpen}"><span>Готовые идеи</span><em>${S.recepty.length || ''}</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-idei><span>Идеи с картинками</span><em>новое</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-shablony><span>Шаблоны</span><em>новое</em>${ico('i-chevr')}</button></div>
+        <div class="examples" id="examples"><span id="exzapas"></span><button class="more-ideas" id="ideas" type="button" aria-expanded="${recOpen}"><span>Готовые идеи</span><em>${S.recepty.length || ''}</em>${ico('i-chevr')}</button><button class="more-ideas" type="button" data-idei><span>Идеи с картинками</span><em>новое</em>${ico('i-chevr')}</button></div>
       </section>
       <section class="recwrap ${recOpen ? '' : 'hide'}" id="recwrap"><div class="rechead"><span class="caps">Заполните пару полей, остальное сделаем сами</span><span class="dim small">цена до запуска</span></div><div class="recepty" id="recepty">${receptyHtml()}</div></section>
       <div class="feed" id="feed"></div>
       <div class="composer ${first ? '' : 'has-feed'}" id="composer">
         <div class="box">
           ${stilPill()}${kartPill()}${fotoPill()}
-          <textarea id="ask" rows="1" placeholder="${first ? 'Скажите или напишите, что нужно' : 'Что дальше?'}" enterkeyhint="send"></textarea>
+          <textarea id="ask" rows="1" placeholder="${phTx(first)}" enterkeyhint="send"></textarea>
           <div class="cmp-dop" id="cdop" hidden></div>
           <div class="cmp-warn" id="cwarn">${ico('i-warn')}<span id="cwarntx"></span></div>
           <div class="cmp-act">
-            <button type="button" class="cmp-foto ${S.foto.length ? 'on' : ''}" id="fotobtn" title="Своё фото: пост по вашему фото, без рисования"${S.ceny && S.ceny.foto ? '' : ' hidden'}>${ico('i-foto')}<span>Своё фото</span></button>
-            <button type="button" class="cmp-mode" id="mode" aria-haspopup="dialog" title="Формат, картинка, стиль">${ico('i-sliders')}<span id="modetx">${TIPS_SHORT[S.tip]}</span></button>
-            <div class="chips" id="tips">${Object.entries(TIPS).map(([k, v]) => `<button class="chip ${k === S.tip ? 'on' : ''} ${TIPS_MAIN.includes(k) || k === S.tip || store.get('tipsAll', false) ? '' : 'hide'}" data-tip="${k}">${v}</button>`).join('')}${store.get('tipsAll', false) ? '' : '<button class="chip ghost" id="tipsmore" type="button" title="Карусель, план на неделю, презентация">ещё</button>'}<button class="chip ${store.get('tipsAll', false) ? '' : 'hide'}" data-prez type="button" title="Отдельный мастер: слайды, речь и тайминг, выгрузка PPTX и PDF">Презентация →</button></div>
-            <button type="button" class="chip ${S_KART() === 3 ? 'on' : ''} ${['post', 'afisha', 'karusel'].includes(S.tip) ? '' : 'hide'}" id="kart3" aria-pressed="${S_KART() === 3}" title="Сразу три варианта картинки от трёх художников вместо одной. Остальные можно дорисовать потом">×3 картинки</button>
+            <button type="button" class="cmp-foto cmp-k ${S.foto.length ? 'on' : ''}" id="fotobtn" title="Своё фото: пост по вашему фото, без рисования"${S.ceny && S.ceny.foto ? '' : ' hidden'}>${ico('i-foto')}<span class="cmp-l"><span>Своё фото</span><small class="cmp-cap" id="fotocap">${S.foto.length ? 'фото выбрано' : 'пост по фото'}</small></span></button>
+            <button type="button" class="cmp-mode cmp-k" id="mode" aria-haspopup="dialog" title="Формат, язык, длина, картинка, шаблоны">${ico('i-sliders')}<span class="cmp-l"><span>Ещё</span><small class="cmp-cap" id="modetx">${modeTx()}</small></span></button>
             <span class="sp"></span>
             <button type="button" class="cmp-mic" id="mic" aria-label="Сказать голосом">${ico('i-mic')}</button>
-            <button type="button" class="cmp-go" id="go">Сделать <small id="price"></small></button>
+            <button type="button" class="cmp-go cmp-k" id="go"><span class="cmp-l"><span class="cmp-gl"><span id="gotx">${S.tip === 'post' ? 'Сделать пост' : 'Сделать'}</span> <small id="price"></small></span><small class="cmp-cap" id="gocap">${esc(goCap())}</small></span></button>
           </div>
           <div class="cmp-rec"><button type="button" class="cmp-mic" id="recx" aria-label="Отменить запись">${ico('i-x')}</button><span class="t" id="rect">0:00</span><div class="cmp-wave">${Array.from({ length: 22 }, () => '<i></i>').join('')}</div><button type="button" class="cmp-stop" id="recstop" aria-label="Закончить запись"><i></i></button></div>
           <div class="cmp-hint" id="cmphint">${esc(rechTxt())}</div>
@@ -417,7 +426,8 @@
       // запрос, на который не хватает, — вход в кнопке поля с объяснением, в шапке прячем
       const vhodVPole = !!gostKonec && has, nehvat = low && (has || !gostKonec);
       document.documentElement.classList.toggle('vhod-v-pole', vhodVPole);
-      $('#go').firstChild.textContent = vhodVPole ? 'Войти ' : nehvat ? 'Пополнить ' : 'Сделать ';
+      $('#gotx').textContent = vhodVPole ? 'Войти' : nehvat ? 'Пополнить' : S.tip === 'post' ? 'Сделать пост' : 'Сделать';
+      $('#gocap').textContent = goCap();
       $('#go').classList.toggle('low', nehvat);
       $('#price').style.display = nehvat ? 'none' : '';
       const st = $('#stik');   // наклейка: на сколько постов с картинкой хватает прямо сейчас — в постах, не в кредитах
@@ -428,11 +438,11 @@
           : `<b>${k} ${postSl(k)}</b><small>с картинкой на счету</small>`;
         st.hidden = false;
       }
-      $('#modetx').textContent = TIPS_SHORT[S.tip];
+      $('#modetx').innerHTML = modeTx();
+      const fc = $('#fotocap'); if (fc) fc.textContent = fotoEst() ? 'фото выбрано' : 'пост по фото';
       $('#go').title = link ? 'С разбором ссылки-примера. Больше этой суммы не спишем' : fotoEst() ? 'Пост по вашему фото: только текст, без рисования. Больше этой суммы не спишем' : 'Больше этой суммы не спишем. Текст по факту, картинки только готовые. ' + rechTxt(true);
     };
-    const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; if (S.tip !== 'post' && S.foto.length) { S.foto = []; store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); const fb = $('#fotobtn'); if (fb) fb.classList.remove('on'); toast('Своё фото — только для поста: фото убраны'); } $$('#tips .chip').forEach((c) => c.classList.toggle('on', c.dataset.tip === S.tip)); const k3 = $('#kart3'); if (k3) k3.classList.toggle('hide', !['post', 'afisha', 'karusel'].includes(S.tip)); drawPrice(); };
-    $('#kart3').addEventListener('click', () => { const v = S_KART() === 3 ? 1 : 3; store.set('kartinki', v); $('#kart3').classList.toggle('on', v === 3); $('#kart3').setAttribute('aria-pressed', v === 3); drawPrice(); });
+    const setTip = (tip) => { S.tip = TIPS[tip] ? tip : 'post'; if (S.tip !== 'post' && S.foto.length) { S.foto = []; store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); const fb = $('#fotobtn'); if (fb) fb.classList.remove('on'); toast('Своё фото — только для поста: фото убраны'); } ta.placeholder = phTx(first); drawPrice(); };
     const vys = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
     // 06.12 · выпуск 15: первый grow() идёт из drawCredits при ответе /api/me — часто до загрузки Onest; казахская подсказка в запасном
     // шрифте переносилась, поле застревало на 57 px вместо 48 и лист закрывал «Готовые идеи». Высоту пересчитываем, когда шрифты готовы.
@@ -440,12 +450,6 @@
     const grow = () => { vys(); if (!ta.value.trim()) { const dp = $('#cdop'); if (dp) dp.hidden = true; $$('#sg .sg-card.on').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); } drawPrice(); };
     ta.addEventListener('input', grow);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !$('html').classList.contains('mob')) { e.preventDefault(); go(); } });
-    $('#tips').addEventListener('click', (e) => {
-      if (e.target.closest('#tipsmore')) { store.set('tipsAll', true); $$('#tips .chip.hide').forEach((c) => c.classList.remove('hide')); e.target.closest('#tipsmore').remove(); return; }
-      const b = e.target.closest('.chip'); if (!b) return;
-      if (b.hasAttribute('data-prez')) { toPrez(); return; }
-      setTip(b.dataset.tip); ta.focus();
-    });
     const toPrez = () => { sessionStorage.setItem('jasa:prez', JSON.stringify({ tema: ta.value.trim() })); location.hash = '#/prezentacii'; };
     $('#ideas').addEventListener('click', (e) => { const on = $('#recwrap').classList.toggle('hide') === false; store.set('recOpen', on); e.currentTarget.setAttribute('aria-expanded', on); if (on) hap('light'); });
     $('#recepty').addEventListener('click', (e) => { const b = e.target.closest('[data-rec]'); if (!b) return; const r = S.recepty.find((x) => x.id === b.dataset.rec); if (r) receptForm(r, (tip, text, opts) => { setTip(tip); ta.value = text; grow(); send(Object.assign({ recept: r.id }, opts)); }); });
@@ -511,9 +515,21 @@
     function settings() {
       const hasBrand = !!(S.brandId || S.brend); const bname = S.brandName || (S.brend && S.brend.name) || 'Мой бренд';
       const sum = () => { const { p, n, d, vne } = priceNow(); const low = n < 1; const el = $('#bssum'); el.classList.toggle('low', low); el.textContent = low ? (vne ? `С подписки ${(TIPS_SHORT[S.tip] || 'это').toLowerCase()} не идёт: нужно до ${p} личных кр, у вас ${Math.floor(d)}` : `Не хватает: нужно до ${p} кр, у вас ${Math.floor(d)}`) : `До ${p} кр · хватит на ${n}${vne ? ' · с личных кредитов' : ''}`; };
+      // выпуск 25: длина и площадка — только у поста; «Қазақша + русский» — тоже только у поста
+      const tile = (attr, k, on, v, d) => `<button type="button" class="bs-tile ${on ? 'on' : ''}" ${attr}="${k}" aria-pressed="${on}">${v}<small>${d}</small></button>`;
+      const postBlok = () => (S.tip !== 'post' ? '' : `<div class="bs-lab">Длина поста</div>
+        <div class="bs-tiles kart">${tile('data-dl', 'korotko', S.dlina !== 'podrobno', 'Коротко', '300–500 знаков, как в Instagram')}${tile('data-dl', 'podrobno', S.dlina === 'podrobno', 'Подробно', 'до 1 200 знаков, с деталями')}</div>
+        <div class="bs-lab">Где выйдет пост</div>
+        <div class="bs-tiles kart">${PLOSHCHADKI_POSTA.map(([k, d]) => tile('data-pl', k, S.plosh === k, k, d)).join('')}</div>`);
+      const yazTiles = () => [['ru', 'Русский', 'весь текст по-русски'], ['kz', 'Қазақша', 'живой казахский, не перевод'], ['kzru', 'Қазақша + русский', 'сначала казахский, ниже русский'], ['en', 'English', 'весь текст по-английски']]
+        .filter(([k]) => k !== 'kzru' || S.tip === 'post').map(([k, v, d]) => tile('data-yz', k, k === 'kzru' ? dvaYazNa() : !dvaYazNa() && S.yazyk === k, v, d)).join('');
+      const perervat = () => { const bp = $('#bspost'), by = $('#bsyaz'); if (bp) bp.innerHTML = postBlok(); if (by) by.innerHTML = yazTiles(); };
       const html = `${bsHead('Настройки')}
         <div class="bs-lab">Формат</div>
         <div class="bs-tiles">${Object.entries(TIPS).map(([k, v]) => `<button type="button" class="bs-tile ${k === S.tip ? 'on' : ''}" data-tip="${k}" aria-pressed="${k === S.tip}">${v}</button>`).join('')}<button type="button" class="bs-tile" data-prez>Слайды<small>мастер →</small></button></div>
+        <div id="bspost">${postBlok()}</div>
+        <div class="bs-lab">Язык текста</div>
+        <div class="bs-tiles kart" id="bsyaz">${yazTiles()}</div>
         <details class="bs-more" ${S.aspect !== 'auto' || S.hud !== 'auto' || S.kartOpis || S_KART() === 3 ? 'open' : ''}><summary>Картинка: размер, кто рисует, своё описание</summary>
         <div class="bs-lab">Размер картинки</div>
         <div class="bs-tiles kart">${[['auto', 'Авто', 'подберём под формат'], ['4:5', '4:5', 'лента Instagram'], ['1:1', '1:1', 'квадрат'], ['9:16', '9:16', 'сторис · TikTok'], ['16:9', '16:9', 'широкая']].map(([k, v, d]) => `<button type="button" class="bs-tile ${S.aspect === k ? 'on' : ''}" data-aspect="${k}" aria-pressed="${S.aspect === k}">${v}<small>${d}</small></button>`).join('')}</div>
@@ -529,6 +545,7 @@
         ${hasBrand && S.useBrend && S.me && !S.me.guest ? `<div class="bs-row"><span class="tx"><b>Запомнить в бренде</b><small>Запишем только в пустые поля карты</small></span><button type="button" class="bs-sw ${S.fkZapomnit ? 'on' : ''}" id="fkz" role="switch" aria-checked="${!!S.fkZapomnit}" aria-label="Запомнить адрес и запись в бренде"></button></div>` : ''}
         <p class="small dim" style="margin:-4px 0 10px">${FK.some(([k]) => fkBrend()[k]) ? 'Подставим в пост как есть. Пустое поле возьмём из карты бренда. Чего нет и там, в тексте останется как [уточнить].' : 'Подставим в пост как есть. Пустое поле в тексте останется как [уточнить] — его можно дописать перед публикацией.'}</p>
         </details>` : ''}
+        <a class="bs-row" href="#/shablony" data-bs-close><span class="tx"><b>Шаблоны</b><small>Готовый пост: замените название, цену и фото на свои</small></span>${ico('i-chevr')}</a>
         <div class="bs-lab">Стиль</div>
         ${hasBrand ? `<div class="bs-row"><span class="av">${esc(bname.trim().charAt(0).toUpperCase())}</span><span class="tx"><b>${esc(bname)}</b><small>Писать в моём стиле</small></span><button type="button" class="bs-sw ${S.useBrend ? 'on' : ''}" id="bssw" role="switch" aria-checked="${S.useBrend}" aria-label="Писать в стиле бренда"></button></div>` : `<a class="bs-row" href="#/brend" data-bs-close><span class="tx"><b>Настроить бренд</b><small>Тексты станут точнее</small></span>${ico('i-chevr')}</a>`}
         ${S.stil.length ? `<div class="bs-row"><span class="tx"><b>Стиль по ${S.stil.length} ${S.stil.length === 1 ? 'картинке' : 'картинкам'} из моих примеров</b></span><button type="button" class="btn sm quiet" id="bsstil">Снять</button></div>` : ''}
@@ -542,7 +559,18 @@
         const km = e.target.closest('.bs-tile[data-kmode]');
         if (km) { hap('sel'); const svoe = km.dataset.kmode === 'svoe'; $$('.bs-tile[data-kmode]', b.el).forEach((x) => { x.classList.toggle('on', x === km); x.setAttribute('aria-pressed', x === km); }); $('#kopis', b.el).classList.toggle('hide', !svoe); if (svoe) { $('#kopista', b.el).focus(); } else { S.kartOpis = ''; store.set('kartOpis', ''); $('#kopista', b.el).value = ''; } return; }
         const t = e.target.closest('.bs-tile[data-tip]');
-        if (t) { hap('sel'); setTip(t.dataset.tip); $$('.bs-tile[data-tip]', b.el).forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); sum(); return; }
+        if (t) { hap('sel'); setTip(t.dataset.tip); $$('.bs-tile[data-tip]', b.el).forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); }); perervat(); sum(); return; }
+        const dl = e.target.closest('.bs-tile[data-dl]');
+        if (dl) { hap('sel'); S.dlina = dl.dataset.dl === 'podrobno' ? 'podrobno' : 'korotko'; store.set('dlina', S.dlina); perervat(); drawPrice(); return; }
+        const pl = e.target.closest('.bs-tile[data-pl]');
+        if (pl) { hap('sel'); S.plosh = pl.dataset.pl; store.set('plosh', S.plosh); perervat(); return; }
+        const yz = e.target.closest('.bs-tile[data-yz]');
+        if (yz) {
+          hap('sel'); const l = yz.dataset.yz;
+          S.dvaYaz = l === 'kzru'; store.set('dvaYaz', S.dvaYaz);
+          if (l !== 'kzru' && l !== S.yazyk) { setLang(l); S.yazykSvoj = l !== UI(); store.set('yazykSvoj', S.yazykSvoj); }   // как в Кабинете: язык текстов, не меню
+          perervat(); drawPrice(); return;
+        }
         if (e.target.closest('[data-prez]')) { b.close(); toPrez(); return; }
         const ta2 = e.target.closest('.bs-tile[data-aspect]');
         if (ta2) { hap('sel'); S.aspect = ta2.dataset.aspect; store.set('aspect', S.aspect); $$('.bs-tile[data-aspect]', b.el).forEach((x) => { x.classList.toggle('on', x === ta2); x.setAttribute('aria-pressed', x === ta2); }); return; }
@@ -551,7 +579,6 @@
           hap('sel');
           if (th.dataset.hud === 'vse') store.set('kartinki', 3); else { store.set('kartinki', 1); S.hud = th.dataset.hud; store.set('hud', S.hud); }
           $$('.bs-tile[data-hud]', b.el).forEach((x) => { x.classList.toggle('on', x === th); x.setAttribute('aria-pressed', x === th); });
-          const k3 = $('#kart3'); if (k3) { k3.classList.toggle('on', S_KART() === 3); k3.setAttribute('aria-pressed', S_KART() === 3); }
           sum(); return;
         }
         const sw = e.target.closest('#bssw'); if (sw) { hap('sel'); S.useBrend = !S.useBrend; store.set('useBrend', S.useBrend); sw.classList.toggle('on', S.useBrend); sw.setAttribute('aria-checked', S.useBrend); return; }
@@ -591,7 +618,7 @@
         toast('Разбираю ролик-пример…');
         try { const r = await api('/api/transcribe', { url: link }); primer = r.text; spend(1, r.ostatok); text = text.replace(link, '').trim() || 'пост в подаче этого примера'; } catch (e) { toast('Не вышло разобрать пример: ' + e.message); }
       }
-      const item = { id: Date.now(), tip: S.tip, tema: text || 'Пост по моим фото', yazyk: S.yazyk, state: 'working', primer, recept: opts.recept || '', besplatno: !!opts.besplatno, svoe: !!svoi, fotoIds: svoi ? svoi.map((f) => ({ id: f.id, url: f.url })) : undefined };
+      const item = { id: Date.now(), tip: S.tip, tema: text || 'Пост по моим фото', yazyk: S.yazyk, dva: dvaYazNa() || undefined, state: 'working', primer, recept: opts.recept || '', besplatno: !!opts.besplatno, svoe: !!svoi, fotoIds: svoi ? svoi.map((f) => ({ id: f.id, url: f.url })) : undefined };
       const el = sheet(item);
       $('#feed').prepend(el);
       ta.value = ''; grow(); ta.blur();
@@ -607,7 +634,7 @@
         if (h) h.replaceWith(box); else el.appendChild(box);
       }, 15000);
       try {
-        const res = await api('/api/ask', { tip: item.tip, tema: text, kartinok: S_KART(), aspect: S.aspect === 'auto' ? undefined : S.aspect, hudozhnik: S.hud === 'auto' ? undefined : S.hud, kartinka_opisanie: S.kartOpis || undefined, yazyk: S.yazyk, fakty: fkTelo(), zapomnit: fkTelo() && S.fkZapomnit && S.useBrend && S.brandId ? true : undefined, brand_id: S.useBrend ? (S.brandId || null) : 'net', brend: S.useBrend && !S.brandId && S.brend ? S.brend : null, ploshchadka: opts.ploshchadka || (item.tip === 'rils' ? 'Instagram Reels / TikTok' : 'Instagram'), primer, depo: S.stil.length ? S.stil : undefined, besplatno: opts.besplatno || undefined, foto: svoi ? svoi.map((f) => f.id) : undefined });
+        const res = await api('/api/ask', { tip: item.tip, tema: text, kartinok: S_KART(), aspect: S.aspect === 'auto' ? undefined : S.aspect, hudozhnik: S.hud === 'auto' ? undefined : S.hud, kartinka_opisanie: S.kartOpis || undefined, yazyk: S.yazyk, fakty: fkTelo(), zapomnit: fkTelo() && S.fkZapomnit && S.useBrend && S.brandId ? true : undefined, brand_id: S.useBrend ? (S.brandId || null) : 'net', brend: S.useBrend && !S.brandId && S.brend ? S.brend : null, ploshchadka: opts.ploshchadka || (item.tip === 'rils' ? 'Instagram Reels / TikTok' : (S.tip === 'post' && S.plosh) || 'Instagram'), dlina: item.tip === 'post' && S.dlina === 'podrobno' ? 'podrobno' : undefined, dva_yazyka: item.dva || undefined, primer, depo: S.stil.length ? S.stil : undefined, besplatno: opts.besplatno || undefined, foto: svoi ? svoi.map((f) => f.id) : undefined });
         Object.assign(item, { state: 'done', result: res.result, kredity: res.kredity, imgJob: res.img_job, imgError: res.img_error || '', promty: res.promty, brand: res.brand || null, zid: res.zid || '', besplatno: !!res.besplatno });
         if (arr(res.foto).length) { item.imgItems = arr(res.foto).map((f, i) => ({ variant: i + 1, url: f.url, svoe: true, ul: !!f.uluchsheno })); item.svoe = true; S.foto = []; store.set('foto', S.foto); const op = $('#fotopill'); if (op) op.remove(); const fb = $('#fotobtn'); if (fb) fb.classList.remove('on'); }
         spend(res.kredity, res.ostatok);
@@ -804,7 +831,7 @@
   function sheet(item) {
     const el = document.createElement('article');
     el.className = 'sheet';
-    const head = `<div class="head"><span class="kind">${TIPS[item.tip] || item.tip}</span>${item.yazyk === 'kz' ? '<span class="pill">қазақша</span>' : (item.yazyk === 'en' ? '<span class="pill">English</span>' : '')}<span class="meta">${item.besplatno ? 'бесплатно — ошибка JASA' : (item.kredity ? item.kredity + ' кр' : '')}</span></div><div class="q">${esc(item.tema)}</div>`;
+    const head = `<div class="head"><span class="kind">${TIPS[item.tip] || item.tip}</span>${item.dva ? '<span class="pill">KZ + RU</span>' : item.yazyk === 'kz' ? '<span class="pill">қазақша</span>' : (item.yazyk === 'en' ? '<span class="pill">English</span>' : '')}<span class="meta">${item.besplatno ? 'бесплатно — ошибка JASA' : (item.kredity ? item.kredity + ' кр' : '')}</span></div><div class="q">${esc(item.tema)}</div>`;
     if (item.state === 'working') {
       const ags = { post: ['Читаю задание', 'Пишу текст', 'Проверяю цены'], rils: ['Читаю задание', 'Придумываю крючок', 'Раскладываю по кадрам'], afisha: ['Читаю задание', 'Собираю афишу', 'Пишу подписи'], karusel: ['Читаю задание', 'Делю на слайды', 'Пишу тексты'], plan: ['Читаю задание', 'Раскладываю по дням', 'Придумываю темы'] }[item.tip] || ['Читаю задание', 'Пишу текст'];
       const skolko = ['rils', 'plan'].includes(item.tip) ? '20–40 секунд' : (S_KART() === 3 ? 'около минуты' : '30–60 секунд');
@@ -890,7 +917,7 @@
   function threeImgs(item) {
     const its = arr(item.imgItems);
     const logo = item.brand && item.brand.logo;
-    if (its.length && item.svoe) return `<div class="caps rv" style="margin-top:16px">${its.length > 1 ? 'Ваши фото · первое — обложка' : 'Ваше фото'}</div><div class="imgs three">${its.filter((it) => it.url).map((it) => `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous">${it.ramka || it.ul ? `<div class="cap">${it.ramka && it.ul ? 'в рамке · обработано' : it.ramka ? 'в рамке' : 'обработано'}</div>` : ''}</div>`).join('')}</div>${J_RAMKA() && !item.shablon ? `<div class="zh-knopki rv" style="margin-top:26px"><button type="button" class="btn sm accent" data-ramka>${its.some((it) => it.ramka) ? 'Другая рамка' : 'Оформить в рамку'}</button><span class="small dim" style="align-self:center">Фото не меняем — вокруг него фон, заголовок и название</span></div>` : ''}`;
+    if (its.length && item.svoe) return `<div class="caps rv" style="margin-top:16px">${its.length > 1 ? 'Ваши фото · первое — обложка' : 'Ваше фото'}</div><div class="imgs three">${its.filter((it) => it.url).map((it) => `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous">${it.ramka || it.ul ? `<div class="cap">${it.ramka && it.ul ? 'в рамке · обработано' : it.ramka ? 'в рамке' : 'обработано'}</div>` : ''}</div>`).join('')}</div>${J_RAMKA() && !item.shablon ? `<details class="more rv"${its.some((it) => it.ramka) ? ' open' : ''}><summary>Ещё: рамка вокруг фото</summary><div class="zh-knopki" style="margin-top:10px"><button type="button" class="btn sm accent" data-ramka>${its.some((it) => it.ramka) ? 'Другая рамка' : 'Оформить в рамку'}</button><span class="small dim" style="align-self:center">Фото не меняем — вокруг него фон, заголовок и название</span></div></details>` : ''}`;
     if (its.length) return `<div class="caps rv" style="margin-top:16px">Выберите картинку${logo ? ' · лого поставим без искажений' : ''}</div><div class="imgs three">${its.map((it) => it.url ? `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous"><div class="cap">вариант ${esc(it.variant)}${it.svoya ? ' · по вашему описанию' : ''}</div>${logo ? `<button class="btn sm accent withlogo" data-src="${esc(absUrl(it.url))}" data-logo="${esc(absUrl(logo.url))}" data-ugol="${esc(logo.ugol)}" style="position:absolute;top:8px;right:8px">С лого</button>` : ''}</div>` : it.dorisovat ? `<div class="img dor rv" data-v="${esc(it.variant)}" data-kod="${esc(it.kod || '')}" data-prompt="${esc(it.prompt || '')}" data-aspect="${esc(it.aspect || '4:5')}"><div class="ph"></div><button class="btn sm accent draw" type="button">Нарисовать · 12 кр</button><div class="cap">вариант ${esc(it.variant)} · другой художник</div></div>` : `<div class="img rv"><div class="ph"></div><div class="cap">вариант ${esc(it.variant)}: ${esc(it.error || 'не вышло')}</div></div>`).join('')}</div>`;
     if (item.imgJob && item.imgZhdali) return `<div class="warn img-err rv"><p><b>Картинка рисуется дольше обычного.</b> Она появится здесь, когда будет готова; кредиты за неё спишем только за готовую.</p><div class="zh-knopki"><button type="button" class="btn sm accent" data-proverit>Проверить ещё раз</button></div></div>`;
     if (item.imgJob) return `<div class="working rv" style="margin-top:16px"><span class="spin"></span><span>Рисую, 1–2 минуты…</span></div>`;
