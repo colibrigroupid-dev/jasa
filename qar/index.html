@@ -140,6 +140,14 @@ select option{color:#000}
 .empty{color:var(--mut)}
 dialog{background:#0d2147;color:var(--txt);border:1px solid var(--line);border-radius:24px;padding:28px;width:min(440px,92vw)}
 dialog::backdrop{background:rgba(3,8,20,.7)}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.share .sh-l{font-size:14px;color:var(--mut,#9fb4d4);margin-right:2px}
+.sh{border:0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:600;font-size:13.5px;line-height:1;cursor:pointer;color:#fff;transition:transform .15s,filter .15s}
+.sh:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.sh.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}.sh.wa{background:#25d366;color:#05301a}.sh.tg{background:#2aabee}
+.sh.th{background:#101010;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.sh.fb{background:#1877f2}.sh.vk{background:#0077ff}
+.sh.more,.sh.cp{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+#cardDlg{width:min(420px,94vw);padding:20px}#cardDlg img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:16px;margin:4px 0 14px;background:#040c1c}
 dialog .actions{flex-direction:column}
 footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 @media (max-width:900px){.two{grid-template-columns:1fr;gap:32px}.row3{grid-template-columns:1fr}header{padding:14px 18px;flex-wrap:wrap}section{padding:52px 18px}nav{gap:14px}nav a.hide-m{display:none}}
@@ -183,9 +191,10 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
       </div>
       <div class="actions">
         <a class="btn" href="#zakaz" id="orderName" data-t="b_order">Басып шығаруға тапсырыс беру</a>
-        <button class="btn ghost" id="dlPng" data-t="b_png">PNG жүктеу</button>
+        <button class="btn ghost" id="dlPng" data-t="b_card">Карточканы жүктеу</button>
         <button class="btn ghost" id="saveName" data-t="b_save">♡ Менің қар ұшқындарыма</button>
       </div>
+      <div class="share" data-s="name"></div>
     </div>
     <div class="stage" id="stageName"><canvas id="nameCv" width="1000" height="1000"></canvas></div>
   </div>
@@ -210,9 +219,10 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
       <div class="card result" id="pairOut" style="margin-bottom:18px"></div>
       <div class="actions">
         <a class="btn" href="#zakaz" id="orderLove" data-t="b_orderpair">Екеуін басып шығаруға тапсырыс беру</a>
-        <button class="btn ghost" id="dlLove" data-t="b_png">PNG жүктеу</button>
+        <button class="btn ghost" id="dlLove" data-t="b_card">Карточканы жүктеу</button>
         <button class="btn ghost" id="saveLove" data-t="b_save">♡ Менің қар ұшқындарыма</button>
       </div>
+      <div class="share" data-s="love"></div>
     </div>
     <div>
       <div class="stage" id="stageLove"><canvas id="pairCv" width="1000" height="1000"></canvas></div>
@@ -257,6 +267,7 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
         <a class="btn ghost" href="#zakaz" id="orderCode" data-t="b_order">Басып шығаруға тапсырыс беру</a>
         <button class="btn ghost" id="saveCode" data-t="b_save">♡ Менің қар ұшқындарыма</button>
       </div>
+      <div class="share" data-s="code"></div>
     </div>
   </div>
 </section>
@@ -279,6 +290,7 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
         <a class="btn ghost" href="#zakaz" id="orderWish" data-t="b_order">Басып шығаруға тапсырыс беру</a>
         <button class="btn ghost" id="saveWish" data-t="b_save">♡ Менің қар ұшқындарыма</button>
       </div>
+      <div class="share" data-s="wish"></div>
     </div>
     <div class="stage" id="stageWish"><canvas id="wishCv" width="1000" height="1000"></canvas></div>
   </div>
@@ -360,6 +372,16 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
 
 <footer><span data-t="foot">JASA · Атаулы қар ұшқыны. Қар ұшқынының «мінезі» мен «үйлесімділігі» — ойын әрі символ, тұлғаны бағалайтын тест емес.</span> · <a href="https://jasa.asia/">jasa.asia</a> · <a href="https://www.instagram.com/jasa_asia/" target="_blank" rel="noopener">Instagram @jasa_asia</a></footer>
 
+<dialog id="cardDlg">
+  <h2 style="font-size:22px;margin:0 0 6px" data-t="cd_h">Карточкаң дайын</h2>
+  <img id="cardImg" alt="">
+  <p class="note" style="margin:0 0 12px" data-t="cd_tip">Стористе @jasa_asia белгіле.</p>
+  <div class="actions">
+    <button class="btn ig" id="cardShare" data-t="cd_share">Instagram-да бөлісу</button>
+    <button class="btn" id="cardDl" data-t="cd_dl">Суретті жүктеу</button>
+    <button class="btn ghost" id="cardClose" data-t="cd_close">Жабу</button>
+  </div>
+</dialog>
 <dialog id="igDlg">
   <h2 style="font-size:26px" data-t="ig_h">Жүктеп алмас бұрын</h2>
   <p class="note" style="color:var(--txt);font-size:15px" data-t="ig_t">Қар ұшқыныңды жүктеп алу үшін Instagram-дағы @jasa_asia парақшамызға жазылыңыз. Онда жаңа өрнектер мен мерекелік идеяларды жариялаймыз.</p>
@@ -401,6 +423,15 @@ w_done:'<b>Тілек мұзға айналды</b><div class="note" style="colo
 w_card:'ТІЛЕК · {d}',
 n_real_d:'Уилсон Бентли суреттері',
 n_ours_d:'ауа райы ұқсас — өрнегі де ұқсас',
+sh_lbl:'Бөлісу:',
+sh_name:'Бұл — менің атаулы қар ұшқыным ❄ Тегін екен, сен де жасап көр:',
+sh_love:'Бұл — екеуміздің қар ұшқынымыз ❄ Тегін екен, сен де жасап көр:',
+sh_code:'Бұл — менің тірі қар ұшқыным ❄ Тегін екен, сен де жасап көр:',
+sh_wish:'Тілегімді қар ұшқынына жасырдым ❄ Тегін екен, сен де жасап көр:',
+sh_more:'Басқа…',sh_copy:'Сілтемені көшіру',sh_copied:'Көшірілді ✓',
+st_name:'Менің атаулы қар ұшқыным',st_love:'Екеуміздің қар ұшқынымыз',st_code:'Менің тірі қар ұшқыным',st_wish:'Менің тілегім осы қар ұшқынында',
+st_one:'Екі бірдей қар ұшқыны болмайды',st_cta:'Өзіңдікін тегін жаса',
+cd_h:'Карточкаң дайын',cd_tip:'Стористе @jasa_asia белгіле.',cd_share:'Instagram-да бөлісу',cd_dl:'Суретті жүктеу',cd_close:'Жабу',
 n_s1:'Укитиро Накая',
 n_s1_t:'Жапон физигі алғаш рет зертханада қар ұшқынын өсіріп, оның пішінін ауаның температурасы мен ылғалдылығы анықтайтынын көрсетті.',
 n_s2:'Аспаннан келген хаттар',
@@ -484,6 +515,15 @@ w_done:'<b>Желание замёрзло</b><div class="note" style="color:var
 w_card:'ЖЕЛАНИЕ · {d}',
 n_real_d:'снимки Уилсона Бентли',
 n_ours_d:'похожая погода — похожий узор',
+sh_lbl:'Поделиться:',
+sh_name:'Это моя именная снежинка ❄ Сделана бесплатно. Сделай свою:',
+sh_love:'Это наша снежинка на двоих ❄ Сделана бесплатно. Сделай свою:',
+sh_code:'Это моя живая снежинка ❄ Сделана бесплатно. Сделай свою:',
+sh_wish:'Моё желание спрятано в снежинке ❄ Это бесплатно. Сделай свою:',
+sh_more:'Ещё…',sh_copy:'Скопировать ссылку',sh_copied:'Скопировано ✓',
+st_name:'Моя именная снежинка',st_love:'Наша снежинка на двоих',st_code:'Моя живая снежинка',st_wish:'Моё желание — в этой снежинке',
+st_one:'Двух одинаковых снежинок не бывает',st_cta:'Сделай свою бесплатно',
+cd_h:'Твоя карточка готова',cd_tip:'Отметь @jasa_asia в сторис.',cd_share:'Поделиться в Instagram',cd_dl:'Скачать картинку',cd_close:'Закрыть',
 n_s1:'Укитиро Накая',
 n_s1_t:'Японский физик первым вырастил снежинку в лаборатории и показал: её форму задают температура и влажность воздуха.',
 n_s2:'Письма с неба',
@@ -1145,6 +1185,84 @@ function applyLang(){
   if($('payBox').classList.contains('on'))$('payBox').classList.remove('on');
 }
 $('langSw').onclick=e=>{const l=e.target.dataset.l;if(!l||l===LANG)return;LANG=l;LS.set('qar_lang',l);applyLang()};
+
+
+/* ===== поделиться (09.12): ссылка — всегда и без подписки; картинка-сторис — только после окна Instagram =====
+   Ссылка на именную и парную снежинку открывает ту же снежинку (#z=…, как ссылка мастеру).
+   «Живая» и «Тілек» делятся только ссылкой на раздел: дата рождения и текст желания из устройства не уходят. */
+const SITE='https://jasa.asia/qar/',SEC={name:'imya',love:'lyubov',code:'kod',wish:'tilek'};
+function shareURL(s){const v=i=>$(i).value.trim();let d=null;
+  if(s==='name'&&nameData().full)d={s,f:v('fam'),n:v('nam'),o:v('otc')};
+  else if(s==='love'&&v('loveA')&&v('loveB'))d={s,a:v('loveA'),b:v('loveB')};
+  return d?SITE+'#z='+b64e(JSON.stringify(d)):SITE+'#'+SEC[s]}
+const shareMsg=s=>t('sh_'+s)+' '+shareURL(s);
+const SNET=[['wa','WhatsApp',m=>'https://wa.me/?text='+encodeURIComponent(m)],
+  ['tg','Telegram',(m,u,x)=>'https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(x)],
+  ['th','Threads',m=>'https://www.threads.net/intent/post?text='+encodeURIComponent(m)],
+  ['fb','Facebook',(m,u)=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)],
+  ['vk','VK',(m,u,x)=>'https://vk.com/share.php?url='+encodeURIComponent(u)+'&title='+encodeURIComponent(x)]];
+function shareBar(s){const el=document.querySelector('.share[data-s="'+s+'"]');if(!el)return;
+  el.innerHTML='<span class="sh-l">'+esc(t('sh_lbl'))+'</span><button class="sh ig" data-a="ig">Instagram</button>'+
+    SNET.map(([k,n])=>'<button class="sh '+k+'" data-a="'+k+'">'+n+'</button>').join('')+
+    (navigator.share?'<button class="sh more" data-a="more">'+esc(t('sh_more'))+'</button>':'')+
+    '<button class="sh cp" data-a="cp">'+esc(t('sh_copy'))+'</button>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.share .sh');if(!b)return;const s=b.parentNode.dataset.s,a=b.dataset.a,u=shareURL(s),x=t('sh_'+s),m=x+' '+u;
+  if(a==='ig'){cardOpen(s);return}
+  if(a==='more'){navigator.share({text:x,url:u}).catch(()=>{});return}
+  if(a==='cp'){(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>{b.textContent=t('sh_copied');setTimeout(()=>{b.textContent=t('sh_copy')},2200)},()=>{try{prompt(t('sh_copy'),m)}catch(e){alert(m)}});return}
+  const n=SNET.find(z=>z[0]===a);if(n)window.open(n[2](m,u,x),'_blank','noopener,width=640,height=620')});
+
+/* карточка 1080×1920 (сторис и статус): ночное небо над Алатау, снежинка со свечением, имя, приглашение и адрес сайта */
+let fonP=null,logoP=null;
+const imgP=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const CARD_DRAW={name:(x,T)=>{const S=hero.S;simPaint(S,EYE0,EYE0);simBlit(x,T,Math.max(S.maxR*1.12,NR*0.6),0)},
+  love:(x,T)=>pairDraw(x,T),code:(x,T)=>{const l=lblOn;lblOn=false;try{growDraw(x,T,grow.S)}finally{lblOn=l}},wish:(x,T)=>wishDraw(x,T)};
+const cardReady=s=>!!({name:hero.S,love:pair.A&&pair.B,code:grow.S,wish:wish.S}[s]);
+function cardTitle(s){const v=i=>$(i).value.trim();
+  return s==='name'?nameData().full:s==='love'?(v('loveA')&&v('loveB')?v('loveA')+'  ✦  '+v('loveB'):''):s==='code'?v('codeName'):v('wName')}
+function spaced(x,txt,cx,y,sp){const ch=[...txt],w=ch.map(c=>x.measureText(c).width+sp),tot=w.reduce((a,b)=>a+b,0)-sp;let p=cx-tot/2;
+  x.textAlign='left';ch.forEach((c,i)=>{x.fillText(c,p,y);p+=w[i]});x.textAlign='center'}
+function fitFont(x,txt,w0,max,min,weight){let f=max;x.font=weight+' '+f+'px '+FNT;while(x.measureText(txt).width>w0&&f>min){f-=2;x.font=weight+' '+f+'px '+FNT}return f}
+async function cardCanvas(s){
+  const W=1080,H=1920,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+  const [bg,lg]=await Promise.all([fonP||(fonP=imgP('img/karta-fon.jpg')),logoP||(logoP=imgP('img/jasa-na-temnom.png'))]);
+  if(bg){const k=H/bg.height,w=bg.width*k;x.drawImage(bg,(W-w)/2,0,w,H)}
+  else{const g=x.createRadialGradient(W/2,H*0.48,0,W/2,H*0.48,H*0.6);g.addColorStop(0,'#1d4a7d');g.addColorStop(0.5,'#0b2048');g.addColorStop(1,'#040c1c');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  // снежинка: мягкое свечение снизу и чёткий лёд сверху
+  const T=880,cy=905,t2=document.createElement('canvas'),tx=t2.getContext('2d');t2.width=t2.height=T;CARD_DRAW[s](tx,T);delete blitCv[T];
+  x.save();x.shadowColor='rgba(150,200,255,.5)';x.shadowBlur=70;x.globalAlpha=0.5;x.drawImage(t2,(W-T)/2,cy-T/2);x.restore();   // свечение тенью: работает и в Safari
+  x.save();x.shadowColor='rgba(170,215,255,.45)';x.shadowBlur=14;x.drawImage(t2,(W-T)/2,cy-T/2);x.restore();
+  x.textAlign='center';x.textBaseline='alphabetic';
+  if(lg){const lw=170,lh=lw*lg.height/lg.width;x.drawImage(lg,(W-lw)/2,262,lw,lh)}
+  x.font='600 30px '+FNT;x.fillStyle='#a9d6ff';spaced(x,t('st_'+s).toUpperCase(),W/2,440,5);
+  const ttl=cardTitle(s);
+  x.shadowColor='rgba(3,9,22,.85)';x.shadowBlur=20;
+  if(ttl){fitFont(x,ttl,W-140,78,40,'700');x.fillStyle='#ffffff';x.fillText(ttl,W/2,1440)}
+  x.font='400 32px '+FNT;x.fillStyle='rgba(225,240,255,.82)';x.fillText(t('st_one'),W/2,ttl?1500:1440);x.shadowBlur=0;
+  // приглашение-плашка
+  const l1=t('st_cta'),l2='jasa.asia/qar  ·  @jasa_asia';x.font='600 36px '+FNT;const w1=x.measureText(l1).width;x.font='700 34px '+FNT;
+  const pw=Math.max(w1,x.measureText(l2).width)+96,ph=140,px=(W-pw)/2,py=1545;
+  x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,70):x.rect(px,py,pw,ph);x.fillStyle='rgba(255,255,255,.10)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(200,230,255,.45)';x.stroke();
+  x.font='600 36px '+FNT;x.fillStyle='#ffffff';x.fillText(l1,W/2,py+58);x.font='700 34px '+FNT;x.fillStyle='#9fd0ff';x.fillText(l2,W/2,py+108);
+  return c}
+let cardBlob=null,cardName='',cardURL='';
+function cardOpen(s){if(!cardReady(s)){alert(t('e_src'));return}
+  gate(async()=>{const c=await cardCanvas(s);c.toBlob(b=>{if(!b){alert(t('e_src'));return}cardBlob=b;cardName=fname((cardTitle(s)||'qar')+'-jasa')+'.png';cardMsg=shareMsg(s);
+    if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);$('cardImg').src=cardURL;
+    const f=new File([b],cardName,{type:'image/png'});$('cardShare').style.display=navigator.canShare&&navigator.canShare({files:[f]})?'':'none';
+    $('cardDlg').showModal()},'image/png')})}
+let cardMsg='';
+$('cardShare').onclick=()=>{if(!cardBlob)return;navigator.share({files:[new File([cardBlob],cardName,{type:'image/png'})],text:cardMsg}).catch(()=>{})};
+$('cardDl').onclick=()=>{if(cardBlob)dl(cardBlob,cardName)};
+$('cardClose').onclick=()=>$('cardDlg').close();
+// «Скачать» везде отдаёт красивую карточку; печатный белый вид (галочка) — прежний квадрат для мастера
+$('dlPng').onclick=()=>$('optPrint').checked?gate(()=>cardPNG(heroDraw,[],nameData().full||'snezhinka',true)):cardOpen('name');
+$('dlLove').onclick=()=>cardOpen('love');
+$('dlCode').onclick=()=>cardOpen('code');
+$('dlWish').onclick=()=>{if(wish.S&&!wish.frozen){wish.frozen=true;wish.date=today();wishShow()}cardOpen('wish')};
+function shareAll(){['name','love','code','wish'].forEach(shareBar)}
+shareAll();
+const applyLang0=applyLang;applyLang=function(){applyLang0();shareAll()};
 
 /* ===== фон: падающий снег ===== */
 (function(){const c=$('snowbg'),x=c.getContext('2d');let W,H,fl=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
