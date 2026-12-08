@@ -318,7 +318,8 @@
   function avtoSborka() {
     RES.forEach((r) => {
       const sb = P.sborka[r]; if (!P.video_gotovo[r] || ready(sb) || idet(sb) || sb.error) return;
-      const klyuch = P.id + P.sceny.map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
+      // логотип (заставка) и формат меняют сборку на сервере — значит, и ключ «уже просили собрать» (ревью 08.12)
+      const klyuch = P.id + (P.zastavka ? 'z' : '') + (P.brif.format || '') + P.sceny.map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
       if (sobirayu[r] === klyuch) return; sobirayu[r] = klyuch; sobrat(r);
     });
   }
