@@ -29,7 +29,7 @@
   function stil() {
     if ($('#fo-style')) return;
     const s = document.createElement('style'); s.id = 'fo-style';
-    s.textContent = `#fotobtn[hidden]{display:none}.composer .cmp-act #fotobtn{width:44px;height:44px;background:var(--surface-2);color:var(--ink)}.composer .cmp-act #fotobtn.on{box-shadow:inset 0 0 0 2px var(--accent)}.fo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+    s.textContent = `#fotobtn[hidden]{display:none}.composer .cmp-act #fotobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink);font-weight:600;font-size:var(--fs-small);white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--accent)}.composer .cmp-act #fotobtn svg{width:20px;height:20px;flex:none}.composer .cmp-act #fotobtn.on{background:var(--accent);color:var(--accent-ink)}.fo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
 .fo-it{position:relative;padding:0;border-radius:12px;overflow:hidden;background:var(--surface-2);aspect-ratio:4/5;border:2px solid transparent}
 .fo-it img{display:block;width:100%;height:100%;object-fit:cover}
 .fo-it.on{border-color:var(--ink)}

@@ -390,11 +390,11 @@
           <div class="cmp-dop" id="cdop" hidden></div>
           <div class="cmp-warn" id="cwarn">${ico('i-warn')}<span id="cwarntx"></span></div>
           <div class="cmp-act">
+            <button type="button" class="cmp-foto ${S.foto.length ? 'on' : ''}" id="fotobtn" title="Своё фото: пост по вашему фото, без рисования"${S.ceny && S.ceny.foto ? '' : ' hidden'}>${ico('i-foto')}<span>Своё фото</span></button>
             <button type="button" class="cmp-mode" id="mode" aria-haspopup="dialog" title="Формат, картинка, стиль">${ico('i-sliders')}<span id="modetx">${TIPS_SHORT[S.tip]}</span></button>
             <div class="chips" id="tips">${Object.entries(TIPS).map(([k, v]) => `<button class="chip ${k === S.tip ? 'on' : ''} ${TIPS_MAIN.includes(k) || k === S.tip || store.get('tipsAll', false) ? '' : 'hide'}" data-tip="${k}">${v}</button>`).join('')}${store.get('tipsAll', false) ? '' : '<button class="chip ghost" id="tipsmore" type="button" title="Карусель, план на неделю, презентация">ещё</button>'}<button class="chip ${store.get('tipsAll', false) ? '' : 'hide'}" data-prez type="button" title="Отдельный мастер: слайды, речь и тайминг, выгрузка PPTX и PDF">Презентация →</button></div>
             <button type="button" class="chip ${S_KART() === 3 ? 'on' : ''} ${['post', 'afisha', 'karusel'].includes(S.tip) ? '' : 'hide'}" id="kart3" aria-pressed="${S_KART() === 3}" title="Сразу три варианта картинки от трёх художников вместо одной. Остальные можно дорисовать потом">×3 картинки</button>
             <span class="sp"></span>
-            <button type="button" class="cmp-mic ${S.foto.length ? 'on' : ''}" id="fotobtn" aria-label="Своё фото" title="Своё фото: пост по вашему фото, без рисования"${S.ceny && S.ceny.foto ? '' : ' hidden'}>${ico('i-foto')}</button>
             <button type="button" class="cmp-mic" id="mic" aria-label="Сказать голосом">${ico('i-mic')}</button>
             <button type="button" class="cmp-go" id="go">Сделать <small id="price"></small></button>
           </div>
