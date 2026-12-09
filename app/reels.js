@@ -64,7 +64,7 @@
       <div class="field"><label for="rli">О чём мультик</label><textarea id="rli" rows="3" maxlength="600" placeholder="Например: кот-бариста показывает новый латте с корицей и зовёт на скидку до пятницы"></textarea>
         <div class="rl-row"><button class="btn sm quiet" type="button" id="rlpom">Помочь с идеей · до ${num(L.ideya_kr || 3)} кр</button></div><div id="rlzam"></div></div>
       <div class="field"><label>Картинки</label><div class="rl-kart" id="rlk"></div>
-        <p class="small muted">До 6 картинок: герой, товар, логотип, место, первый или последний кадр. Герой и кадры — рисунки, не фото людей.</p>
+        <p class="small muted">До 6 картинок: герой, товар, логотип, место, первый или последний кадр. Герой и кадры — рисунки. Героя по фото нарисуем на следующем шаге.</p>
         <p class="small muted">Логотип встанет заставкой в конце ролика файлом как есть — художник его не перерисует.</p></div>
       <div class="field"><label>Формат</label><div class="chips" id="rlfm">${arr(L.formaty).map((v, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-v="${v}"><span>${FMT[v]}</span> <span data-no-i18n>${v}</span></button>`).join('')}</div>
         <p class="small muted" id="rlfmp"></p></div>
@@ -126,7 +126,8 @@
       return { b64: src.split(',')[1], src };
     } finally { URL.revokeObjectURL(url); }
   }
-  const geroj = () => ask('Это рисунок, а не фото человека? Фото людей в героев не превращаем.');
+  const geroj = () => ask('Это рисунок, а не фото человека? Героя по фото рисует кнопка «Нарисовать по фото».');
+  const geroiIdut = () => arr(P && P.geroi_foto).filter((g) => g.status === 'idet');
   const rolSel = (rol, attr) => `<select ${attr} aria-label="Что на картинке">${roli().map((v) => `<option value="${v}" ${v === rol ? 'selected' : ''}>${ROL[v]}</option>`).join('')}</select>`;
   const svobodnaya = (est) => ['tovar', 'logo', 'mesto'].find((r) => !est.includes(r)) || 'tovar';
   const plus = (max, n) => (n < max ? `<label class="rl-plus"><input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden data-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить</span></label>` : '');
@@ -198,12 +199,17 @@
     const risuyu = sc.some((s) => idet(s.kadr)), nado = sc.filter((s) => !ready(s.kadr) && !idet(s.kadr)), nadoKadrov = nado.length;
     const cenaKadrov = nado.reduce((a, s) => a + (s.kadr_cena == null ? P.ceny.kadr : s.kadr_cena), 0);
     box.classList.toggle('rl-gor', gor(b.format));
-    const est = P.kartinki.map((x) => x.rol);
+    const est = P.kartinki.map((x) => x.rol), ktoBylo = ($('#rlkto', box) || {}).value || '';
     box.innerHTML = `<div class="rl-head"><h2 data-no-i18n>${esc(P.nazvanie)}</h2>
         <p class="small muted">${sek(b.dlit)} · <span>${FMT[b.format] || FMT['9:16']}</span> <span data-no-i18n>${esc(b.format || '9:16')}</span> · <span>${STIL[b.stil]}</span> · <span>${GOLOS[b.golos]}</span> · <span>${b.yazyk === 'kz' ? 'Субтитры на казахском' : 'Субтитры на русском'}</span></p>
         <p class="rl-ideya" data-no-i18n>${esc(b.ideya)}</p></div>
-      <section class="rl-sec"><span class="caps">Картинки</span><div class="rl-kart" id="rlk2">${P.kartinki.map((k) => `<div class="rl-k"><img src="${esc(absUrl(k.url))}" alt="" data-lb><span class="rl-rol">${ROL[k.rol]}</span><button type="button" class="rl-x" data-kdel="${esc(k.id)}" aria-label="Убрать картинку">×</button></div>`).join('')}${plus(L.max_kartinok, P.kartinki.length)}</div>
+      <section class="rl-sec"><span class="caps">Картинки</span><div class="rl-kart" id="rlk2">${P.kartinki.map((k) => `<div class="rl-k"><img src="${esc(absUrl(k.url))}" alt="" data-lb><span class="rl-rol">${k.kto ? `<span data-no-i18n>${esc(k.kto)}</span>` : ROL[k.rol]}</span><button type="button" class="rl-x" data-kdel="${esc(k.id)}" aria-label="Убрать картинку">×</button></div>`).join('')}${geroiIdut().map((g) => `<div class="rl-k"><div class="rl-ph sm rl-gi"><span class="spin"></span></div><span class="rl-rol">${g.kto ? `<span data-no-i18n>${esc(g.kto)}</span>` : 'Рисую героя…'}</span></div>`).join('')}${plus(L.max_kartinok, P.kartinki.length + geroiIdut().length)}</div>
         ${P.kartinki.length < L.max_kartinok ? `<label class="rl-nrol"><span>Следующая картинка:</span> ${rolSel(svobodnaya(est), 'id="rlnr"')}</label>` : ''}
+        ${L.geroj_kr && !geroiIdut().length && P.kartinki.length < L.max_kartinok ? `<div class="rl-gf"><b>Герой по фото</b>
+          <p class="small muted">Нарисуем героя мультика по фото взрослого человека. Фото обработает ИИ-сервис, у нас оно не хранится: остаётся только рисунок.</p>
+          <div class="rl-row"><input id="rlkto" maxlength="40" placeholder="Кто это: имя или «подруга»" aria-label="Кто это">
+            <label class="btn sm accent" id="rlgfb"><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="rlgf"><span>Нарисовать по фото</span> · ${kr(L.geroj_kr)}</label></div></div>` : ''}
+        ${arr(P.geroi_foto).filter((g) => g.error && g.status === 'oshibka').map((g) => `<p class="warn small">${esc(g.error)}</p>`).join('')}
         <p class="small muted">Новая картинка меняет кадры: их нужно будет перерисовать. Логотип кадры не меняет — он встаёт заставкой в конце ролика.</p></section>
       <section class="rl-sec"><span class="caps">План</span>
         ${P.plan ? `${sc.map(scenaHtml).join('')}
@@ -223,6 +229,7 @@
         <div class="rl-row"><button class="btn sm quiet" type="button" id="rlcopy">Скопировать подпись</button>${sc[0] && sc[0].kadr.url ? '<button class="btn sm quiet" type="button" id="rlobl">Скачать обложку</button>' : ''}</div>
         <p class="small muted">Обложка — первый кадр с названием: в сетке профиля виден её центр.</p></section>` : ''}
       <div class="rl-niz"><span class="small muted"><span>Потрачено:</span> ${kr(P.potracheno)}</span><button class="btn sm quiet" type="button" id="rldel">Удалить мультик</button></div>`;
+    if (ktoBylo && $('#rlkto', box)) $('#rlkto', box).value = ktoBylo;   // набранное имя переживает перерисовку
     bind(box);
     if (window.JASA_I18N) window.JASA_I18N.sledit();
     avtoSborka();
@@ -265,6 +272,18 @@
         let k; try { k = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); continue; }
         await call(null, 'kartinka', { rol, risunok: RISUNOK.includes(rol), fajl: { b64: k.b64, mime: 'image/jpeg' } });
       }
+    };
+    const gf = $('#rlgf', box);
+    if (gf) gf.onchange = async () => {
+      const file = gf.files[0]; if (!file) return;
+      const kto = $('#rlkto').value.trim();
+      const da = await ask('На фото один взрослый человек, и он согласен стать героем мультика? Детей по фото не рисуем.');
+      let k = null;
+      if (da) { try { k = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); } }
+      gf.value = '';
+      if (!k || !(await sohranit(true))) return;
+      $('#rlgfb').classList.add('rl-zan');
+      if (!(await call(null, 'geroj_foto', { kto, soglasie: true, fajl: { b64: k.b64, mime: 'image/jpeg' } }))) { const b = $('#rlgfb'); if (b) b.classList.remove('rl-zan'); }
     };
     $$('[data-kdel]', box).forEach((b) => { b.onclick = () => call(b, 'kartinka_ubrat', { id: b.dataset.kdel }, ''); });
     on('#rlplan', async (b) => { if (P.plan && !(await ask('Переписать план заново? Ваши правки и кадры заменятся новыми.'))) return; call(b, 'plan', {}, 'Пишу план…'); });
@@ -342,7 +361,7 @@
   }
 
   // ---------- опрос фоновых задач ----------
-  const busy = () => !!P && (arr(P.sceny).some((s) => idet(s.kadr) || RES.some((r) => idet(s.video[r]))) || RES.some((r) => idet(P.sborka[r])));
+  const busy = () => !!P && (geroiIdut().length > 0 || arr(P.sceny).some((s) => idet(s.kadr) || RES.some((r) => idet(s.video[r]))) || RES.some((r) => idet(P.sborka[r])));
   function poll() {
     const token = S.pollToken;
     if (!busy()) return;
@@ -352,7 +371,7 @@
       try {
         const pid = P.id; const r = await api('/api/reels/' + pid);
         if (token !== S.pollToken || !P || P.id !== pid || pidOf() !== pid) return;   // человек уже ушёл на другой мультик
-        const novyj = JSON.stringify([r.proekt.sceny.map((s) => [s.kadr, s.video]), r.proekt.sborka, r.proekt.kadry_ok]);
+        const novyj = JSON.stringify([r.proekt.sceny.map((s) => [s.kadr, s.video]), r.proekt.sborka, r.proekt.kadry_ok, r.proekt.kartinki, r.proekt.geroi_foto]);
         const polya = document.activeElement && document.activeElement.closest && document.activeElement.closest('#rl textarea, #rl input');
         if (novyj !== sig && !(polya && izmeneno())) { const ch = chernovik(); sig = novyj; P = r.proekt; draw(); vernut(ch); } else if (novyj !== sig) { /* человек печатает — не сбиваем, перерисуем следующим кругом */ }
       } catch (e) { /* сеть моргнула — спросим ещё раз */ }
@@ -395,6 +414,7 @@
 .rl-pr.gor img,.rl-pr.gor .rl-pusto{width:96px;height:54px}
 .rl-gor .rl-sc{grid-template-columns:280px 1fr}.rl-gor .rl-kadr img,.rl-gor .rl-ph{aspect-ratio:16/9}.rl-gor .rl-ph.sm{aspect-ratio:auto}
 .rl-gor .rl-kach video{max-width:100%;aspect-ratio:16/9}
+.rl-gf{border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;margin:12px 0}.rl-gf .rl-row{margin-top:8px}.rl-gf input#rlkto{flex:1 1 200px;min-width:0}.rl-gf label.btn{cursor:pointer}.rl-zan{opacity:.5;pointer-events:none}.rl-gi{width:104px;height:104px;min-height:0;display:grid;place-items:center}
 .rl-nrol{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}.rl-nrol>span{white-space:nowrap}.rl-nrol select{width:auto;max-width:220px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background-color:var(--field);color:var(--ink);min-height:36px}
 .rl-zam{margin-top:8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--warn-bg,#FFF3D6);color:var(--warn-ink,#7A5200);font-size:14px}.rl-zam ul{margin:4px 0 0 18px}
 @media (max-width:640px){.rl-gor .rl-sc{grid-template-columns:1fr}.rl-gor .rl-kadr img{max-width:100%}.rl-sc{grid-template-columns:1fr}.rl-kadr img{max-width:200px}.rl-kadr .rl-ph{aspect-ratio:auto;min-height:84px}.rl-2{grid-template-columns:1fr}.rl-row .btn{min-height:44px}}`;
