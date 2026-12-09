@@ -77,11 +77,13 @@
       ${i.na_kartinke ? `<div class="bs-lab">Что на картинке</div><p class="id-q">${esc(i.na_kartinke)}</p>` : ''}
       <button type="button" class="btn accent id-go" id="idgo">Сделать такой же · до ${esc(cena(tip))} кр</button>
       <p class="id-sm">Запрос подставится в «Создать» — поменяйте название, цену и дату на свои. Кредиты спишем только после «Сделать».</p>
+      ${J.shablony ? '<button type="button" class="btn id-go" id="idsh" style="margin-top:8px">Взять шаблон · бесплатно</button><p class="id-sm">Готовый текст: впишите своё название, цену и адрес, поставьте своё фото.</p>' : ''}
       <p class="id-sm"><span class="id-prim">Пример</span>Бизнес вымышленный. Создано с помощью ИИ · JASA.</p></div></div>`);
     $('#idgo', b.el).onclick = () => {
       try { sessionStorage.setItem('jasa:prefill', JSON.stringify({ tip, text: i.zapros })); } catch (e) { toast('Не получилось подставить запрос — скопируйте его вручную'); return; }
       b.close(); location.hash = '#/sozdat';
     };
+    const sh = $('#idsh', b.el); if (sh) sh.onclick = () => { b.close(); J.shablony.otkryt(i.img); };
   }
 
   // В запросе идеи бывает календарная дата («старт 12 января»). Поле do: "ГГГГ-ММ-ДД" — последний день, когда идея уместна; после него плитка не показывается.

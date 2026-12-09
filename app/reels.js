@@ -1,4 +1,4 @@
-/* JASA · Мультик для Instagram (07.12.2026). Короткий рисованный ролик 10–30 с, вертикальный 9:16.
+/* JASA · Мультик для Instagram (07.12.2026). Короткий рисованный ролик 10–30 с, вертикальный 9:16 или горизонтальный 16:9.
    Идея и картинки → план → стоп-кадры («да» на съёмку) → съёмка (черновик 480p / чистовой 720p) → готовый ролик.
    Подключается после app.js, экран #/reels. Зависит от window.JASA. Замысел — REELS-PLAN.md. */
 (function () {
@@ -12,7 +12,11 @@
   const sobirayu = {};   // качество → отпечаток, для которого сборка уже запрошена (не просить дважды)
   let ochEkran = null;   // есть ли у человека экран очереди («одно окно»): спрашиваем один раз, ссылка на очередь — только тогда
   const RES = ['480p', '720p'];
-  const ROL = { geroj: 'Герой', tovar: 'Товар', logo: 'Логотип', mesto: 'Место' };
+  const ROL = { geroj: 'Герой', tovar: 'Товар', logo: 'Логотип', mesto: 'Место', pervyj: 'Первый кадр', poslednij: 'Последний кадр' };
+  const RISUNOK = ['geroj', 'pervyj', 'poslednij'];   // сюда фото людей не берём: сервер требует подтверждение «это рисунок»
+  const FMT = { '9:16': 'Вертикальный', '16:9': 'Горизонтальный' };
+  const gor = (f) => f === '16:9';
+  const roli = () => arr(L && L.roli).filter((r) => ROL[r]);
   const STIL = { '3d': '3D', '2d': '2D', plastilin: 'Пластилин' };
   const GOLOS = { bez_slov: 'Без слов', govorit: 'Герой говорит' };
   const KACH = { '480p': 'Черновик', '720p': 'Чистовой' };
@@ -57,9 +61,13 @@
     novye = [];
     const pr = arr(L.proekty);
     box.innerHTML = intro() + `<form class="card rl-form" id="rlf" autocomplete="off"><span class="caps">Новый мультик</span>
-      <div class="field"><label for="rli">О чём мультик</label><textarea id="rli" rows="3" maxlength="600" placeholder="Например: кот-бариста показывает новый латте с корицей и зовёт на скидку до пятницы"></textarea></div>
+      <div class="field"><label for="rli">О чём мультик</label><textarea id="rli" rows="3" maxlength="600" placeholder="Например: кот-бариста показывает новый латте с корицей и зовёт на скидку до пятницы"></textarea>
+        <div class="rl-row"><button class="btn sm quiet" type="button" id="rlpom">Помочь с идеей · до ${num(L.ideya_kr || 3)} кр</button></div><div id="rlzam"></div></div>
       <div class="field"><label>Картинки</label><div class="rl-kart" id="rlk"></div>
-        <p class="small muted">До 4 картинок: герой, товар, логотип или место. Герой — рисунок, не фото человека.</p></div>
+        <p class="small muted">До 6 картинок: герой, товар, логотип, место, первый или последний кадр. Герой и кадры — рисунки, не фото людей.</p>
+        <p class="small muted">Логотип встанет заставкой в конце ролика файлом как есть — художник его не перерисует.</p></div>
+      <div class="field"><label>Формат</label><div class="chips" id="rlfm">${arr(L.formaty).map((v, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-v="${v}"><span>${FMT[v]}</span> <span data-no-i18n>${v}</span></button>`).join('')}</div>
+        <p class="small muted" id="rlfmp"></p></div>
       <div class="field"><label>Длина</label><div class="chips" id="rld">${arr(L.dlit).map((v) => `<button type="button" class="chip ${v === 15 ? 'on' : ''}" data-v="${v}">${sek(v)}</button>`).join('')}</div></div>
       <div class="field"><label>Стиль</label><div class="chips" id="rls">${Object.keys(STIL).map((v, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-v="${v}">${STIL[v]}</button>`).join('')}</div></div>
       <div class="field"><label>Язык субтитров</label><div class="chips" id="rly">${[['ru', 'Русский'], ['kz', 'Қазақша']].map(([v, t]) => `<button type="button" class="chip ${(uiKz() ? 'kz' : 'ru') === v ? 'on' : ''}" data-v="${v}" data-no-i18n>${t}</button>`).join('')}</div></div>
@@ -67,7 +75,7 @@
         <p class="small muted" id="rlgp"></p></div>
       <p class="rl-cena" id="rlc"></p>
       <div class="rl-row"><button class="btn accent" type="submit">Начать · бесплатно</button></div></form>` +
-      (pr.length ? `<span class="caps rl-moi">Мои мультики</span><div class="rl-list">${pr.map((x) => `<a class="card rl-pr" href="#/reels?p=${esc(x.id)}">${x.kadr ? `<img src="${esc(absUrl(x.kadr))}" alt="">` : '<span class="rl-pusto"></span>'}<span class="rl-prt"><b data-no-i18n>${esc(x.nazvanie)}</b><span class="small muted">${x.gotov ? `<span>Готов</span> <span data-no-i18n>· ${x.gotov}</span>` : '<span>В работе</span>'} · ${sek(x.dlit)}</span></span></a>`).join('')}</div>` : '');
+      (pr.length ? `<span class="caps rl-moi">Мои мультики</span><div class="rl-list">${pr.map((x) => `<a class="card rl-pr ${gor(x.format) ? 'gor' : ''}" href="#/reels?p=${esc(x.id)}">${x.kadr ? `<img src="${esc(absUrl(x.kadr))}" alt="">` : '<span class="rl-pusto"></span>'}<span class="rl-prt"><b data-no-i18n>${esc(x.nazvanie)}</b><span class="small muted">${x.gotov ? `<span>Готов</span> <span data-no-i18n>· ${x.gotov}</span>` : '<span>В работе</span>'} · ${sek(x.dlit)}</span></span></a>`).join('')}</div>` : '');
     const f = $('#rlf');
     drawNovye();
     const val = (id) => ($(id + ' .chip.on', f) || {}).dataset.v;
@@ -76,20 +84,35 @@
       $('#rlc').innerHTML = `<span>Весь мультик:</span> <span class="rl-nb"><span>черновик</span> ≈ ${kr(c.plan + c.kadry[d] + c.video[d]['480p'])}</span> · <span class="rl-nb"><span>чистовой</span> ≈ ${kr(c.plan + c.kadry[d] + c.video[d]['720p'])}</span>`;
       const kz = val('#rly') === 'kz';
       if (kz && val('#rlg') === 'govorit') { $$('#rlg .chip', f).forEach((x) => x.classList.toggle('on', x.dataset.v === 'bez_slov')); }
+      $('#rlfmp').textContent = gor(val('#rlfm')) ? 'Для ленты, YouTube и сайта. В Reels горизонтальный ролик покажут с полосами.' : 'Для Reels, Stories и TikTok — на весь экран телефона.';
       $('#rlgp').textContent = kz ? 'Голос героя пока только по-русски: в казахском ролике — музыка, звуки и субтитры.' : (val('#rlg') === 'govorit' ? 'Герой скажет короткую фразу по-русски. Субтитры всё равно будут.' : 'Музыка и звуки, история — в субтитрах: так ролик понятен и без звука.');
       if (window.JASA_I18N) window.JASA_I18N.sledit();
     };
-    ['#rld', '#rls', '#rly', '#rlg'].forEach((id) => $(id, f).addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; $$(id + ' .chip', f).forEach((x) => x.classList.toggle('on', x === c)); sm(); }));
+    ['#rld', '#rls', '#rly', '#rlg', '#rlfm'].forEach((id) => $(id, f).addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; $$(id + ' .chip', f).forEach((x) => x.classList.toggle('on', x === c)); sm(); }));
     sm();
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = $('[type=submit]', f); btn.disabled = true;
       try {
-        const r = await api('/api/reels/sozdat', { brif: { ideya: $('#rli').value, dlit: +val('#rld'), stil: val('#rls'), golos: val('#rlg'), yazyk: val('#rly') },
-          kartinki: novye.map((k) => ({ rol: k.rol, risunok: k.rol === 'geroj', fajl: { b64: k.b64, mime: 'image/jpeg' } })) });
+        const r = await api('/api/reels/sozdat', { brif: { ideya: $('#rli').value, dlit: +val('#rld'), stil: val('#rls'), golos: val('#rlg'), yazyk: val('#rly'), format: val('#rlfm') || '9:16' },
+          kartinki: novye.map((k) => ({ rol: k.rol, risunok: RISUNOK.includes(k.rol), fajl: { b64: k.b64, mime: 'image/jpeg' } })) });
         P = r.proekt; novye = []; location.hash = '#/reels?p=' + P.id;
       } catch (er) { toast(er.message); btn.disabled = false; }
     });
+    // «Помочь с идеей»: сценарист переписывает идею под мультик и честно говорит, что не выйдет. Платно, по факту
+    $('#rlpom').onclick = async () => {
+      const b = $('#rlpom'), t = b.innerHTML, ta = $('#rli');
+      if (ta.value.trim().length < 3) { toast('Напишите хотя бы пару слов: что продаёте или о чём хотите рассказать'); ta.focus(); return; }
+      b.disabled = true; b.innerHTML = '<span class="spin"></span><span>Думаю…</span>';
+      try {
+        const r = await api('/api/reels/ideya', { ideya: ta.value, dlit: +val('#rld') });
+        if (r.kredity) spend(r.kredity, r.ostatok);
+        ta.value = r.ideya;
+        $('#rlzam').innerHTML = arr(r.zamechaniya).length ? `<div class="rl-zam"><b>Учтите:</b><ul>${arr(r.zamechaniya).map((z) => `<li data-no-i18n>${esc(z)}</li>`).join('')}</ul></div>` : '';
+      } catch (e) { toast(e.message); }
+      b.disabled = false; b.innerHTML = t;
+      if (window.JASA_I18N) window.JASA_I18N.sledit();
+    };
   }
 
   // картинка с телефона → JPEG до 2048 px (так запрос лёгкий и тип один)
@@ -104,7 +127,8 @@
     } finally { URL.revokeObjectURL(url); }
   }
   const geroj = () => ask('Это рисунок, а не фото человека? Фото людей в героев не превращаем.');
-  const rolSel = (rol, attr) => `<select ${attr} aria-label="Что на картинке">${Object.keys(ROL).map((v) => `<option value="${v}" ${v === rol ? 'selected' : ''}>${ROL[v]}</option>`).join('')}</select>`;
+  const rolSel = (rol, attr) => `<select ${attr} aria-label="Что на картинке">${roli().map((v) => `<option value="${v}" ${v === rol ? 'selected' : ''}>${ROL[v]}</option>`).join('')}</select>`;
+  const svobodnaya = (est) => ['tovar', 'logo', 'mesto'].find((r) => !est.includes(r)) || 'tovar';
   const plus = (max, n) => (n < max ? `<label class="rl-plus"><input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden data-add><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Добавить</span></label>` : '');
 
   function drawNovye() {
@@ -114,11 +138,11 @@
     if (inp) inp.onchange = async () => {
       const zanyato = novye.map((k) => k.rol);
       for (const file of Array.from(inp.files).slice(0, L.max_kartinok - novye.length)) {
-        try { const k = await szhat(file); k.rol = ['tovar', 'logo', 'mesto'].find((r) => !zanyato.includes(r)) || 'tovar'; zanyato.push(k.rol); novye.push(k); } catch (e) { toast('Картинка не открылась — попробуйте другую'); }
+        try { const k = await szhat(file); k.rol = svobodnaya(zanyato); zanyato.push(k.rol); novye.push(k); } catch (e) { toast('Картинка не открылась — попробуйте другую'); }
       }
       drawNovye();
     };
-    $$('[data-rol]', box).forEach((s) => { s.onchange = async () => { const k = novye[+s.dataset.rol]; if (s.value === 'geroj' && !(await geroj())) { s.value = k.rol; return; } k.rol = s.value; }; });
+    $$('[data-rol]', box).forEach((s) => { s.onchange = async () => { const k = novye[+s.dataset.rol]; if (RISUNOK.includes(s.value) && !(await geroj())) { s.value = k.rol; return; } k.rol = s.value; }; });
     $$('[data-del]', box).forEach((b) => { b.onclick = () => { novye.splice(+b.dataset.del, 1); drawNovye(); }; });
     if (window.JASA_I18N) window.JASA_I18N.sledit();
   }
@@ -145,7 +169,10 @@
       <div class="field"><label>Субтитры</label>${[0, 1, 2].map((i) => `<input maxlength="46" data-titr value="${esc(s.titry[i] || '')}" placeholder="Строка субтитров">`).join('')}</div>
       ${b.golos === 'govorit' ? `<div class="field"><label for="rlre${s.n}">Что говорит герой</label><input id="rlre${s.n}" maxlength="160" data-replika value="${esc(s.replika)}" data-no-i18n></div>` : ''}
       ${k.error ? `<p class="warn small">${esc(k.error)}</p>` : ''}
-      <div class="rl-row">${idet(k) ? '' : `<button class="btn sm quiet" type="button" data-kadr="${s.n}"><span>${k.url ? 'Перерисовать кадр' : 'Нарисовать кадр'}</span> · ${kr(P.ceny.kadr)}</button>`}</div></div></div>`;
+      ${s.svoj_kadr ? '<p class="small muted">Кадр — ваша картинка «Первый кадр»: рисовать его не нужно.</p>' : ''}
+      ${s.posl_kadr ? '<p class="small muted">Сцена закончится вашей картинкой «Последний кадр».</p>' : ''}
+      <div class="rl-row">${idet(k) || (s.svoj_kadr && ready(k)) ? '' : s.svoj_kadr ? `<button class="btn sm quiet" type="button" data-kadr="${s.n}">Поставить ваш первый кадр · бесплатно</button>`
+        : `<button class="btn sm quiet" type="button" data-kadr="${s.n}"><span>${k.url ? 'Перерисовать кадр' : 'Нарисовать кадр'}</span> · ${kr(P.ceny.kadr)}</button>`}</div></div></div>`;
   }
 
   function kachHtml(r) {
@@ -161,23 +188,27 @@
     else if (gotovo) telo = idet(sb) ? '<div class="rl-ph sm"><span class="spin"></span><span>Собираю ролик…</span></div>' : '<div class="rl-row"><button class="btn sm accent" type="button" data-sobrat="' + r + '">Собрать ролик · бесплатно</button></div>';
     else telo = `<div class="rl-row"><button class="btn sm ${r === '720p' ? 'accent' : 'quiet'}" type="button" data-snyat="${r}" ${P.kadry_ok ? '' : 'disabled'}><span>${r === '720p' ? 'Снять чистовой' : 'Снять черновик'}</span> · ${kr(cena)}</button></div>`;
     return `<div class="card rl-kach"><span class="caps"><span>${KACH[r]}</span> <span data-no-i18n>· ${r}</span></span>
-      <p class="small muted">${r === '480p' ? 'Дешевле в два с лишним раза: проверить движение и историю.' : 'Для публикации: 720×1280, со звуком и субтитрами.'}</p>
+      <p class="small muted">${r === '480p' ? 'Дешевле в два с лишним раза: проверить движение и историю.' : gor(P.brif.format) ? 'Для публикации: 1280×720, со звуком и субтитрами.' : 'Для публикации: 720×1280, со звуком и субтитрами.'}</p>
       ${osh && !snimayu ? `<p class="warn small">${esc(osh)}</p>` : ''}${telo}</div>`;
   }
 
   function draw() {
     const box = $('#rl'); if (!box || !P) return;
     const b = P.brif, sc = arr(P.sceny);
-    const risuyu = sc.some((s) => idet(s.kadr)), nadoKadrov = sc.filter((s) => !ready(s.kadr) && !idet(s.kadr)).length;
+    const risuyu = sc.some((s) => idet(s.kadr)), nado = sc.filter((s) => !ready(s.kadr) && !idet(s.kadr)), nadoKadrov = nado.length;
+    const cenaKadrov = nado.reduce((a, s) => a + (s.kadr_cena == null ? P.ceny.kadr : s.kadr_cena), 0);
+    box.classList.toggle('rl-gor', gor(b.format));
+    const est = P.kartinki.map((x) => x.rol);
     box.innerHTML = `<div class="rl-head"><h2 data-no-i18n>${esc(P.nazvanie)}</h2>
-        <p class="small muted">${sek(b.dlit)} · <span>${STIL[b.stil]}</span> · <span>${GOLOS[b.golos]}</span> · <span>${b.yazyk === 'kz' ? 'Субтитры на казахском' : 'Субтитры на русском'}</span></p>
+        <p class="small muted">${sek(b.dlit)} · <span>${FMT[b.format] || FMT['9:16']}</span> <span data-no-i18n>${esc(b.format || '9:16')}</span> · <span>${STIL[b.stil]}</span> · <span>${GOLOS[b.golos]}</span> · <span>${b.yazyk === 'kz' ? 'Субтитры на казахском' : 'Субтитры на русском'}</span></p>
         <p class="rl-ideya" data-no-i18n>${esc(b.ideya)}</p></div>
       <section class="rl-sec"><span class="caps">Картинки</span><div class="rl-kart" id="rlk2">${P.kartinki.map((k) => `<div class="rl-k"><img src="${esc(absUrl(k.url))}" alt="" data-lb><span class="rl-rol">${ROL[k.rol]}</span><button type="button" class="rl-x" data-kdel="${esc(k.id)}" aria-label="Убрать картинку">×</button></div>`).join('')}${plus(L.max_kartinok, P.kartinki.length)}</div>
-        <p class="small muted">Новая картинка меняет кадры: их нужно будет перерисовать.</p></section>
+        ${P.kartinki.length < L.max_kartinok ? `<label class="rl-nrol"><span>Следующая картинка:</span> ${rolSel(svobodnaya(est), 'id="rlnr"')}</label>` : ''}
+        <p class="small muted">Новая картинка меняет кадры: их нужно будет перерисовать. Логотип кадры не меняет — он встаёт заставкой в конце ролика.</p></section>
       <section class="rl-sec"><span class="caps">План</span>
         ${P.plan ? `${sc.map(scenaHtml).join('')}
           <div class="rl-row"><button class="btn sm" type="button" id="rlsave">Сохранить правки</button>
-            ${nadoKadrov && !risuyu ? `<button class="btn sm accent" type="button" id="rlvse"><span>${nadoKadrov === sc.length ? 'Нарисовать кадры' : 'Дорисовать кадры'}</span> · ${kr(nadoKadrov * P.ceny.kadr)}</button>` : ''}
+            ${nadoKadrov && !risuyu ? `<button class="btn sm accent" type="button" id="rlvse"><span>${nadoKadrov === sc.length ? 'Нарисовать кадры' : 'Дорисовать кадры'}</span> · ${kr(cenaKadrov)}</button>` : ''}
             <button class="btn sm quiet" type="button" id="rlplan">Переписать план · до ${num(P.ceny.plan)} кр</button></div>`
       : `<p class="muted">Сценарист разложит идею на сцены, напишет субтитры и подпись к посту. Всё можно поправить руками.</p>
           <div class="rl-row"><button class="btn accent" type="button" id="rlplan">Написать план · до ${num(P.ceny.plan)} кр</button></div>`}</section>
@@ -226,13 +257,13 @@
     const on = (sel, fn) => { const el = $(sel, box); if (el) el.onclick = () => fn(el); };
     $$('img[data-lb]', box).forEach((im) => { im.onclick = () => lightbox(im.src, im.alt); });
     const inp = $('[data-add]', box);
+    const nr = $('#rlnr', box);
+    if (nr) nr.onchange = async () => { if (RISUNOK.includes(nr.value) && !(await geroj())) nr.value = svobodnaya(P.kartinki.map((x) => x.rol)); };
     if (inp) inp.onchange = async () => {
-      for (const file of Array.from(inp.files).slice(0, L.max_kartinok - P.kartinki.length)) {
-        try {
-          const k = await szhat(file); const est = P.kartinki.map((x) => x.rol);
-          const rol = ['tovar', 'logo', 'mesto'].find((r) => !est.includes(r)) || 'tovar';
-          await call(null, 'kartinka', { rol, fajl: { b64: k.b64, mime: 'image/jpeg' } });
-        } catch (e) { toast('Картинка не открылась — попробуйте другую'); }
+      const rol = nr ? nr.value : svobodnaya(P.kartinki.map((x) => x.rol));
+      for (const file of Array.from(inp.files).slice(0, RISUNOK.includes(rol) || rol === 'logo' ? 1 : L.max_kartinok - P.kartinki.length)) {
+        let k; try { k = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); continue; }
+        await call(null, 'kartinka', { rol, risunok: RISUNOK.includes(rol), fajl: { b64: k.b64, mime: 'image/jpeg' } });
       }
     };
     $$('[data-kdel]', box).forEach((b) => { b.onclick = () => call(b, 'kartinka_ubrat', { id: b.dataset.kdel }, ''); });
@@ -256,21 +287,24 @@
   }
 
   // ---------- субтитры и обложка: рисуем здесь, сервер только накладывает ----------
-  const CW = 720, CH = 1280;
+  // кадр субтитра: 720×1280 у вертикального, 1280×720 у горизонтального (сервер сверяет размер: reels.titr_holst)
+  const CW = () => (gor(P && P.brif.format) ? 1280 : 720), CH = () => (gor(P && P.brif.format) ? 720 : 1280);
   const FONT = 'Geologica, Onest, system-ui, sans-serif';
-  function cnv(w, h) { const c = document.createElement('canvas'); c.width = w || CW; c.height = h || CH; return c; }
+  function cnv(w, h) { const c = document.createElement('canvas'); c.width = w || CW(); c.height = h || CH(); return c; }
   function wrap(g, text, maxW) {
     const words = String(text || '').split(/\s+/); const lines = []; let line = '';
     words.forEach((w) => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
     if (line) lines.push(line); return lines;
   }
-  // субтитр — в безопасной зоне Reels: низ строки не ниже 64 % высоты (нижнюю треть закрывают подпись и кнопки приложения)
+  // субтитр — в безопасной зоне Reels: низ строки не ниже 64 % высоты (нижнюю треть закрывают подпись и кнопки приложения);
+  // в горизонтальном полос приложения нет — субтитр внизу, как в кино (низ на 88 %)
   function titr(text) {
+    const W = CW(), H = CH();
     const c = cnv(); const g = c.getContext('2d'); g.font = `700 44px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const lines = wrap(g, text, CW - 150), lh = 58, h = lines.length * lh + 30, niz = Math.round(CH * 0.64), y0 = niz - h;
-    const w = Math.min(CW - 80, Math.max(...lines.map((l) => g.measureText(l).width)) + 56);
-    g.fillStyle = 'rgba(12,16,28,.62)'; g.beginPath(); g.roundRect((CW - w) / 2, y0, w, h, 18); g.fill();
-    g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, CW / 2, y0 + 15 + lh / 2 + i * lh));
+    const lines = wrap(g, text, Math.min(W - 150, 900)), lh = 58, h = lines.length * lh + 30, niz = Math.round(H * (gor(P.brif.format) ? 0.88 : 0.64)), y0 = niz - h;
+    const w = Math.min(W - 80, Math.max(...lines.map((l) => g.measureText(l).width)) + 56);
+    g.fillStyle = 'rgba(12,16,28,.62)'; g.beginPath(); g.roundRect((W - w) / 2, y0, w, h, 18); g.fill();
+    g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, W / 2, y0 + 15 + lh / 2 + i * lh));
     return c;
   }
   // метку «ИИ» в углу ролика кладёт сервер сам (reels.py: _metka): её нельзя ни забыть, ни подменить
@@ -284,20 +318,21 @@
   function avtoSborka() {
     RES.forEach((r) => {
       const sb = P.sborka[r]; if (!P.video_gotovo[r] || ready(sb) || idet(sb) || sb.error) return;
-      const klyuch = P.id + P.sceny.map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
+      // логотип (заставка) и формат меняют сборку на сервере — значит, и ключ «уже просили собрать» (ревью 08.12)
+      const klyuch = P.id + (P.zastavka ? 'z' : '') + (P.brif.format || '') + P.sceny.map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
       if (sobirayu[r] === klyuch) return; sobirayu[r] = klyuch; sobrat(r);
     });
   }
-  // обложка 1080×1920: первый кадр и название в центре — в сетке профиля виден центр 3:4
+  // обложка 1080×1920 (горизонтальный — 1920×1080): первый кадр и название в центре — в сетке профиля виден центр 3:4
   async function oblozhka() {
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const im = await loadImg(absUrl(P.sceny[0].kadr.url)); const W = 1080, H = 1920; const c = cnv(W, H); const g = c.getContext('2d');
+      const im = await loadImg(absUrl(P.sceny[0].kadr.url)); const W = gor(P.brif.format) ? 1920 : 1080, H = gor(P.brif.format) ? 1080 : 1920; const c = cnv(W, H); const g = c.getContext('2d');
       const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
       const text = (P.oblozhka || P.nazvanie || '').trim();
       if (text) {
         g.font = `800 104px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const lines = wrap(g, text, W - 220).slice(0, 3), lh = 122, y0 = H * 0.62 - (lines.length * lh) / 2;
+        const lines = wrap(g, text, W - 220).slice(0, 3), lh = 122, y0 = H * (gor(P.brif.format) ? 0.5 : 0.62) - (lines.length * lh) / 2;
         const gr = g.createLinearGradient(0, y0 - 200, 0, y0 + lines.length * lh + 200); gr.addColorStop(0, 'rgba(10,14,26,0)'); gr.addColorStop(0.5, 'rgba(10,14,26,.6)'); gr.addColorStop(1, 'rgba(10,14,26,0)');
         g.fillStyle = gr; g.fillRect(0, y0 - 200, W, lines.length * lh + 400);
         g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18; g.shadowOffsetY = 4; lines.forEach((l, i) => g.fillText(l, W / 2, y0 + lh / 2 + i * lh));
@@ -357,7 +392,12 @@
 .rl-kach{padding:14px;display:grid;gap:8px;align-content:start}.rl-kach video{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:var(--r-sm);background:#000}
 .rl-da{color:var(--accent-text,var(--accent));font-weight:600}
 .rl-niz{max-width:860px;margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media (max-width:640px){.rl-sc{grid-template-columns:1fr}.rl-kadr img{max-width:200px}.rl-kadr .rl-ph{aspect-ratio:auto;min-height:84px}.rl-2{grid-template-columns:1fr}.rl-row .btn{min-height:44px}}`;
+.rl-pr.gor img,.rl-pr.gor .rl-pusto{width:96px;height:54px}
+.rl-gor .rl-sc{grid-template-columns:280px 1fr}.rl-gor .rl-kadr img,.rl-gor .rl-ph{aspect-ratio:16/9}.rl-gor .rl-ph.sm{aspect-ratio:auto}
+.rl-gor .rl-kach video{max-width:100%;aspect-ratio:16/9}
+.rl-nrol{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}.rl-nrol>span{white-space:nowrap}.rl-nrol select{width:auto;max-width:220px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background-color:var(--field);color:var(--ink);min-height:36px}
+.rl-zam{margin-top:8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--warn-bg,#FFF3D6);color:var(--warn-ink,#7A5200);font-size:14px}.rl-zam ul{margin:4px 0 0 18px}
+@media (max-width:640px){.rl-gor .rl-sc{grid-template-columns:1fr}.rl-gor .rl-kadr img{max-width:100%}.rl-sc{grid-template-columns:1fr}.rl-kadr img{max-width:200px}.rl-kadr .rl-ph{aspect-ratio:auto;min-height:84px}.rl-2{grid-template-columns:1fr}.rl-row .btn{min-height:44px}}`;
     document.head.appendChild(s);
   }
 
