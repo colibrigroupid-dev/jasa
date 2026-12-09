@@ -24,6 +24,13 @@
   const kr = (n) => `<span>${num(n)} кр</span>`;
   const sek = (n) => `<span>${n} с</span>`;
   const pidOf = () => ((location.hash.split('?')[1] || '').match(/(?:^|&)p=([0-9a-f]{12})/) || [])[1] || null;
+  const T = (t) => (window.JASA_I18N ? window.JASA_I18N.t(t) : t);
+  const startKey = (pid, r) => 'jasa.rl.start.' + pid + '.' + r;
+  const startT = (pid, r) => { try { return +localStorage.getItem(startKey(pid, r)) || 0; } catch (e) { return 0; } };
+  const startZapomnit = (pid, r) => { try { localStorage.setItem(startKey(pid, r), String(Date.now())); } catch (e) { /* без памяти — таймера не будет */ } };
+  const startZabyt = (pid, r) => { try { localStorage.removeItem(startKey(pid, r)); } catch (e) { /* — */ } };
+  const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  if (!window.__rlTimer) window.__rlTimer = setInterval(() => document.querySelectorAll('[data-rltm]').forEach((e) => { e.textContent = mmss(Date.now() - +e.dataset.rltm); }), 1000);
   const ready = (x) => x && x.status === 'gotovo' && !x.ustarel;
   const idet = (x) => x && x.status === 'idet';
   const uiKz = () => (window.JASA_I18N && window.JASA_I18N.ui === 'kz');
@@ -182,7 +189,8 @@
     const cena = nado.reduce((a, s) => a + s.cena[r], 0);
     const osh = sc.map((s) => s.video[r].error).filter(Boolean)[0] || sb.error;
     let telo;
-    if (snimayu) telo = `<div class="rl-ph sm"><span class="spin"></span><span>Снимаю…</span> <span data-no-i18n>${sc.filter((s) => ready(s.video[r])).length}/${sc.length}</span></div><p class="small muted">Съёмка идёт несколько минут. Страницу можно закрыть — ролик дождётся вас здесь.</p>`;
+    if (snimayu) telo = `<div class="rl-prin" role="status"><div class="rl-ph sm"><span class="spin"></span><span>Заказ принят. Снимаю…</span> <span data-no-i18n>${sc.filter((s) => ready(s.video[r])).length}/${sc.length}</span></div><div class="rl-pol"><i></i></div>
+      ${startT(P.id, r) ? `<p class="small"><span>Прошло</span> <b data-no-i18n data-rltm="${startT(P.id, r)}">${mmss(Date.now() - startT(P.id, r))}</b></p>` : ''}<p class="small muted">Съёмка идёт несколько минут. Страницу можно закрыть — ролик дождётся вас здесь.</p></div>`;
     else if (gotovo && ready(sb)) telo = `<video src="${esc(absUrl(sb.url))}" controls playsinline preload="metadata"></video>
       <div class="rl-row"><a class="btn sm accent" href="${esc(absUrl(sb.url))}" download="jasa-multik-${r}.mp4">Скачать</a>${r === '720p' ? (P.v_ocheredi ? `<span class="small muted">Черновик поста уже в очереди публикаций</span>${ochEkran ? ' <a class="small" href="#/sozdat?vid=ochered">Открыть очередь</a>' : ''}` : '<button class="btn sm quiet" type="button" data-ochered>В очередь Instagram</button>') : ''}</div>
       ${r === '480p' ? '<p class="small muted">Черновик — чтобы посмотреть и поправить. Для Instagram нужен чистовой: черновик слишком мелкий, приложение покажет его размытым.</p>' : ''}`;
@@ -301,11 +309,15 @@
     $$('[data-kadr]', box).forEach((b) => { b.onclick = async () => { if (await sohranit(true)) call(b, 'kadr', { n: +b.dataset.kadr }, 'Рисую…'); }; });
     on('#rlda', async (b) => { if (await sohranit(true)) { if (!P.kadry_gotovy) { draw(); toast('Текст сцены изменился — перерисуйте её кадр'); return; } call(b, 'utverdit', {}, ''); } });
     $$('[data-snyat]', box).forEach((b) => { b.onclick = async () => {
-      const r = b.dataset.snyat; if (!(await sohranit(true))) return;
-      if (!P.kadry_ok) { draw(); toast('Текст сцены изменился — перерисуйте её кадр и скажите «да»'); return; }
-      let c; try { c = await api('/api/reels/snyat', { pid: P.id, res: r, n: 'vse', get_cost: true }); } catch (e) { toast(e.message); return; }
-      if (!(await ask((r === '720p' ? 'Снять чистовой ролик? Спишется ' : 'Снять черновик? Спишется ') + num(c.cena) + ' кр. Если съёмка не выйдет, кредиты вернутся.'))) return;
-      call(b, 'snyat', { res: r, n: 'vse' }, 'Запускаю…');
+      const r = b.dataset.snyat, html0 = b.innerHTML, nazad = () => { b.disabled = false; b.innerHTML = html0; };
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>' + esc(T('Проверяю…'));       // человек видит: нажатие принято, не «тишина»
+      if (!(await sohranit(true))) { nazad(); return; }
+      if (!P.kadry_ok) { nazad(); draw(); toast('Текст сцены изменился — перерисуйте её кадр и скажите «да»'); return; }
+      let c; try { c = await api('/api/reels/snyat', { pid: P.id, res: r, n: 'vse', get_cost: true }); } catch (e) { nazad(); toast(e.message); return; }
+      if (!(await ask((r === '720p' ? 'Снять чистовой ролик? Спишется ' : 'Снять черновик? Спишется ') + num(c.cena) + ' кр. Если съёмка не выйдет, кредиты вернутся.'))) { nazad(); return; }
+      startZapomnit(P.id, r);
+      const ok = await call(b, 'snyat', { res: r, n: 'vse' }, T('Отправляю заказ…'));
+      if (ok) toast(T('Заказ принят: съёмка началась')); else startZabyt(P.id, r);
     }; });
     $$('[data-sobrat]', box).forEach((b) => { b.onclick = () => sobrat(b.dataset.sobrat, b); });
     on('[data-ochered]', async (b) => { const r = await call(b, 'v_ochered', {}, 'Кладу в очередь…'); if (r) toast('Ролик в очереди. Сам он не выйдет: выберите там, куда и когда его выложить'); });
@@ -414,6 +426,8 @@
 .rl-kadr{position:relative}.rl-kadr img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:var(--r-sm);display:block;cursor:zoom-in}
 .rl-ph{aspect-ratio:9/16;border:1.5px dashed var(--line);border-radius:var(--r-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;text-align:center;padding:8px}
 .rl-ph.sm{aspect-ratio:auto;flex-direction:row;padding:14px}
+.rl-prin{display:grid;gap:8px}.rl-pol{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.rl-pol i{display:block;width:40%;height:100%;border-radius:99px;background:var(--accent);animation:rlpol 1.6s ease-in-out infinite}
+@keyframes rlpol{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}@media (prefers-reduced-motion:reduce){.rl-pol i{animation:none;width:100%;opacity:.5}}
 .rl-star{position:absolute;left:8px;top:8px;background:var(--warn-bg,#FFF3D6);color:var(--warn-ink,#7A5200);font-size:12px;padding:3px 8px;border-radius:999px}
 .rl-sct{display:grid;gap:10px;align-content:start;min-width:0}
 .rl-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
