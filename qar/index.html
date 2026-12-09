@@ -735,7 +735,7 @@ function drawName(){
   const d=nameStages(nameKey(nameData().full),true),S=hero.S;let keep=!!S&&S.beta===d.beta;
   if(keep){const used=S.steps?S.pi+1:0;if(d.st.length<used)keep=false;else for(let i=0;i<used;i++)if(d.st[i].gamma!==S.ph[i].gamma||d.st[i].alpha!==S.ph[i].alpha||d.st[i].until!==S.ph[i].until){keep=false;break}}
   if(keep){S.ph=d.st;hero.animR=S.maxR}else{hero.S=simNew(d.beta);hero.S.ph=d.st;hero.animR=0;hero.fast=0}
-  $('stageName').classList.toggle('print',$('optPrint').checked);heroLoop();
+  hero.S.key=nameKey(nameData().full);$('stageName').classList.toggle('print',$('optPrint').checked);heroLoop();
 }
 function heroLoop(){
   if(hero.on)return;hero.on=true;let last=performance.now();
@@ -751,7 +751,7 @@ const FNT='-apple-system,"Segoe UI",Arial,sans-serif';
 function heroRender(){const ctx=$('nameCv').getContext('2d');ctx.clearRect(0,0,CS,CS);heroDraw(ctx,CS)}
 function heroDraw(ctx,size){
   const S=hero.S,d=nameData(),ring=$('optRing').checked&&d.full,vr=Math.max(S.maxR*(ring?1.42:1.12),NR*0.6);
-  simPaint(S,EYE0,EYE0);simBlit(ctx,size,vr,0);ctx.save();ctx.scale(size/CS,size/CS);
+  const kw=krWhite;krWhite=kw||$('optPrint').checked;try{simPaint(S,EYE0,EYE0);simBlit(ctx,size,vr,0)}finally{krWhite=kw}ctx.save();ctx.scale(size/CS,size/CS);
   if(ring){const t=[...d.full.toUpperCase()],R=CS*0.452;let fs=48,w,sum;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e9f5ff';
     do{fs-=2;ctx.font='600 '+fs+'px '+FNT;w=t.map(ch=>ctx.measureText(ch).width+fs*0.24);sum=w.reduce((a,b)=>a+b,0)}while(sum/R>Math.PI*1.45&&fs>20);
     let a=-sum/R/2;t.forEach((ch,i)=>{a+=w[i]/2/R;ctx.save();ctx.translate(CS/2+Math.sin(a)*R,CS/2-Math.cos(a)*R);ctx.rotate(a);ctx.fillText(ch,0,0);ctx.restore();a+=w[i]/2/R});ctx.restore()}
@@ -765,7 +765,7 @@ let heroT=0;['fam','nam','otc'].forEach(i=>$(i).addEventListener('input',()=>{cl
 /* скачивание: снежинка рисуется заново в большом размере (а не растягивается с экрана), на глубоком фоне с мягким свечением */
 function cardPNG(draw,lines,file,print){
   const S=2000,T=lines.length?1640:1800,c=document.createElement('canvas'),x=c.getContext('2d'),t=document.createElement('canvas'),tx=t.getContext('2d');c.width=c.height=S;t.width=t.height=T;
-  draw(tx,T);delete blitCv[T];
+  krWhite=!!print;try{draw(tx,T)}finally{krWhite=false}delete blitCv[T];delete krTmp[T];
   if(print){const im=tx.getImageData(0,0,T,T),d=im.data;for(let i=0;i<d.length;i+=4){const k=255-Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);d[i]+=k;d[i+1]+=k;d[i+2]+=k}tx.putImageData(im,0,0);x.fillStyle='#fff';x.fillRect(0,0,S,S)}
   else{const g=x.createRadialGradient(S/2,S*0.46,0,S/2,S*0.46,S*0.78);g.addColorStop(0,'#112b54');g.addColorStop(0.55,'#081a36');g.addColorStop(1,'#040c1c');x.fillStyle=g;x.fillRect(0,0,S,S);x.shadowColor='rgba(225,238,255,.45)';x.shadowBlur=80}
   x.drawImage(t,(S-T)/2,lines.length?70:(S-T)/2);x.shadowBlur=0;x.shadowColor='transparent';
@@ -849,7 +849,7 @@ const EYE0=[255,255,255];
 /* лёд: кончики светлые, середина плотнее. Внутренний узор как у настоящих пластин:
    то, что замёрзло сразу (лучи и ветви), яркое; то, что затянулось льдом позже (просветы), тоньше и темнее;
    на границе этапов роста остаётся тонкая линия — «годовое кольцо» каждой буквы */
-function simPaint(S,A,B){
+function simPaint(S,A,B){krS=S;if(KR&&S&&S.key!=null)return;
   const d=growImg.data,s=S.s,fr=S.fr,ft=S.ft,sg=S.sg,arr=S.arr,dist=G.dist,cells=G.cells,N=cells.length,R=Math.max(S.maxR,1),clk=S.steps+S.idle,T=Math.max(30,S.steps*0.1);let smax=1;
   for(let k=0;k<N;k++){const i=cells[k];if(fr[i]&&s[i]>smax)smax=s[i]}
   const L=Math.max(Math.log(smax),0.05);
@@ -891,12 +891,12 @@ function iceLook(d,R){const r=Math.min(GR-3,R+6),y0=GR-r,y1=GR+r,dist=IL_D,M=IL_
 /* клетки растягиваются на холст с плавным переходом, потом край льда поджимается обратно до чёткого:
    контур выходит гладким, без ступенек, при любом размере картинки (и на экране, и в скачанном файле) */
 const blitCv={},EDGE=new Uint8ClampedArray(256);for(let a=0;a<256;a++)EDGE[a]=(a-127.5)*4.5+127.5;
-function simBlit(ctx,size,viewR,rot,op){
+function simBlit(ctx,size,viewR,rot,op){if(KR&&krS&&krS.key!=null){krBlit(ctx,size,viewR,rot,op);return}
   let t=blitCv[size];if(!t){const c=document.createElement('canvas');c.width=c.height=size;t=blitCv[size]={c,x:c.getContext('2d',{willReadFrequently:true})}}
   const m=t.x,sc=size/2/viewR,h=Math.sqrt(3)/2;
   m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,size,size);m.translate(size/2,size/2);if(rot)m.rotate(rot);m.transform(0,sc,sc*h,sc/2,-sc*h*GR,-sc*GR*1.5);
   m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';m.drawImage(growOff,0,0);m.setTransform(1,0,0,1,0,0);
-  const im=m.getImageData(0,0,size,size),d=im.data;for(let q=3;q<d.length;q+=4){const a=d[q];if(a&&a<255)d[q]=EDGE[a]}m.putImageData(im,0,0);
+  const im=m.getImageData(0,0,size,size),d=im.data;for(let q=3;q<d.length;q+=4){const a=d[q];if(a&&a<255)d[q]=EDGE[a]}if(ICE&&!m.noIce)iceShade(d,size);m.putImageData(im,0,0);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=op||'source-over';ctx.drawImage(t.c,0,0);ctx.globalCompositeOperation='source-over';
 }
 /* подписи: какая часть снежинки из какого поля выросла. Сердцевина — имя, дальше дата и город, край — занятие, место, слова близких.
@@ -935,13 +935,15 @@ function nameStages(seq,empty){if(!seq&&!empty)seq='снежинка';return {st
 const ice={cache:new Map(),q:[],busy:false,
   get(k,cb){const c=ice.cache.get(k);if(c)cb(c);else{ice.q.push([k,cb]);ice.run()}},
   run(){if(ice.busy)return;const it=ice.q.shift();if(!it)return;const [k,cb]=it;if(ice.cache.has(k)){cb(ice.cache.get(k));ice.run();return}
-    ice.busy=true;const d=nameStages(k),S=simNew(d.beta),T=d.st[d.st.length-1].until;S.ph=d.st;
+    if(KR){const c=document.createElement('canvas');c.width=c.height=320;krDraw(c.getContext('2d'),320,k,{rot:Math.PI/6,scale:0.43,glow:1});ice.cache.set(k,c);cb(c);setTimeout(()=>ice.run(),0);return}
+    ice.busy=true;const d=nameStages(k),S=simNew(d.beta),T=d.st[d.st.length-1].until;S.ph=d.st;S.key=k;
     const go=()=>{const t=performance.now();while(S.maxR<T&&performance.now()-t<10)simStep(S,2,T);
       if(S.maxR<T){setTimeout(go,6);return}
       S.idle=100;simPaint(S,EYE0,EYE0);const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=320;simBlit(x,320,S.maxR*1.14,0);
       ice.cache.set(k,c);ice.busy=false;cb(c);ice.run()};go()}};
 function icePaint(cv,cs){const x=cv.getContext('2d'),w=cv.width;x.clearRect(0,0,w,w);x.drawImage(cs[0],0,0,w,w);
-  if(cs[1]){x.save();x.globalCompositeOperation='screen';x.translate(w/2,w/2);x.rotate(Math.PI/6);x.drawImage(cs[1],-w/2,-w/2,w,w);x.restore()}
+  if(cs[1]&&KR){x.clearRect(0,0,w,w);x.drawImage(cs[0],0,w/4,w/2,w/2);x.drawImage(cs[1],w/2,w/4,w/2,w/2)}
+  else if(cs[1]){x.save();x.globalCompositeOperation='screen';x.translate(w/2,w/2);x.rotate(Math.PI/6);x.drawImage(cs[1],-w/2,-w/2,w,w);x.restore()}
   cv.dataset.done=1}
 const iceObs=new IntersectionObserver(en=>en.forEach(e=>{if(!e.isIntersecting)return;const cv=e.target;iceObs.unobserve(cv);
   ice.get(cv.dataset.k,a=>cv.dataset.k2?ice.get(cv.dataset.k2,b=>icePaint(cv,[a,b])):icePaint(cv,[a]))}),{rootMargin:'120px'});
@@ -969,7 +971,7 @@ function growUpdate(replay){
   if(keep){const used=S.steps?S.pi+1:0;if(st.length<used)keep=false;else for(let i=0;i<used;i++)if(st[i].gamma!==S.ph[i].gamma||st[i].alpha!==S.ph[i].alpha){keep=false;break}}
   if(keep){S.ph=st;grow.animR=S.maxR}
   else{const old=S?S.maxR:0;grow.S=simNew(beta);grow.S.ph=st;grow.animR=0;grow.fast=replay?0:Math.min(old,simTarget(grow.S))}
-  grow.settled=false;drawCode();growLoop();
+  grow.S.key='c|'+seq;grow.settled=false;drawCode();growLoop();
 }
 function growLoop(){
   if(grow.on)return;grow.on=true;let last=performance.now();
@@ -983,7 +985,7 @@ function growLoop(){
     if(S.maxR>=grow.fast)simRender(S);
     if(S.maxR>=target){
       if(!grow.settled){grow.settled=true;const fl=simFill(S);
-        grow.form=!S.ph.length?'':fl<0.3?'g_thin':fl<0.42?'g_dend':'g_wide';
+        grow.form=!S.ph.length?'':KR&&S.key!=null?{fern:'g_dend',stellar:'g_thin',plate:'g_wide'}[krParams(S.key).kind]:fl<0.3?'g_thin':fl<0.42?'g_dend':'g_wide';
         grow.stat=!S.ph.length?'g_wait':seqChars().length>=MAXCH?'g_full':'g_more';$('growStat').textContent=t(grow.stat);drawCode()}
       if(S.steps+S.idle-S.lastFz<50){S.idle+=2;requestAnimationFrame(tick)}else grow.on=false}   // даём вспышке льда погаснуть и замираем
     else{grow.stat=S.maxR<grow.fast?'g_rebuild':'g_grow';$('growStat').textContent=t(grow.stat);requestAnimationFrame(tick)}
@@ -1007,7 +1009,7 @@ function drawCode(){
 const PR=NR,PA=[EYE0,EYE0],PB=[[232,240,255],[255,255,255]];
 const pair={A:null,B:null,on:false,animR:0,score:null};
 function pairStages(name){return nameStages(nameKey(name).slice(0,33)||'снежинка')}
-function pairStart(){const a=pairStages($('loveA').value),b=pairStages($('loveB').value);pair.A=simNew(a.beta);pair.A.ph=a.st;pair.B=simNew(b.beta);pair.B.ph=b.st;pair.score=null;pair.animR=0;drawPair();pairLoop()}
+function pairStart(){const a=pairStages($('loveA').value),b=pairStages($('loveB').value);pair.A=simNew(a.beta);pair.A.ph=a.st;pair.B=simNew(b.beta);pair.B.ph=b.st;pair.A.key=nameKey($('loveA').value).slice(0,33)||'снежинка';pair.B.key=nameKey($('loveB').value).slice(0,33)||'снежинка';pair.score=null;pair.animR=0;drawPair();pairLoop()}
 function pairRender(){const ctx=$('pairCv').getContext('2d');ctx.clearRect(0,0,CS,CS);pairDraw(ctx,CS)}
 function pairDraw(ctx,size){simPaint(pair.A,PA[0],PA[1]);simBlit(ctx,size,PR*1.14,0);simPaint(pair.B,PB[0],PB[1]);simBlit(ctx,size,PR*1.14,Math.PI/6,'screen')}
 /* совместимость: по кольцам и углам смотрим, где лёд первой и где лёд повёрнутой второй */
@@ -1086,6 +1088,7 @@ function wishUpdate(){
   const d=nameStages(seq,true),S=wish.S;let keep=!!S&&S.beta===d.beta;
   if(keep){const used=S.steps?S.pi+1:0;if(d.st.length<used)keep=false;else for(let i=0;i<used;i++)if(d.st[i].gamma!==S.ph[i].gamma||d.st[i].alpha!==S.ph[i].alpha||d.st[i].until!==S.ph[i].until){keep=false;break}}
   if(keep){S.ph=d.st;wish.animR=S.maxR}else{wish.S=simNew(d.beta);wish.S.ph=d.st;wish.animR=0}
+  wish.S.key='w|'+seq;
   wishShow();wishLoop();
 }
 function wishLoop(){
@@ -1170,7 +1173,9 @@ let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B
 $('oQty').addEventListener('change',()=>{$('oQty').value=qty();drawPrice()});
 /* превью заказа рисуется из того же узора, что выше, без подписей; надпись — в тех же миллиметрах, что на печати (снежинка 120 мм) */
 let ordTmp=null;
-function drawOrder(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
+/* 09.12: в заказе показываем ту снежинку, что напечатает принтер: белый силуэт без мелких зубчиков */
+function drawOrder(){if(typeof KR==='undefined'||!KR)return drawOrder0();const kw=krWhite;krWhite=true;try{drawOrder0()}finally{krWhite=kw}}
+function drawOrder0(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
   const x=c.getContext('2d'),T=1000,e=engrOn()?engrTexts():[];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
   const S0=selFmt==='love'?pair.A&&pair.B:{name:hero.S,code:grow.S,wish:wish.S}[selFmt];st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
   if(selFmt==='love'){
@@ -1326,6 +1331,176 @@ $('dlWish').onclick=()=>{if(wish.S&&!wish.frozen){wish.frozen=true;wish.date=tod
 function shareAll(){['name','love','code','wish'].forEach(shareBar)}
 shareAll();
 const applyLang0=applyLang;applyLang=function(){applyLang0();shareAll()};
+
+
+/* ===== 09.12 «льдинка»: снежинка как кристалл льда (по снимку голубого кристалла, который прислал Александр) =====
+   Из готовой маски снежинки (после simBlit) строим рельеф: высота = расстояние до края, поэтому у каждого луча и каждой
+   веточки посередине гребень, к краям — скосы, как у граней настоящего кристалла; толстые пластины сверху плоские.
+   Прежний рисунок (кромка, рёбра по осям, кольца роста) добавляем к высоте — он становится гранями и уступами.
+   Свет сверху слева + встречный снизу справа, блик (стекло), белая жилка по гребню, светлая кромка. Цвет — лазурь льда.
+   Рельеф и свет считаем на сетке вдвое реже (для холстов от 600 px) — в 4 раза быстрее; край берём из полной маски,
+   поэтому он остаётся резким. Вид для печати (белый силуэт) это не трогает: там m.noIce. */
+let ICE=true;
+const ICE_PAL={deep:[8,96,140],mid:[38,186,218],lite:[168,238,250]};
+const ICEB={},ICE_P={k:3,cap:0.016,flat:0.1,rel:0.0025,amb:0.05,gam:1.2,rimW:0.15,edgeW:0.45,spW:1.1,al:0.86,blur:2,crest:0.9,fill:0.45};
+function iceShade(d,S){
+  const f=S>=600?2:1,s=(S/f)|0,n=s*s,Q=ICE_P,P=ICE_PAL;
+  let B=ICEB[S];if(!B)B=ICEB[S]={A:new Float32Array(n),L:new Float32Array(n),D:new Float32Array(n),H:new Float32Array(n),T:new Float32Array(n),C:new Uint8ClampedArray(n*4)};
+  const A=B.A,L=B.L,D=B.D,H=B.H,T=B.T,C=B.C,INF=1e9,sq=Math.SQRT2,ff=f*f;
+  // 1. редкая сетка: средняя прозрачность и яркость прежнего рисунка; рамка вокруг снежинки
+  let x0=s,x1=-1,y0=s,y1=-1;
+  for(let y=0;y<s;y++)for(let x=0;x<s;x++){let a=0,l=0;
+    for(let v=0;v<f;v++)for(let u=0;u<f;u++){const o=((y*f+v)*S+x*f+u)*4,al=d[o+3];a+=al;l+=al?(d[o]+d[o+1]+d[o+2]):0}
+    const j=y*s+x;A[j]=a/ff;L[j]=a?l/(765*ff):0;if(a>8*ff){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return;
+  x0=Math.max(2,x0-2);y0=Math.max(2,y0-2);x1=Math.min(s-3,x1+2);y1=Math.min(s-3,y1+2);
+  for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2,i=y*s+x;x<=x1+2;x++,i++)D[i]=(y<y0||y>y1||x<x0||x>x1)?0:A[i]>=128?INF:0;
+  // 2. расстояние до края (фаска 1 / √2), два прохода
+  for(let y=y0;y<=y1;y++)for(let x=x0,i=y*s+x;x<=x1;x++,i++){let v=D[i];if(!v)continue;
+    const a=D[i-1]+1,b=D[i-s]+1,c=D[i-s-1]+sq,e=D[i-s+1]+sq;if(a<v)v=a;if(b<v)v=b;if(c<v)v=c;if(e<v)v=e;D[i]=v}
+  for(let y=y1;y>=y0;y--)for(let x=x1,i=y*s+x;x>=x0;x--,i--){let v=D[i];if(!v)continue;
+    const a=D[i+1]+1,b=D[i+s]+1,c=D[i+s+1]+sq,e=D[i+s-1]+sq;if(a<v)v=a;if(b<v)v=b;if(c<v)v=c;if(e<v)v=e;D[i]=v}
+  // 3. высота: скос до cap, дальше почти плоско; плюс прежний рисунок (рёбра, кольца) — уступами
+  const cap=s*Q.cap,flat=Q.flat,rel=s*Q.rel;
+  for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2,i=y*s+x;x<=x1+2;x++,i++){const v=D[i];H[i]=v?(v<cap?v:cap+(v-cap)*flat)+L[i]*rel:0}
+  // лёгкое размытие рельефа 1-2-1: убирает ступеньки, гребни остаются
+  for(let it=0;it<Q.blur;it++)for(const st of [1,s]){
+    for(let y=y0;y<=y1;y++)for(let x=x0,i=y*s+x;x<=x1;x++,i++)T[i]=D[i]?(H[i-st]+2*H[i]+H[i+st])*0.25:0;
+    for(let y=y0;y<=y1;y++){const a=y*s+x0;H.set(T.subarray(a,a+x1-x0+1),a)}}
+  // 4. свет → цвет на редкой сетке
+  let lx=-0.42,ly=-0.62,lz=0.66;const ll=Math.sqrt(lx*lx+ly*ly+lz*lz);lx/=ll;ly/=ll;lz/=ll;
+  let hx=lx,hy=ly,hz=lz+1;const hl=Math.sqrt(hx*hx+hy*hy+hz*hz);hx/=hl;hy/=hl;hz/=hl;
+  const k=Q.k,g1=Math.min(1,Q.gam-1),cr0=Q.crest*f;
+  for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1,i=y*s+x;x<=x1+1;x++,i++){const o=i*4;
+    let nx=-(H[i+1]-H[i-1])*0.5*k,ny=-(H[i+s]-H[i-s])*0.5*k;const nl=1/Math.sqrt(nx*nx+ny*ny+1);nx*=nl;ny*=nl;const nz=nl;
+    const dif=Math.max(0,nx*lx+ny*ly+nz*lz),sh=Math.max(0,nx*hx+ny*hy+nz*hz);let sp=sh*sh;sp*=sp;sp*=sp;sp*=sp;sp*=sp;   // ^32
+    const rim=1-nz,fil=Math.max(0,-nx*lx-ny*ly)*Q.fill,
+      lap=H[i-1]+H[i+1]+H[i-s]+H[i+s]-4*H[i],cr=Math.min(1,Math.max(0,-lap*cr0)),           // гребень — белая жилка
+      df=Math.min(1,dif+fil),t=Q.amb+(1-Q.amb)*df*(1-g1+g1*df),w=Math.min(1,rim*Q.rimW),wh=Math.min(1,sp*Q.spW+cr*0.75);
+    for(let c=0;c<3;c++){let v=t<0.55?P.deep[c]+(P.mid[c]-P.deep[c])*t/0.55:P.mid[c]+(P.lite[c]-P.mid[c])*(t-0.55)/0.45;
+      v+=(P.lite[c]-v)*w;v+=(255-v)*wh;C[o+c]=v}
+    C[o+3]=255*Math.min(1,Q.al+0.35*rim+0.3*sp)}
+  // 5. обратно на полную сетку (билинейно), край — из полной маски: полупрозрачный край светлее (кромка льда)
+  const X0=x0*f,X1=Math.min(S-1,(x1+1)*f-1),Y0=y0*f,Y1=Math.min(S-1,(y1+1)*f-1),E=P.lite,ew=Q.edgeW;
+  for(let Y=Y0;Y<=Y1;Y++){const fy=(Y+0.5)/f-0.5,yi=Math.floor(fy),ty=fy-yi;
+    for(let X=X0;X<=X1;X++){const o=(Y*S+X)*4,a=d[o+3];if(!a)continue;
+      const fx=(X+0.5)/f-0.5,xi=Math.floor(fx),tx=fx-xi,j=(yi*s+xi)*4,j2=j+4,j3=j+s*4,j4=j3+4,
+        w1=(1-tx)*(1-ty),w2=tx*(1-ty),w3=(1-tx)*ty,w4=tx*ty,eg=a<250?ew*(1-a/255)*2:0,e=eg>1?1:eg;
+      for(let c=0;c<3;c++){const v=C[j+c]*w1+C[j2+c]*w2+C[j3+c]*w3+C[j4+c]*w4;d[o+c]=v+(E[c]-v)*e}
+      const al=(C[j+3]*w1+C[j2+3]*w2+C[j3+3]*w3+C[j4+3]*w4)/255;d[o+3]=a*(al>1?1:al)}}
+}
+
+
+/* ===== 09.12 «Кристалл»: векторная снежинка по законам настоящего льда (Либбрехт) =====
+   Почему не сетка роста: на сетке ~90 клеток от центра до кончика, при увеличении в 5–10 раз всё мылится, а петли
+   из колец «влажности» в природе не встречаются. Здесь снежинка — геометрия:
+   • шесть одинаковых лучей (симметрия D6: одна половина сектора, отражение и 6 поворотов);
+   • боковые ветви под 60° к лучу — параллельно соседним лучам, длина не больше расстояния до центра (не лезут в чужой сектор);
+   • на ветвях веточки «папоротником»; шестигранное ядро; иногда пластинки на кончиках и поперечные гребни;
+   • каждая веточка — призма: две грани (одна на свету, другая в тени) и светлая жилка по гребню — отсюда резкость и «стекло».
+   Всё задаётся зерном из имени/даты/желания: одинаковые данные — одинаковая снежинка, у каждого своя. */
+const KR_PAL={deep:[6,78,118],mid:[34,170,206],lite:[175,238,250],glow:'rgba(120,215,245,.55)'};
+const KR_WHITE={deep:[150,170,190],mid:[214,226,238],lite:[255,255,255],glow:'rgba(200,225,255,.5)'};
+function krRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function krHash(s){let h=2166136261>>>0;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h}
+/* параметры кристалла из зерна */
+function krParams(key){const r=krRng(krHash('kr|'+key)),R=(a,b)=>a+(b-a)*r(),pick=a=>a[Math.floor(r()*a.length)];
+  const kind=pick(['fern','fern','fern','stellar','stellar','plate']);
+  const p={kind,core:R(0.08,0.13),w:R(0.055,0.075),tip:pick(['point','point','plate','spear']),
+    sp:kind==='fern'?R(0.075,0.1):kind==='stellar'?R(0.11,0.16):R(0.13,0.18),
+    peak:R(0.3,0.55),lmax:kind==='fern'?R(0.26,0.38):kind==='stellar'?R(0.3,0.46):R(0.22,0.32),
+    sub:kind==='fern'?R(0.55,0.9):kind==='stellar'?R(0.25,0.6):R(0,0.25),subSp:R(0.028,0.042),
+    bw:R(0.72,0.88),ring:r()<0.45?R(0.25,0.45):0,jit:R(0.08,0.2),start:R(1.1,1.5),seed:krHash('kj|'+key)};
+  if(kind==='plate'){p.w*=1.25;p.bw=R(0.65,0.85)}
+  return p}
+/* геометрия одной половины сектора (луч вдоль +x, ветви в верхней полуплоскости), длины в долях радиуса */
+function krBuild(p){const segs=[],r=krRng(p.seed),A=Math.PI/3,c60=Math.cos(A),s60=Math.sin(A);
+  const seg=(x0,y0,x1,y1,w0,w1,lv,r0)=>segs.push({x0,y0,x1,y1,w0,w1,lv,r0});
+  // главный луч
+  const tipX=p.tip==='plate'?0.9:1;seg(0,0,tipX,0,p.w,p.w*0.55,0,0);
+  // боковые ветви: огибающая «папоротник» — растут к peak, к кончику короче
+  const env=t=>{const a=t<p.peak?t/p.peak:(1-t)/(1-p.peak);return Math.max(0,Math.pow(Math.max(0,a),0.7))};
+  for(let t=p.core*p.start;t<0.97;t+=p.sp*(1+(r()-0.5)*0.4)){
+    let L=p.lmax*env(t)*(1+(r()-0.5)*2*p.jit);L=Math.min(L,t*0.9,1.02-t);if(L<0.025)continue;
+    const bw=p.w*p.bw*(0.55+0.45*Math.min(1,L/0.3)),ex=t+L*c60,ey=L*s60;seg(t,0,ex,ey,bw,bw*0.35,1,t);
+    // зубчики-веточки по обеим сторонам ветви: наружу (параллельно лучу) и внутрь (к соседнему лучу) — «листик» папоротника
+    if(p.sub>0)for(let u=p.subSp*1.4;u<L*0.94;u+=p.subSp*(1+(r()-0.5)*0.45)){
+      const bx=t+u*c60,by=u*s60,rest=L-u,fall=1-u/L,l1=Math.min(rest*0.6,0.085,(0.018+p.sub*L*0.38*fall)*(0.8+r()*0.4));
+      if(l1>0.014)seg(bx,by,bx+l1,by,bw*0.55,bw*0.12,2,t+u);
+      const l2=Math.min(l1*0.75,by*0.45);if(l2>0.014&&r()<0.92)seg(bx,by,bx-l2*c60,by+l2*s60,bw*0.5,bw*0.12,2,t+u)}}
+  // зубчики на самом луче у кончика (там, где ветвей уже нет)
+  if(p.sub>0)for(let t=0.9;t<0.985;t+=p.subSp*0.8){const l=0.03*(1-t)/0.1+0.012;seg(t,0,t+l*c60,l*s60,p.w*0.45,p.w*0.1,2,t)}
+  // пластинка на кончике / наконечник копья
+  const extra=[];if(p.tip==='plate'){const pr=0.1;extra.push({hex:[0.9+pr*0.2,0,pr]})}
+  if(p.tip==='spear')seg(0.86,0,0.92,0.05,p.w*0.5,p.w*0.2,1,0.86);
+  return {segs,extra}}
+/* рисование: holst ctx, размер T, рост g∈[0,1] (для анимации), палитра */
+function krDraw(ctx,T,key,opt={}){const p=krParams(key),G=krBuild(p),g=opt.g==null?1:opt.g,P=opt.white?KR_WHITE:KR_PAL,rot=opt.rot||0,
+  Rr=T*(opt.scale||0.46),cx=T/2,cy=T/2;
+  let lx=-0.42,ly=-0.62,lz=0.66;const ll=Math.hypot(lx,ly,lz);lx/=ll;ly/=ll;lz/=ll;
+  const tilt=0.62,ct=Math.cos(tilt),st=Math.sin(tilt);
+  const col=(b,sp)=>{const t=Math.max(0,Math.min(1,b));const m=(a,c,k)=>a.map((v,i)=>v+(c[i]-v)*k);
+    let v=t<0.55?m(P.deep,P.mid,t/0.55):m(P.mid,P.lite,(t-0.55)/0.45);if(sp>0)v=m(v,[255,255,255],Math.min(1,sp));
+    return 'rgb('+v.map(Math.round).join(',')+')'};
+  const shade=(nx,ny)=>{const Nx=nx*st,Ny=ny*st,Nz=ct,d=Math.max(0,Nx*lx+Ny*ly+Nz*lz),hx=lx,hy=ly,hz=lz+1,hl=Math.hypot(hx,hy,hz),
+    s=Math.max(0,(Nx*hx+Ny*hy+Nz*hz)/hl);return col(0.08+d*1.05,Math.pow(s,24)*0.9)};
+  // все сегменты для 6 лучей и двух сторон, по уровням: веточки → ветви → лучи
+  const list=[];
+  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
+    for(const m of [1,-1])for(const s of G.segs){if(s.lv===0&&m===-1)continue;
+      const tr=(x,y)=>[cx+(x*ca-y*m*sa)*Rr,cy-(x*sa+y*m*ca)*Rr];list.push({s,a:tr(s.x0,s.y0),b:tr(s.x1,s.y1)})}}
+  list.sort((u,v)=>v.s.lv-u.s.lv);
+  ctx.save();ctx.lineJoin='round';
+  const vis=s=>{const lim=g*1.02;if(s.r0>lim)return 0;const len=Math.hypot(s.x1-s.x0,s.y1-s.y0),dist=Math.hypot(s.x1,s.y1);
+    if(s.lv===0)return Math.min(1,lim/len);return Math.max(0,Math.min(1,(lim-s.r0)/Math.max(0.02,dist-s.r0)))};
+  // свечение под кристаллом
+  if(!opt.noGlow){ctx.save();ctx.shadowColor=P.glow;ctx.shadowBlur=T*0.03;ctx.fillStyle=col(0.4,0);
+    for(const L of list){const f=vis(L.s);if(!f)continue;const bx=L.a[0]+(L.b[0]-L.a[0])*f,by=L.a[1]+(L.b[1]-L.a[1])*f,
+      dx=bx-L.a[0],dy=by-L.a[1],ln=Math.hypot(dx,dy)||1,nx=-dy/ln,ny=dx/ln,w0=L.s.w0*Rr/2,w1=(L.s.w0+(L.s.w1-L.s.w0)*f)*Rr/2;
+      ctx.beginPath();ctx.moveTo(L.a[0]+nx*w0,L.a[1]+ny*w0);ctx.lineTo(bx+nx*w1,by+ny*w1);ctx.lineTo(bx+dx/ln*w1*1.6,by+dy/ln*w1*1.6);ctx.lineTo(bx-nx*w1,by-ny*w1);ctx.lineTo(L.a[0]-nx*w0,L.a[1]-ny*w0);ctx.fill()}
+    ctx.restore()}
+  // печать (белый силуэт, opt.flat): та же снежинка без мелочи, которую не положит сопло 0,4 мм при 12 см —
+  // нет зубчиков, нет ветвей короче 7 мм, линии не тоньше 1,6 мм (луч 2,6 мм). Так же режет snezhinka.py (prosto)
+  const PW=[0.044,0.028],pr=!!opt.flat;
+  for(const L of list){const f=vis(L.s);if(!f)continue;if(pr&&(L.s.lv===2||L.s.lv===1&&Math.hypot(L.s.x1-L.s.x0,L.s.y1-L.s.y0)<0.12))continue;
+    const bx=L.a[0]+(L.b[0]-L.a[0])*f,by=L.a[1]+(L.b[1]-L.a[1])*f,dx=bx-L.a[0],dy=by-L.a[1],ln=Math.hypot(dx,dy)||1,ux=dx/ln,uy=dy/ln,nx=-uy,ny=ux,
+      w0=(pr?(L.s.lv?Math.min(Math.max(L.s.w0,PW[1]),0.034):Math.max(L.s.w0,PW[0])):L.s.w0)*Rr/2,w1=(pr?Math.max(L.s.w0+(L.s.w1-L.s.w0)*f,PW[1]):L.s.w0+(L.s.w1-L.s.w0)*f)*Rr/2,tx=bx+ux*w1*1.8,ty=by+uy*w1*1.8,bk=L.s.lv?w0*0.6:0,ax=L.a[0]-ux*bk,ay=L.a[1]-uy*bk;
+    // две грани: экранная нормаль грани = ±n (y экрана вниз → для света переворачиваем)
+    for(const sg of [1,-1]){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+sg*nx*w0,ay+sg*ny*w0);ctx.lineTo(bx+sg*nx*w1,by+sg*ny*w1);ctx.lineTo(tx,ty);ctx.closePath();
+      ctx.fillStyle=opt.flat?'#fff':shade(sg*nx,sg*ny);ctx.fill()}
+    if(opt.flat)continue;
+    // жилка по гребню и тонкая светлая кромка
+    ctx.strokeStyle='rgba(235,252,255,'+(L.s.lv===2?0.55:0.85)+')';ctx.lineWidth=Math.max(0.6,w0*0.16);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(tx,ty);ctx.stroke()}
+  // пластинки на кончиках
+  for(const e of G.extra){if(g<0.9)continue;const [hx0,,pr]=e.hex;for(let k=0;k<6;k++){const a=rot+k*Math.PI/3;krHex(ctx,cx+Math.cos(a)*hx0*Rr,cy-Math.sin(a)*hx0*Rr,pr*Rr,a,opt.flat?()=>'#fff':shade,P,false,opt.flat)}}
+  // ядро: шестигранная пластина из шести граней и внутренний шестиугольник
+  krHex(ctx,cx,cy,p.core*Rr*Math.min(1,g*4),rot,opt.flat?()=>'#fff':shade,P,true,opt.flat);
+  ctx.restore();return p}
+function krHex(ctx,cx,cy,r,rot,shade,P,inner,flat){if(r<=0)return;
+  for(let k=0;k<6;k++){const a0=rot+(k-0.5)*Math.PI/3,a1=rot+(k+0.5)*Math.PI/3,am=rot+k*Math.PI/3;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a0)*r,cy-Math.sin(a0)*r);ctx.lineTo(cx+Math.cos(a1)*r,cy-Math.sin(a1)*r);ctx.closePath();
+    ctx.fillStyle=shade(Math.cos(am)*0.45,-Math.sin(am)*0.45);ctx.fill()}
+  if(flat)return;
+  ctx.strokeStyle='rgba(235,252,255,.8)';ctx.lineWidth=Math.max(0.6,r*0.05);
+  if(inner){ctx.beginPath();for(let k=0;k<=6;k++){const a=rot+(k+0.5)*Math.PI/3;ctx[k?'lineTo':'moveTo'](cx+Math.cos(a)*r*0.55,cy-Math.sin(a)*r*0.55)}ctx.stroke()}
+  ctx.beginPath();for(let k=0;k<3;k++){const a=rot+k*Math.PI/3;ctx.moveTo(cx+Math.cos(a)*r,cy-Math.sin(a)*r);ctx.lineTo(cx-Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.stroke();
+  ctx.strokeStyle='rgba(235,252,255,.55)';ctx.beginPath();for(let k=0;k<=6;k++){const a=rot+(k+0.5)*Math.PI/3;ctx[k?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy-Math.sin(a)*r)}ctx.stroke()}
+/* --- подключение к сайту: рост, совместимость пары и подписи колец по-прежнему считает модель роста (simStep),
+   а рисуем вместо растянутой сетки векторный кристалл по ключу S.key (имя / пара / данные / желание).
+   simPaint запоминает, какой кристалл рисуем; simBlit рисует его кристаллом. Сим без ключа (сравнение с Бентли) — как раньше. */
+let KR=true,krS=null,krWhite=false;const krTmp={};
+function krBlit(ctx,size,viewR,rot,op){const S=krS,m=Math.max(S.maxR,0.001),T=Math.max(simTarget(S),m,1),follow=typeof lblOn!=='undefined'&&lblOn&&S===grow.S;
+  // follow — подписи колец «Живой снежинки»: кристалл ровно по размеру модели; иначе — итоговый размер и проявление по росту g
+  const R=follow?size/2*m/viewR:size/2*T/Math.max(viewR,T*1.12),g=follow?1:Math.min(1,m/T);
+  let t=krTmp[size];if(!t){const c=document.createElement('canvas');c.width=c.height=size;t=krTmp[size]={c,x:c.getContext('2d')}}
+  t.x.setTransform(1,0,0,1,0,0);t.x.clearRect(0,0,size,size);krDraw(t.x,size,S.key,{g,rot:(rot||0)+Math.PI/6,scale:R/size,white:krWhite,flat:krWhite,noGlow:true});
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=op||'source-over';
+  if(!krWhite){ctx.shadowColor=KR_PAL.glow;ctx.shadowBlur=size*0.022}ctx.drawImage(t.c,0,0);ctx.restore()}
+/* пара: две снежинки рядом, а не наложенные (наложение давало 12 лучей — в природе так не бывает) */
+let krPairC=null;
+pairDraw=function(ctx,size){const h=size/2;if(!krPairC){krPairC=document.createElement('canvas')}if(krPairC.width!==h){krPairC.width=krPairC.height=h}
+  const x=krPairC.getContext('2d');[pair.A,pair.B].forEach((S,i)=>{if(!S)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,h,h);krS=S;
+    if(S.key!=null)krBlit(x,h,PR*1.14,0);else{simPaint(S,EYE0,EYE0);simBlit(x,h,PR*1.14,0)}ctx.drawImage(krPairC,i*h,size/4)})};
 
 /* ===== фон: падающий снег ===== */
 (function(){const c=$('snowbg'),x=c.getContext('2d');let W,H,fl=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
