@@ -121,6 +121,10 @@ select option{color:#000}
 .flake small{color:var(--mut);font-size:12px}
 .filter{display:flex;gap:10px;margin:0 0 22px;flex-wrap:wrap;align-items:center}
 .filter input{max-width:260px}
+#zakaz:not(.open){display:none}
+.osrc{margin:0 0 16px;font-size:15px;line-height:1.5}.osrc a{color:var(--ice2)}.osrc textarea{margin-top:6px}
+.engr{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px;background:var(--card)}
+.engr .row2{margin-top:10px}.engr[data-on="0"] .engr-in{display:none}
 .formats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 .fmt{border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:var(--card)}
 .fmt.on{border-color:var(--ice2);background:rgba(255,255,255,.1)}
@@ -164,7 +168,6 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
     <a href="#kod" class="hide-m" data-t="nav3">Тірі қар ұшқыны</a>
     <a href="#tilek" data-t="nav4">Тілек</a>
     <a href="#top50" class="hide-m" data-t="nav5">50 есім</a>
-    <a href="#zakaz" data-t="nav6">Тапсырыс</a>
     <span class="lang" id="langSw"><button data-l="kk" class="on">ҚАЗ</button><button data-l="ru">РУС</button></span>
   </nav>
 </header>
@@ -341,6 +344,15 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
       <h2 data-t="z_h">Қар ұшқыныңды басып шығарамыз</h2>
       <p class="lead" data-t="z_lead"></p>
       <div class="formats" id="formats"></div>
+      <div class="osrc" id="oSrc"></div>
+      <div class="engr" id="engrBox" data-on="0">
+        <div class="checks"><label><input type="checkbox" id="oEngr"> <b data-t="f_oengr">Қар ұшқынындағы есім немесе әріп</b></label></div>
+        <div class="note" style="margin-top:4px" data-t="engr_d"></div>
+        <div class="engr-in">
+          <div class="row2" id="engrOne"><div><input id="oEngrT" maxlength="10" autocomplete="off" data-tp="p_engr"></div></div>
+          <div class="row2" id="engrTwo"><div><label for="oEngrA" data-t="f_engrA">Бірінші қар ұшқынында</label><input id="oEngrA" maxlength="10" autocomplete="off"></div><div><label for="oEngrB" data-t="f_engrB">Екінші қар ұшқынында</label><input id="oEngrB" maxlength="10" autocomplete="off"></div></div>
+        </div>
+      </div>
       <div class="fields">
         <div class="row2">
           <div><label for="oName" data-t="f_oname">Атыңыз</label><input id="oName" maxlength="60" autocomplete="name"></div>
@@ -415,7 +427,7 @@ k_edge:'Бұл үш жол — тірі шеті. Өмір өзгереді — 
 b_regrow:'Қайта өсіру',b_card:'Карточканы жүктеу',
 w_eye:'Тілек',w_h:'Тілегіңді қар ұшқынына жасыр',
 w_lead:'Тілегіңді жаз — әр әріп қар ұшқынын бір қадам өсіреді. Сөздер мұзға айналады: суретте тілек көрінбейді. Тілек осы құрылғыда қалады: басып шығаруға тапсырыс берсең ғана, оны шебер көреді.',
-f_wname:'Атың (міндетті емес)',f_wish:'Тілегің',p_wish:'мысалы: жаңа жылда бүкіл отбасым аман-есен, бірге болсын',b_freeze:'Тілекті мұзға айналдыру',
+f_wname:'Атың (міндетті емес)',f_wish:'2027 жылға тілегің немесе ниетің',p_wish:'мысалы: жаңа жылда бүкіл отбасым аман-есен, бірге болсын',b_freeze:'Тілекті мұзға айналдыру',
 w_empty:'<b>Тілек әзірге жазылмаған</b><div class="note" style="color:var(--txt)">Тілегіңді жазып, «Тілекті мұзға айналдыру» батырмасын бас.</div>',
 w_ready:'<b>Тілегіңнен қар ұшқыны өсті</b><div class="note" style="color:var(--txt)">Ұнаса, «Тілекті мұзға айналдыру» батырмасын бас.</div>',
 w_growing:'<b>Тілек мұзға айналуда…</b>',
@@ -429,7 +441,7 @@ sh_love:'Бұл — екеуміздің қар ұшқынымыз ❄ Тегі�
 sh_code:'Бұл — менің тірі қар ұшқыным ❄ Тегін екен, сен де жасап көр:',
 sh_wish:'Тілегімді қар ұшқынына жасырдым ❄ Тегін екен, сен де жасап көр:',
 sh_more:'Басқа…',sh_copy:'Сілтемені көшіру',sh_copied:'Көшірілді ✓',
-st_name:'Менің атаулы қар ұшқыным',st_love:'Екеуміздің қар ұшқынымыз',st_code:'Менің тірі қар ұшқыным',st_wish:'Менің тілегім осы қар ұшқынында',
+st_name:'Менің атаулы қар ұшқыным',st_love:'Екеуміздің қар ұшқынымыз',st_code:'Менің тірі қар ұшқыным',st_wish:'2027 жылға тілегім осы қар ұшқынында',
 st_one:'Екі бірдей қар ұшқыны болмайды',st_cta:'Өзіңдікін тегін жаса',
 cd_h:'Карточкаң дайын',cd_tip:'Стористе @jasa_asia белгіле.',cd_share:'Instagram-да бөлісу',cd_dl:'Суретті жүктеу',cd_close:'Жабу',
 n_s1:'Укитиро Накая',
@@ -452,9 +464,13 @@ t50_cnt:'{n} адам',t50_none:'Бұл есім тізімде жоқ — он�
 z_eye:'Тапсырыс',z_h:'Қар ұшқыныңды басып шығарамыз',
 z_lead:'Ақ пластиктен 3D-басып шығару, өлшемі ілмегімен бірге 12 см — орташа шырша шарындай, бірден ілуге болады. Әр қар ұшқыны сенің есіміңнен немесе тілегіңнен өскен өрнек бойынша жеке басылады.',
 fmt_name:'Аты-жөні бойынша',fmt_name_d:'Жоғарыдағы аты-жөніңнен',fmt_love:'Екеуге',fmt_love_d:'Екі қар ұшқыны — екі дана',
-fmt_code:'Тірі қар ұшқыны',fmt_code_d:'Сенің деректеріңнен өскен',fmt_wish:'Тілек',fmt_wish_d:'Ішінде сенің тілегің',
+fmt_code:'Тірі қар ұшқыны',fmt_code_d:'Сенің деректеріңнен өскен',fmt_wish:'Тілек',fmt_wish_d:'Ішінде — 2027 жылға тілегің',
 f_oname:'Атыңыз',f_ophone:'Телефон / WhatsApp',f_ocity:'Қала',f_oqty:'Саны',f_oaddr:'Жеткізу мекенжайы: көше, үй, пәтер',f_onote:'Ескертпе',p_onote:'мысалы: сыйлыққа орап беріңіз',
 city_alm:'Алматы',city_ast:'Астана',city_shy:'Шымкент',city_oth:'Қазақстанның басқа қаласы',
+pr_engr:'Қар ұшқынындағы жазу: {n} × {p}',wa_engr:'Жазу',e_engr:'Жазу үшін есім немесе әріп енгізіңіз',
+o_src:'Басып шығарамыз:',o_edit:'өзгерту',o_none:'Бұл қар ұшқыны әлі жасалмаған — ',o_make:'жасау',
+o_wish_note:'Қар ұшқынында сөздер көрінбейді. Мәтінді тек шебер көреді және соған сүйеніп дәл осы өрнекті қайта өсіреді.',
+f_oengr:'Қар ұшқынындағы есім немесе әріп',engr_d:'Әр қар ұшқыны үшін +500 ₸. Жазу қар ұшқынының ортасындағы алтыбұрышты алаңға дөңес әріптермен басып шығарылады.',f_engrA:'Бірінші қар ұшқынында',f_engrB:'Екінші қар ұшқынында',p_engr:'мысалы: А немесе Аружан',
 pr_first:'Бірінші қар ұшқыны',pr_more:'Қосымша қар ұшқыны: {n} × {p}',pr_deliv:'Жеткізу, 2 күн',pr_sum:'Барлығы',
 b_send:'Тапсырыс беру',
 e_name:'Атыңызды және телефон нөміріңізді жазыңыз',e_addr:'Жеткізу мекенжайын жазыңыз',e_src:'Алдымен қар ұшқынын жасаңыз: аты-жөнін немесе тілекті жазыңыз',
@@ -507,7 +523,7 @@ k_edge:'Эти три поля — живой край. Жизнь меняет�
 b_regrow:'Вырастить заново',b_card:'Скачать карточку',
 w_eye:'Желание',w_h:'Загадай желание в свою снежинку',
 w_lead:'Напиши желание — каждая буква на шаг растит снежинку. Слова превращаются в лёд: на картинке желания не видно. Желание остаётся на этом устройстве: мастер увидит его, только если ты закажешь печать.',
-f_wname:'Твоё имя (необязательно)',f_wish:'Твоё желание',p_wish:'например: чтобы в новом году вся семья была здорова и рядом',b_freeze:'Заморозить желание',
+f_wname:'Твоё имя (необязательно)',f_wish:'Желание или намерение на 2027 год',p_wish:'например: чтобы в новом году вся семья была здорова и рядом',b_freeze:'Заморозить желание',
 w_empty:'<b>Желание ещё не написано</b><div class="note" style="color:var(--txt)">Напиши желание и нажми «Заморозить желание».</div>',
 w_ready:'<b>Из желания выросла снежинка</b><div class="note" style="color:var(--txt)">Если нравится, нажми «Заморозить желание».</div>',
 w_growing:'<b>Желание замерзает…</b>',
@@ -521,7 +537,7 @@ sh_love:'Это наша снежинка на двоих ❄ Сделана б�
 sh_code:'Это моя живая снежинка ❄ Сделана бесплатно. Сделай свою:',
 sh_wish:'Моё желание спрятано в снежинке ❄ Это бесплатно. Сделай свою:',
 sh_more:'Ещё…',sh_copy:'Скопировать ссылку',sh_copied:'Скопировано ✓',
-st_name:'Моя именная снежинка',st_love:'Наша снежинка на двоих',st_code:'Моя живая снежинка',st_wish:'Моё желание — в этой снежинке',
+st_name:'Моя именная снежинка',st_love:'Наша снежинка на двоих',st_code:'Моя живая снежинка',st_wish:'Моё желание на 2027 год — в этой снежинке',
 st_one:'Двух одинаковых снежинок не бывает',st_cta:'Сделай свою бесплатно',
 cd_h:'Твоя карточка готова',cd_tip:'Отметь @jasa_asia в сторис.',cd_share:'Поделиться в Instagram',cd_dl:'Скачать картинку',cd_close:'Закрыть',
 n_s1:'Укитиро Накая',
@@ -544,9 +560,13 @@ t50_cnt:'{n} человек',t50_none:'Такого имени нет в спи�
 z_eye:'Заказ',z_h:'Напечатаем твою снежинку',
 z_lead:'3D-печать из белого пластика, 12 см вместе с ушком — как средний ёлочный шар, сразу на ёлку. Каждая снежинка печатается отдельно, по узору, который вырос из твоего имени или желания.',
 fmt_name:'Именная',fmt_name_d:'Из ФИО наверху',fmt_love:'Для двоих',fmt_love_d:'Две снежинки — две штуки',
-fmt_code:'Живая снежинка',fmt_code_d:'Выросла из твоих данных',fmt_wish:'Желание',fmt_wish_d:'С твоим желанием внутри',
+fmt_code:'Живая снежинка',fmt_code_d:'Выросла из твоих данных',fmt_wish:'Желание',fmt_wish_d:'Желание на 2027 год внутри',
 f_oname:'Как вас зовут',f_ophone:'Телефон / WhatsApp',f_ocity:'Город',f_oqty:'Количество',f_oaddr:'Адрес доставки: улица, дом, квартира',f_onote:'Комментарий',p_onote:'например: упаковать в подарок',
 city_alm:'Алматы',city_ast:'Астана',city_shy:'Шымкент',city_oth:'Другой город Казахстана',
+pr_engr:'Надпись на снежинке: {n} × {p}',wa_engr:'Надпись',e_engr:'Впишите имя или букву для надписи',
+o_src:'Печатаем:',o_edit:'изменить',o_none:'Эта снежинка ещё не создана — ',o_make:'создать',
+o_wish_note:'Слов на снежинке не видно. Текст увидит только мастер: по нему он вырастит тот же узор.',
+f_oengr:'Имя или буква на снежинке',engr_d:'+500 ₸ за снежинку. Надпись печатается выпуклыми буквами на шестигранной площадке в центре.',f_engrA:'На первой',f_engrB:'На второй',p_engr:'например: А или Аружан',
 pr_first:'Первая снежинка',pr_more:'Дополнительные снежинки: {n} × {p}',pr_deliv:'Доставка, 2 дня',pr_sum:'Итого',
 b_send:'Оформить заказ',
 e_name:'Впишите имя и телефон',e_addr:'Впишите адрес доставки',e_src:'Сначала создайте снежинку: впишите ФИО или желание',
@@ -1105,20 +1125,60 @@ const tg=n=>n.toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
 const qty=()=>Math.max(1,Math.min(50,parseInt($('oQty').value,10)||1));
 function units(){return qty()*(selFmt==='love'?2:1)}
 function deliv(){const c=CITIES.find(x=>x[0]===$('oCity').value)||CITIES[0];return c[1]}
-function total(){const u=units();return PRICE1+(u-1)*PRICE2+deliv()}
+/* надпись (09.12): имя или буква на шестигранной площадке в центре снежинки, +500 ₸ за каждую снежинку с надписью.
+   Размеры те же, что считает 3D-PECHAT/snezhinki-imennye/snezhinka.py --nadpis: превью = печать */
+const ENGR=500,EFNT='Arial,"Helvetica Neue",sans-serif';   // Arial Bold — тем же шрифтом режет снежинку скрипт печати
+const engrOn=()=>$('oEngr').checked;
+function engrTexts(){const v=i=>$(i).value.trim().slice(0,10);return selFmt==='love'?[v('oEngrA'),v('oEngrB')]:[v('oEngrT')]}
+function engrUnits(){return engrOn()?qty()*engrTexts().filter(Boolean).length:0}
+function total(){const u=units();return PRICE1+(u-1)*PRICE2+ENGR*engrUnits()+deliv()}
+function engrGeo(x,txt){const n=[...txt].length;let h=n<=3?8:n<=6?6.5:5;x.font='700 100px '+EFNT;let w=x.measureText(txt).width/100*h/0.72;
+  if(w>56){h*=56/w;w=56}return {h,w,F:Math.max(20,w+7)}}                    // мм: высота букв, ширина строки, площадка «от грани до грани»
+function engrDraw(x,cx,cy,k,txt){if(!txt)return;const g=engrGeo(x,txt),R=g.F/Math.sqrt(3)*k;   // k — пикселей в мм
+  x.save();x.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}x.closePath();
+  x.fillStyle='#d8e6f5';x.shadowColor='rgba(160,210,255,.55)';x.shadowBlur=1.6*k;x.fill();x.restore();
+  x.save();x.font='700 '+(g.h/0.72*k)+'px '+EFNT;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffffff';
+  x.shadowColor='rgba(18,45,90,.9)';x.shadowOffsetX=x.shadowOffsetY=Math.max(1.5,0.35*k);x.shadowBlur=Math.max(1,0.3*k);x.fillText(txt,cx,cy+g.h*k/2);x.restore()}
 function drawFormats(){$('formats').innerHTML=FORMATS.map(id=>`<div class="fmt ${id===selFmt?'on':''}" data-id="${id}"><b>${t('fmt_'+id)}</b><span>${t('fmt_'+id+'_d')}</span></div>`).join('');
   const cv=$('oCity').value||'alm';$('oCity').innerHTML=CITIES.map(([k,p])=>`<option value="${k}">${t('city_'+k)} — ${tg(p)}</option>`).join('');$('oCity').value=cv;
-  drawPrice();drawOrder()}
+  drawSrc();drawPrice();drawOrder()}
 function drawPrice(){const u=units();$('payBox').classList.remove('on');
   $('priceBox').innerHTML=`<div><span>${t('pr_first')}</span><b>${tg(PRICE1)}</b></div>`+
     (u>1?`<div><span>${t('pr_more',{n:u-1,p:tg(PRICE2)})}</span><b>${tg((u-1)*PRICE2)}</b></div>`:'')+
+    (engrUnits()?`<div><span>${t('pr_engr',{n:engrUnits(),p:tg(ENGR)})}</span><b>${tg(ENGR*engrUnits())}</b></div>`:'')+
     `<div><span>${t('pr_deliv')}</span><b>${tg(deliv())}</b></div><div class="sum"><span>${t('pr_sum')}</span><span>${tg(total())}</span></div>`+
     `<div style="margin-top:10px;font-size:14px;line-height:1.5;color:var(--txt)">${t('z_simple')}</div>`}
 $('formats').onclick=e=>{const c=e.target.closest('.fmt');if(!c)return;selFmt=c.dataset.id;drawFormats();$('payBox').classList.remove('on')};
+/* что именно печатаем: та снежинка, которую человек вырастил выше; у «Тілек» поле желания прямо здесь */
+function drawSrc(){const box=$('oSrc');if(!box)return;const sec={name:'imya',love:'lyubov',code:'kod',wish:'tilek'}[selFmt];
+  if(selFmt==='wish'){box.innerHTML=`<label for="oWish">${esc(t('f_wish'))}</label><textarea id="oWish" maxlength="200" rows="3" placeholder="${esc(t('p_wish'))}"></textarea><div class="note" style="margin-top:6px">${esc(t('o_wish_note'))}</div>`;
+    const w=$('oWish');w.value=$('wText').value;w.oninput=()=>{$('wText').value=w.value;$('wText').dispatchEvent(new Event('input'))}}
+  else{const d=srcData();box.innerHTML=d?`${esc(t('o_src'))} <b>${esc(srcTitle(d))}</b> · <a href="#${sec}">${esc(t('o_edit'))}</a>`:`${esc(t('o_none'))}<a href="#${sec}">${esc(t('o_make'))}</a>`}
+  $('engrOne').style.display=selFmt==='love'?'none':'';$('engrTwo').style.display=selFmt==='love'?'':'none';
+  if(selFmt==='love'&&!$('oEngrA').value&&!$('oEngrB').value){$('oEngrA').value=[...$('loveA').value.trim()].slice(0,1).join('').toUpperCase();$('oEngrB').value=[...$('loveB').value.trim()].slice(0,1).join('').toUpperCase()}}
+$('wText').addEventListener('input',()=>{const w=$('oWish');if(w&&document.activeElement!==w)w.value=$('wText').value});
+$('oEngr').addEventListener('change',()=>{$('engrBox').dataset.on=engrOn()?'1':'0';drawPrice();drawOrder()});
+['oEngrT','oEngrA','oEngrB'].forEach(i=>$(i).addEventListener('input',()=>{drawPrice();drawOrder()}));
+/* заказ спрятан, пока человек сам не нажмёт «Заказать печать» под своей снежинкой */
+const ordOpen=()=>$('zakaz').classList.contains('open');
+function openOrder(){if(!ordOpen()){$('zakaz').classList.add('open')}drawFormats()}
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#zakaz"]'))openOrder()});
+if(location.hash==='#zakaz')openOrder();
+addEventListener('hashchange',()=>{if(location.hash==='#zakaz')openOrder()});
+let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B:{name:hero.S,code:grow.S,wish:wish.S}[selFmt],r=S?S.maxR+S.steps:0;if(r!==ordR){ordR=r;drawOrder()}},500);
 ['oQty','oCity'].forEach(i=>$(i).addEventListener('input',drawPrice));$('oCity').addEventListener('change',drawPrice);
 $('oQty').addEventListener('change',()=>{$('oQty').value=qty();drawPrice()});
-function drawOrder(){const st=$('stageOrder');if(!st)return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
-  const x=c.getContext('2d');x.clearRect(0,0,1000,1000);x.drawImage($({name:'nameCv',love:'pairCv',code:'growCv',wish:'wishCv'}[selFmt]),0,0,1000,1000)}
+/* превью заказа рисуется из того же узора, что выше, без подписей; надпись — в тех же миллиметрах, что на печати (снежинка 120 мм) */
+let ordTmp=null;
+function drawOrder(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
+  const x=c.getContext('2d'),T=1000,e=engrOn()?engrTexts():[];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
+  const S0=selFmt==='love'?pair.A&&pair.B:{name:hero.S,code:grow.S,wish:wish.S}[selFmt];st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
+  if(selFmt==='love'){
+    if(!ordTmp){ordTmp=document.createElement('canvas');ordTmp.width=ordTmp.height=T}const tx=ordTmp.getContext('2d');
+    [[pair.A,PA],[pair.B,PB]].forEach(([S,P],i)=>{const vr=Math.max(S.maxR*1.12,NR*0.6);simPaint(S,P[0],P[1]);tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);simBlit(tx,T,vr,0);
+      x.drawImage(ordTmp,i*T/2,T/4,T/2,T/2);engrDraw(x,i*T/2+T/4,T/2,S.maxR*T/4/vr/60,e[i])});return}
+  const S={name:hero.S,code:grow.S,wish:wish.S}[selFmt];if(!S)return;
+  const vr=selFmt==='code'?Math.max(S.maxR*1.12,110):Math.max(S.maxR*1.12,NR*0.6);simPaint(S,EYE0,EYE0);simBlit(x,T,vr,0);engrDraw(x,T/2,T/2,S.maxR*T/2/vr/60,e[0])}
 /* ссылка, по которой мастер откроет ту же снежинку и скачает её для печати */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -1135,15 +1195,18 @@ function fromHash(){try{const m=location.hash.match(/^#z=([\w-]+)/);if(!m)return
   else if(d.s==='code'){set('codeName',d.n);set('codeDate',d.d);set('codeCity',d.c);set('codeJob',d.j);set('codePlace',d.p);set('codeWords',d.w)}
   else if(d.s==='wish'){set('wName',d.n);set('wText',d.w);wish.frozen=true;wish.date=today()}
   else return;
+  if(Array.isArray(d.e)){$('oEngr').checked=true;$('engrBox').dataset.on='1';const ee=d.e.map(z=>String(z??'').slice(0,10));if(d.s==='love'){$('oEngrA').value=ee[0]||'';$('oEngrB').value=ee[1]||''}else $('oEngrT').value=ee[0]||''}
   selFmt=d.s;setTimeout(()=>$({name:'imya',love:'lyubov',code:'kod',wish:'tilek'}[d.s]).scrollIntoView(),300)}catch(e){}}
 $('sendOrder').onclick=()=>{
   const nm=$('oName').value.trim(),ph=$('oPhone').value.trim(),ad=$('oAddr').value.trim(),src=srcData();
   if(!src){alert(t('e_src'));return}
   if(!nm||ph.replace(/\D/g,'').length<10){alert(t('e_name'));return}
   if(ad.length<5){alert(t('e_addr'));return}
+  if(engrOn()&&!engrUnits()){alert(t('e_engr'));$(selFmt==='love'?'oEngrA':'oEngrT').focus();return}
+  const en=engrOn()?engrTexts():[];if(en.some(Boolean))src.e=en;
   const d=new Date(),no=String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));
   const sum=tg(total()),link='https://jasa.asia/qar/#z='+b64e(JSON.stringify(src)),city=$('oCity').selectedOptions[0].textContent.split(' — ')[0],note=$('oNote').value.trim();
-  const msg=[t('wa_head',{n:no}),'❄ '+t('fmt_'+src.s)+': '+srcTitle(src),t('f_oqty')+': '+qty()+(src.s==='love'?' × 2':''),
+  const msg=[t('wa_head',{n:no}),'❄ '+t('fmt_'+src.s)+': '+srcTitle(src),t('f_oqty')+': '+qty()+(src.s==='love'?' × 2':''),...(src.e?[t('wa_engr')+': '+src.e.map(z=>z?'«'+z+'»':'—').join(' / ')+' (+'+tg(ENGR*engrUnits())+')']:[]),
     t('f_oname')+': '+nm,t('f_ophone')+': '+ph,t('f_ocity')+': '+city,t('wa_addr')+': '+ad,...(note?[t('f_onote')+': '+note]:[]),
     t('pr_sum')+': '+sum+' (Kaspi '+KASPI+')',t('wa_link')+': '+link,'',t('wa_paid')].join('\n');
   const orders=readJSON('sn_orders');orders.push({no,src:src.s,title:srcTitle(src),sum,ts:d.toISOString()});LS.set('sn_orders',JSON.stringify(orders.slice(-30)));
