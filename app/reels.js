@@ -170,10 +170,10 @@
       <div class="field"><label>Субтитры</label>${[0, 1, 2].map((i) => `<input maxlength="46" data-titr value="${esc(s.titry[i] || '')}" placeholder="Строка субтитров">`).join('')}</div>
       ${b.golos === 'govorit' ? `<div class="field"><label for="rlre${s.n}">Что говорит герой</label><input id="rlre${s.n}" maxlength="160" data-replika value="${esc(s.replika)}" data-no-i18n></div>` : ''}
       ${k.error ? `<p class="warn small">${esc(k.error)}</p>` : ''}
-      ${s.svoj_kadr ? '<p class="small muted">Кадр — ваша картинка «Первый кадр»: рисовать его не нужно.</p>' : ''}
+      ${s.svoj_kadr ? '<p class="small muted">Кадр — ваша картинка: рисовать его не нужно.</p>' : ''}
       ${s.posl_kadr ? '<p class="small muted">Сцена закончится вашей картинкой «Последний кадр».</p>' : ''}
-      <div class="rl-row">${idet(k) || (s.svoj_kadr && ready(k)) ? '' : s.svoj_kadr ? `<button class="btn sm quiet" type="button" data-kadr="${s.n}">Поставить ваш первый кадр · бесплатно</button>`
-        : `<button class="btn sm quiet" type="button" data-kadr="${s.n}"><span>${k.url ? 'Перерисовать кадр' : 'Нарисовать кадр'}</span> · ${kr(P.ceny.kadr)}</button>`}</div></div></div>`;
+      <div class="rl-row">${idet(k) || (s.svoj_kadr && ready(k)) ? '' : s.svoj_kadr ? `<button class="btn sm quiet" type="button" data-kadr="${s.n}">Поставить ваш кадр · бесплатно</button>`
+        : `<button class="btn sm quiet" type="button" data-kadr="${s.n}"><span>${k.url ? 'Перерисовать кадр' : 'Нарисовать кадр'}</span> · ${kr(P.ceny.kadr)}</button>`}${idet(k) ? '' : `<label class="btn sm quiet"><input type="file" accept="image/png,image/jpeg,image/webp" hidden data-svoj="${s.n}"><span>Загрузить свой кадр · бесплатно</span></label>`}</div></div></div>`;
   }
 
   function kachHtml(r) {
@@ -203,7 +203,7 @@
     box.innerHTML = `<div class="rl-head"><h2 data-no-i18n>${esc(P.nazvanie)}</h2>
         <p class="small muted">${sek(b.dlit)} · <span>${FMT[b.format] || FMT['9:16']}</span> <span data-no-i18n>${esc(b.format || '9:16')}</span> · <span>${STIL[b.stil]}</span> · <span>${GOLOS[b.golos]}</span> · <span>${b.yazyk === 'kz' ? 'Субтитры на казахском' : 'Субтитры на русском'}</span></p>
         <p class="rl-ideya" data-no-i18n>${esc(b.ideya)}</p></div>
-      <section class="rl-sec"><span class="caps">Картинки</span><div class="rl-kart" id="rlk2">${P.kartinki.map((k) => `<div class="rl-k"><img src="${esc(absUrl(k.url))}" alt="" data-lb><span class="rl-rol">${k.kto ? `<span data-no-i18n>${esc(k.kto)}</span>` : ROL[k.rol]}</span><button type="button" class="rl-x" data-kdel="${esc(k.id)}" aria-label="Убрать картинку">×</button></div>`).join('')}${geroiIdut().map((g) => `<div class="rl-k"><div class="rl-ph sm rl-gi"><span class="spin"></span></div><span class="rl-rol">${g.kto ? `<span data-no-i18n>${esc(g.kto)}</span>` : 'Рисую героя…'}</span></div>`).join('')}${plus(L.max_kartinok, P.kartinki.length + geroiIdut().length)}</div>
+      <section class="rl-sec"><span class="caps">Картинки</span><div class="rl-kart" id="rlk2">${P.kartinki.map((k) => `<div class="rl-k"><img src="${esc(absUrl(k.url))}" alt="" data-lb><span class="rl-rol">${k.kto ? `<span data-no-i18n>${esc(k.kto)}</span>` : k.scena ? `<span>Кадр сцены</span> <span data-no-i18n>${k.scena}</span>` : ROL[k.rol]}</span><button type="button" class="rl-x" data-kdel="${esc(k.id)}" aria-label="Убрать картинку">×</button></div>`).join('')}${geroiIdut().map((g) => `<div class="rl-k"><div class="rl-ph sm rl-gi"><span class="spin"></span></div><span class="rl-rol">${g.kto ? `<span data-no-i18n>${esc(g.kto)}</span>` : 'Рисую героя…'}</span></div>`).join('')}${plus(L.max_kartinok, P.kartinki.length + geroiIdut().length)}</div>
         ${P.kartinki.length < L.max_kartinok ? `<label class="rl-nrol"><span>Следующая картинка:</span> ${rolSel(svobodnaya(est), 'id="rlnr"')}</label>` : ''}
         ${L.geroj_kr && !geroiIdut().length && P.kartinki.length < L.max_kartinok ? `<div class="rl-gf"><b>Герой по фото</b>
           <p class="small muted">Нарисуем героя мультика по фото взрослого человека. Фото обработает ИИ-сервис, у нас оно не хранится: остаётся только рисунок.</p>
@@ -273,6 +273,15 @@
         await call(null, 'kartinka', { rol, risunok: RISUNOK.includes(rol), fajl: { b64: k.b64, mime: 'image/jpeg' } });
       }
     };
+    // готовый кадр человека для любой сцены: загрузили — сразу встал в сцену, рисовать и платить не нужно
+    $$('[data-svoj]', box).forEach((el) => { el.onchange = async () => {
+      const file = el.files[0], n = +el.dataset.svoj; if (!file) return;
+      let k = null;
+      if (await geroj()) { try { k = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); } }
+      el.value = '';
+      if (!k || !(await sohranit(true))) return;
+      if (await call(null, 'kartinka', { rol: 'pervyj', scena: n, risunok: true, fajl: { b64: k.b64, mime: 'image/jpeg' } })) await call(null, 'kadr', { n });
+    }; });
     const gf = $('#rlgf', box);
     if (gf) gf.onchange = async () => {
       const file = gf.files[0]; if (!file) return;
