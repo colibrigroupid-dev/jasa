@@ -8,7 +8,7 @@
 <meta property="og:title" content="Атаулы қар ұшқыны — JASA">
 <meta property="og:description" content="Әр есімнің өз қар ұшқыны бар. Тілегіңді қар ұшқынына жасыр.">
 <meta property="og:url" content="https://jasa.asia/qar/">
-<meta property="og:image" content="https://jasa.asia/qar/og.jpg">
+<meta property="og:image" content="https://jasa.asia/qar/og-led.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -971,7 +971,7 @@ function growUpdate(replay){
   if(keep){const used=S.steps?S.pi+1:0;if(st.length<used)keep=false;else for(let i=0;i<used;i++)if(st[i].gamma!==S.ph[i].gamma||st[i].alpha!==S.ph[i].alpha){keep=false;break}}
   if(keep){S.ph=st;grow.animR=S.maxR}
   else{const old=S?S.maxR:0;grow.S=simNew(beta);grow.S.ph=st;grow.animR=0;grow.fast=replay?0:Math.min(old,simTarget(grow.S))}
-  grow.S.key='c|'+seq;grow.settled=false;drawCode();growLoop();
+  {const w=norm($('codeName').value).split(' ').map(x=>x.replace(/[^\p{L}\p{N}]/gu,'')).filter(Boolean);grow.S.key=ledKey('c|',w[0],w.slice(0,2).join(''),seq)}grow.settled=false;drawCode();growLoop();
 }
 function growLoop(){
   if(grow.on)return;grow.on=true;let last=performance.now();
@@ -985,7 +985,7 @@ function growLoop(){
     if(S.maxR>=grow.fast)simRender(S);
     if(S.maxR>=target){
       if(!grow.settled){grow.settled=true;const fl=simFill(S);
-        grow.form=!S.ph.length?'':KR&&S.key!=null?(q=>q.sub>0.29?'g_dend':q.sp>0.12?'g_thin':'g_wide')(ledParams(S.key)):fl<0.3?'g_thin':fl<0.42?'g_dend':'g_wide';
+        grow.form=!S.ph.length?'':KR&&S.key!=null?ledParams(S.key).form:fl<0.3?'g_thin':fl<0.42?'g_dend':'g_wide';
         grow.stat=!S.ph.length?'g_wait':seqChars().length>=MAXCH?'g_full':'g_more';$('growStat').textContent=t(grow.stat);drawCode()}
       if(S.steps+S.idle-S.lastFz<50){S.idle+=2;requestAnimationFrame(tick)}else grow.on=false}   // даём вспышке льда погаснуть и замираем
     else{grow.stat=S.maxR<grow.fast?'g_rebuild':'g_grow';$('growStat').textContent=t(grow.stat);requestAnimationFrame(tick)}
@@ -1088,7 +1088,7 @@ function wishUpdate(){
   const d=nameStages(seq,true),S=wish.S;let keep=!!S&&S.beta===d.beta;
   if(keep){const used=S.steps?S.pi+1:0;if(d.st.length<used)keep=false;else for(let i=0;i<used;i++)if(d.st[i].gamma!==S.ph[i].gamma||d.st[i].alpha!==S.ph[i].alpha||d.st[i].until!==S.ph[i].until){keep=false;break}}
   if(keep){S.ph=d.st;wish.animR=S.maxR}else{wish.S=simNew(d.beta);wish.S.ph=d.st;wish.animR=0}
-  wish.S.key='w|'+seq;
+  {const n=nameKey($('wName').value),w=$('wText').value.trim().split(/\s+/),a=k=>n+nameKey(w.slice(0,k).join(' '));wish.S.key=ledKey('w|',n||a(3),a(4),seq)}
   wishShow();wishLoop();
 }
 function wishLoop(){
@@ -1517,54 +1517,124 @@ pairDraw=function(ctx,size){const h=size/2;if(!krPairC){krPairC=document.createE
    • сначала рисуем чёткую маску формы во весь размер холста (никакого растягивания — края резкие),
      затем считаем расстояние до края и по нему — стекло: светлая кромка, прозрачная середина, грани от света, блёстки;
    • лучи — широкие плоские полосы с двумя светлыми рёбрами и тёмной серединой; в центре шестигранник с рамкой. */
-function ledParams(key){const r=krRng(krHash('led|'+key)),R=(a,b)=>a+(b-a)*r();
-  const plate=r()<0.3;   // треть снежинок — с широкой шестигранной пластиной в центре (как у настоящих «секторных»)
-  return {core:plate?R(0.2,0.3):R(0.09,0.14),aw:R(0.048,0.075),sp:R(0.09,0.15),peak:R(0.25,0.62),lmax:R(0.22,0.44),lpow:R(0.5,1.1),
-    sub:R(0.14,0.36),subSp:R(0.025,0.04),bump:R(0.3,1.1),start:plate?R(1.0,1.15):R(1.4,2.0),inner:R(0.4,0.95),seed:krHash('lj|'+key)}}
-/* половина сектора: луч вдоль +x, всё в верхней полуплоскости; длины в долях радиуса */
-function ledBuild(p){const S=[],r=krRng(p.seed),c60=0.5,s60=Math.sqrt(3)/2;
-  const seg=(x0,y0,x1,y1,w0,w1,lv,r0)=>S.push({x0,y0,x1,y1,w0,w1,lv,r0});
-  // сучки по отрезку: веточки под ±60°, бугорки на веточках
-  const twigs=(x0,y0,dx,dy,len,w,lv,r0,density,sideOut,sideIn,maxL)=>{
-    const nx=-dy,ny=dx;   // нормаль слева
-    for(let u=p.subSp*(0.8+r()*0.6);u<len*0.93;u+=p.subSp*(0.75+r()*0.6)){
-      const bx=x0+dx*u,by=y0+dy*u,rest=len-u,fall=Math.pow(1-u/len,0.8);
+/* 10.12: строение у каждого имени своё (просьба Александра: образец был про лёд, а не про форму).
+   Четыре независимых выбора: центр (11 видов) × ветви (8) × кончик луча (6) × лучики между лучами (3), плюс размеры.
+   Виды взяты у настоящих снежинок: пластины, секторные, звёздные, папоротниковые, с пластинками на концах, двенадцатилучевые.
+   Общие правила природы для всех: шесть лучей, зеркальная симметрия, ветви под 60°. */
+/* Ключ узора. Обычный (имя, пара) — одна строка. Составной «центр~ветви~всё» — для «живой» снежинки и желания:
+   пока человек печатает, центр и ветви не прыгают, а дальше меняется только край (так и написано на сайте). */
+const ledKey=(pre,a,b,c)=>[a||c,b||c,c].map(x=>pre+x).join('~');
+function ledParams(key){const ks=String(key).split('~'),k1=ks[0],k2=ks[1]||k1,k3=ks[2]||k2;let r;
+  const R=(a,b)=>a+(b-a)*r(),pick=o=>{let s=0;for(const k in o)s+=o[k];let v=r()*s;for(const k in o)if((v-=o[k])<0)return k;return Object.keys(o)[0]};
+  r=krRng(krHash('led-c|'+k1));   // 1. центр
+  const ctr=pick({hexS:.8,hexL:1.1,star:1.2,petal:1.2,ring:1.2,wheel:1,sector:1.2,bloom:1.2,lace:1,star12:1,bare:.7});
+  let ray=pick({none:1.5,spike:1,drop:1});if(/petal|wheel|star12/.test(ctr))ray='none';
+  const core={hexS:R(.09,.13),hexL:R(.2,.32),star:R(.26,.4),petal:R(.24,.36),ring:R(.2,.32),wheel:R(.2,.28),sector:R(.3,.44),bloom:R(.28,.42),lace:R(.3,.4),star12:R(.22,.34),bare:R(.05,.07)}[ctr],
+    a=r(),b=r(),c=r(),rayL=core+R(.1,.22);
+  r=krRng(krHash('led-v|'+k2));   // 2. ветви и вид кончика
+  const br=pick({fern:1.7,tree:1.2,crown:1.1,sparse:1.1,blades:1.2,plates:1.2,chevron:1,broad:1.1}),
+    aw=br==='broad'?R(.06,.08):R(.046,.074),A=r(),B=r(),D=r(),inner=R(.3,.95),tip=pick({needle:1.1,diamond:1,hex:.5,fan:1.1,trident:1.1,beads:.6});
+  r=krRng(krHash('led-k|'+k3));   // 3. край: размер кончика, веточки, бугорки
+  const T=r(),U=r();
+  return {ctr,ray,core,a,b,c,rayL,br,aw,A,B,D,inner,tip,T,U,sub:R(.14,.34),subSp:R(.026,.042),bump:R(.3,1.1),
+    form:/fern|tree|crown/.test(br)?'g_dend':/blades|plates|broad/.test(br)?'g_wide':'g_thin',seedV:krHash('lv|'+k2),seed:krHash('lj|'+k3)}}
+/* половина сектора: луч вдоль +x, длины в долях радиуса. S — отрезки (lv 0 луч, 1 ветвь, 2 веточка, 3 бугорок, 5 каркас),
+   P — пластинки (gem — грани), L — светлые рёбра поверх стекла; sym — лежит на оси, зеркалить не надо */
+function ledBuild(p){const S=[],P=[],L=[],r=krRng(p.seed),rv=krRng(p.seedV),c60=.5,s60=Math.sqrt(3)/2,C=p.core,D30=Math.PI/6;
+  const seg=(x0,y0,x1,y1,w0,w1,lv,r0,sym)=>S.push({x0,y0,x1,y1,w0,w1,lv,r0,sym});
+  const pol=(rr,a)=>[rr*Math.cos(a),rr*Math.sin(a)];
+  const poly=(pts,ax,ay,r0,gem,sym)=>{let m=0;for(const q of pts)m=Math.max(m,Math.hypot(q[0]-ax,q[1]-ay));P.push({pts,ax,ay,r0,len:Math.max(.05,m),gem,sym})};
+  const line=(pts,r0,al,w,sym)=>L.push({pts,r0,al,w:w||1,sym});
+  // пластинка-ромб и шестигранник вдоль направления (dx,dy) от точки (x,y)
+  const kite=(x,y,dx,dy,len,hw,at,r0,gem,sym)=>{const nx=-dy,ny=dx;poly([[x,y],[x+dx*len*at+nx*hw,y+dy*len*at+ny*hw],[x+dx*len,y+dy*len],[x+dx*len*at-nx*hw,y+dy*len*at-ny*hw]],x,y,r0,gem,sym)};
+  const hexp=(x,y,dx,dy,h,r0,gem,sym)=>{const o=[],a0=Math.atan2(dy,dx);for(let k=0;k<6;k++){const a=a0+k*Math.PI/3;o.push([x+Math.cos(a)*h,y+Math.sin(a)*h])}poly(o,x,y,r0,gem,sym)};
+  const twigs=(x0,y0,dx,dy,len,w,lv,r0,density,sideOut,sideIn,maxL)=>{const nx=-dy,ny=dx;
+    for(let u=p.subSp*(.8+r()*.6);u<len*.93;u+=p.subSp*(.75+r()*.6)){
+      const bx=x0+dx*u,by=y0+dy*u,rest=len-u,fall=Math.pow(1-u/len,.8);
       for(const sd of [1,-1]){if(sd===1&&!sideOut||sd===-1&&!sideIn)continue;
-        let l=Math.min(maxL,rest*0.7,(0.014+density*len*fall)*(0.6+r()*0.6)*(sd<0?0.55:1));if(l<0.016)continue;
-        // направление веточки: вперёд по отрезку и вбок под 60°
-        const ex=dx*c60+sd*nx*s60,ey=dy*c60+sd*ny*s60,ww=w*(0.6+0.4*Math.min(1,l/0.07));
-        seg(bx,by,bx+ex*l,by+ey*l,ww,ww*0.3,lv,r0+u);
-        // бугорки на веточке (только снаружи веточки)
-        if(lv<3&&l>0.028)for(let v=0.012+r()*0.008;v<l*0.85;v+=0.012+r()*0.01){const b=(0.007+0.012*p.bump*(1-v/l))*(0.5+r());
+        let l=Math.min(sd<0?maxL*.42:maxL,rest*.7,(.014+density*len*fall)*(.6+r()*.6)*(sd<0?.55:1));if(l<.016)continue;
+        const ex=dx*c60+sd*nx*s60,ey=dy*c60+sd*ny*s60,ww=w*(.6+.4*Math.min(1,l/.07));
+        seg(bx,by,bx+ex*l,by+ey*l,ww,ww*.3,lv,r0+u);
+        if(lv<3&&l>.028)for(let v=.012+r()*.008;v<l*.85;v+=.012+r()*.01){const b=(.007+.012*p.bump*(1-v/l))*(.5+r());
           const sx=bx+ex*v,sy=by+ey*v,qx=-ey*sd,qy=ex*sd,fx=ex*c60+qx*s60,fy=ey*c60+qy*s60;
-          if(r()<0.85)seg(sx,sy,sx+fx*b,sy+fy*b,ww*0.75,ww*0.3,3,r0+u)}}}};
-  // главный луч
-  seg(0,0,1,0,p.aw,p.aw*0.5,0,0);
-  twigs(0.9,0,1,0,0.1,p.aw*0.5,2,0.9,0.25,true,false,0.05);
-  // боковые ветви-листья
-  const env=t=>{const a=t<p.peak?t/p.peak:(1-t)/(1-p.peak);return Math.pow(Math.max(0,a),p.lpow)};
-  for(let t=p.core*p.start;t<0.93;t+=p.sp*(0.8+r()*0.4)){
-    let L=p.lmax*(0.25+0.75*env(t))*(0.85+r()*0.3);L=Math.min(L,t*0.78,1.0-t*0.95);if(L<0.04)continue;
-    const bw=p.aw*(0.62+0.3*Math.min(1,L/0.3));seg(t,0,t+L*c60,L*s60,bw,bw*0.4,1,t);
-    twigs(t,0,c60,s60,L,bw*0.75,2,t,p.sub,true,r()<p.inner?true:false,0.085)}
-  // ближе к ядру — короткие веточки между ветвями (сплошнее у центра)
-  return S}
+          if(r()<.85)seg(sx,sy,sx+fx*b,sy+fy*b,ww*.75,ww*.3,3,r0+u)}}}};
+
+  // ===== 1. луч =====
+  seg(0,0,p.tip==='needle'||p.tip==='trident'?1:.94,0,p.aw,p.aw*.5,0,0,1);
+
+  // ===== 2. центр ===== (from — откуда могут начинаться ветви)
+  let from=C*1.15;const ringAt=(R,w,r0)=>{const a=pol(R,0),b=pol(R*s60,D30);seg(a[0],a[1],b[0],b[1],w,w,5,r0);line([a,b],r0,.6)};
+  const hub=h=>poly([0,1,2,3,4,5].map(k=>pol(h,k*Math.PI/3+(p.b<.5?0:D30))),0,0,0,.6,1);
+  switch(p.ctr){
+    case'hexS':poly([0,1,2,3,4,5].map(k=>pol(C,(k+.5)*Math.PI/3)),0,0,0,.62,1);from=C*(1.4+.6*p.a);break;
+    case'hexL':poly([0,1,2,3,4,5].map(k=>pol(C,k*Math.PI/3)),0,0,0,.45+.3*p.a,1);if(p.b<.6)line([pol(C*.3,0),pol(C*.3*s60,D30)],0,.6);line([[0,0],pol(C,0)],0,.35,1,1);break;
+    case'star':{const q=C*(.42+.18*p.a);poly([0,1,2,3,4,5].flatMap(k=>[pol(C,k*Math.PI/3),pol(q,(k+.5)*Math.PI/3)]),0,0,0,p.c<.5?.55:0,1);line([[0,0],pol(q,D30)],0,.5);from=C*.95;break}
+    case'petal':hub(.06+.03*p.a);{const d=pol(1,D30);kite(d[0]*.03,d[1]*.03,d[0],d[1],C,C*(.17+.1*p.a),.45+.2*p.b,.03,.55,1);line([pol(.06,D30),pol(C*.95,D30)],.05,.5,1,1)}from=C*(.95+.2*p.b);break;
+    case'ring':ringAt(C,.03+.02*p.a,C*.8);if(p.c<.6)hub(.05+.04*p.b);if(p.c>.35)ringAt(C*.55,.024,C*.4);from=C*1.2;break;
+    case'wheel':ringAt(C,.032,C*.8);hub(.05+.03*p.b);{const d=pol(1,D30),l=C*(1.25+.35*p.a);seg(0,0,d[0]*l,d[1]*l,.032,.026,5,0);kite(d[0]*l*.82,d[1]*l*.82,d[0],d[1],C*.5,C*.13,.45,l*.82,.5,1);from=C*1.5}break;
+    case'sector':{const h=(15+9*p.a)*Math.PI/180,q=C*(.78+.1*p.b);poly([pol(.03,0),pol(q,h),pol(C,0),pol(q,-h)],0,0,0,.6,1);line([[.02,0],pol(q*.97,h*.95)],0,.45);if(p.c<.5)hub(.08);from=C*1.08;break}
+    case'bloom':{const w=C*(.2+.12*p.a);kite(0,0,1,0,C,w,.5+.2*p.b,0,.6,1);if(p.c<.5){const d=pol(1,D30);seg(0,0,d[0]*C*.62,d[1]*C*.62,.028,.016,5,0)}else hub(.07+.03*p.a);from=C*1.05;break}
+    case'lace':ringAt(C,.028,C*.85);ringAt(C*.62,.026,C*.5);{const a=pol(C*.62*s60,D30),b=pol(C*s60,D30);seg(a[0],a[1],b[0],b[1],.026,.026,5,C*.55)}hub(C*(.2+.14*p.a));from=C*1.15;break;
+    case'star12':{const q=C*(.5+.1*p.a),e=C*(.72+.4*p.b);poly(Array.from({length:12},(_,k)=>k).flatMap(k=>[pol(k%2?e:C,k*D30),pol(q*.8,(k+.5)*D30)]),0,0,0,.5,1);line([[0,0],pol(e*.95,D30)],0,.5,1,1);from=Math.max(C,e)*1.02;break}
+    case'bare':hub(C);{const d=pol(1,D30),l=.15+.07*p.b;kite(0,0,d[0],d[1],l,l*(.2+.12*p.c),.55,.02,.5,1)}from=.15+.12*p.a;break}   // маленькая розетка
+  // лучики между главными лучами
+  if(p.ray!=='none'){const d=pol(1,D30),l=Math.max(p.rayL,.26);seg(0,0,d[0]*l,d[1]*l,.042,p.ray==='drop'?.032:.016,5,0);
+    if(p.ray==='drop')kite(d[0]*l*.8,d[1]*l*.8,d[0],d[1],.15+.05*p.c,.04+.02*p.a,.5,l*.8,.5,1);
+    from=Math.max(from,l*.92)}
+
+  // ===== 3. кончик =====
+  let end=.93;const {T,U}=p,M=.6;   // end (где кончаются ветви) — по среднему кончику M: край меняется, ветви стоят
+  switch(p.tip){
+    case'needle':twigs(.88,0,1,0,.12,p.aw*.5,2,.88,.25,true,false,.05);break;
+    case'diamond':{const l=.16+.1*T;kite(1-l,0,1,0,l,l*(.26+.14*U),.45,1-l,.55,1);end=1-(.16+.1*M)*1.05;break}
+    case'hex':{const h=.1+.045*T;hexp(1-h,0,1,0,h,1-2*h,.62,1);end=1-(.1+.045*M)*2.15;break}
+    case'fan':{const l=.2+.12*T,h=l*(.36+.14*U);poly([[1-l,0],[1-l*.28,h],[1,0],[1-l*.28,-h]],1-l,0,1-l,.6,1);line([[1-l,0],[1-l*.3,h*.95]],1-l,.45);end=1-(.2+.12*M)*1.1;break}
+    case'trident':{const t=.8+.04*T,l=.13+.04*U;seg(t,0,t+l*c60,l*s60,p.aw*.8,p.aw*.5,1,t);kite(t+l*c60*.7,l*s60*.7,c60,s60,l*.6,.022,.5,t+.08,0);end=.8+.04*M-.06;break}
+    case'beads':kite(.86,0,1,0,.14,.042,.42,.86,.55,1);kite(.72,0,1,0,.15,.05+.015*T,.5,.72,.55,1);end=.7;break}
+
+  // ===== 4. ветви =====
+  const cap=(t,L)=>Math.min(L,t*.78,1-t*.95),branch=(t,L,w)=>{seg(t,0,t+L*c60,L*s60,w,w*.42,1,t);line([[t,0],[t+L*c60*.6,L*s60*.6]],t,.22,1)};
+  const span=Math.max(.1,end-from),bw=L=>p.aw*(.62+.3*Math.min(1,L/.3));
+  const each=(sp,f)=>{for(let t=from;t<end;t+=sp*(.85+rv()*.3))f(t,(t-from)/span)};
+  const env=(u,pk,pw)=>Math.pow(Math.max(0,u<pk?u/pk:(1-u)/(1-pk)),pw);
+  const jit=()=>.88+rv()*.24;
+  switch(p.br){
+    case'fern':{const sp=.1+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.27+.19*p.B)*(.35+.65*env(u,.2+.5*p.D,.7))*jit());if(L<.04)return;branch(t,L,bw(L));twigs(t,0,c60,s60,L,bw(L)*.72,2,t,p.sub,true,rv()<p.inner,sp*(.5+.1*p.B))});break}
+    case'tree':{const sp=.105+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.38+.12*p.B)*(1-.8*u)*jit());if(L<.04)return;branch(t,L,bw(L));twigs(t,0,c60,s60,L,bw(L)*.72,2,t,p.sub,true,p.D>.5,sp*.55)});break}
+    case'crown':{const sp=.105+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.09+.34*Math.pow(u,.9+p.B))*jit());if(L<.035)return;branch(t,L,bw(L)*1.1);if(L>.1)twigs(t,0,c60,s60,L,bw(L)*.76,2,t,p.sub*.8,true,p.D>.5,sp*.52)});break}
+    case'sparse':{const n=p.A<.5?2:3;for(let i=0;i<n;i++){const t=from+span*(i+.3+.3*p.B)/n,L=cap(t,(.26+.16*p.D)*(1-.2*i));if(L<.05)continue;branch(t,L,p.aw*.95);twigs(t,0,c60,s60,L*.8,p.aw*.6,2,t,.3,true,true,Math.min(.075,span/n*.4));
+        const x=t+L*c60,y=L*s60;if(p.B<.6)kite(x-c60*.08,y-s60*.08,c60,s60,.15,Math.min(.034+.016*p.D,span/n*.2),.5,t+L*.8,.5)}
+        if(n===2)twigs(from,0,1,0,span,p.aw*.7,2,from,.1,true,false,.05);break}
+    case'blades':{const n=3+Math.floor(p.A*3);for(let i=0;i<n;i++){const t=from+span*(i+.2)/n,L=cap(t,(.24+.16*p.B)*(p.D<.5?1-.6*i/n:.45+.55*i/n));if(L<.05)continue;
+        const w=Math.min(L*.17,span/n*.36);kite(t,0,c60,s60,L,w,.5,t,0);seg(t,0,t+L*c60*.5,L*s60*.5,.026,.02,1,t);line([[t,0],[t+L*c60*.95,L*s60*.95]],t,.55,1)}break}
+    case'plates':{const n=p.A<.55?2:3;for(let i=0;i<n;i++){const t=from+span*(i+.15+.2*p.B)/n,L=cap(t,(.3+.1*p.B)*(p.D<.5?1-.17*i:.72+.14*i));if(L<.08)continue;const h=Math.min(.1,L*.36,span/n*.4);
+        branch(t,L-h,p.aw*.85);const l=h*(2.2+.8*p.D);kite(t+(L-l)*c60,(L-l)*s60,c60,s60,l,h*(.5+.4*p.B),.35+.35*p.D,t+L*.4,.62)}
+      if(n===2)twigs(from,0,1,0,span,p.aw*.7,2,from,.1,true,false,.045);break}
+    case'chevron':each(.062+.03*p.A,(t,u)=>{const L=cap(t,(.14+.2*p.B)*(p.D<.4?1-.7*u:p.D<.7?.35+.65*env(u,.5,.7):.3+.7*u));if(L<.03)return;branch(t,L,Math.max(.03,p.aw*.62))});break;
+    case'broad':{const pk=from+span*(.35+.4*p.A),h=Math.min(pk*.42,.13+.12*p.B);poly([[Math.max(.05,from-.06),0],[pk,h],[Math.min(end+.03,.97),0],[pk,-h]],from-.06,0,from-.06,.62,1);
+        line([[from,0],[pk,h*.95]],from,.4);const n=2+Math.floor(p.D*3);for(let i=0;i<n;i++){const t=from+span*(i+.1)/n,L=cap(t,.13+.1*p.B+h*.55);if(L>.06){branch(t,L,p.aw*.55);if(p.D>.5)twigs(t,0,c60,s60,L,p.aw*.4,2,t,.16,true,false,.035)}}}}
+  return {S,P,L}}
 const LED_PAL={deep:[0,92,118],mid:[34,196,222],lite:[206,252,255]};
+/* доля роста части: r0 — когда начинает расти, len — за какой отрезок радиуса вырастает */
+const ledF=(lim,r0,len)=>{const q=Math.min(r0,.98);return Math.max(0,Math.min(1,(lim-q)/Math.max(.03,Math.min(len,1.015-q))))};   // у края — быстрее, чтобы к g=1 всё доросло
 /* маска: белая форма на прозрачном, g — рост 0..1 */
 function ledMask(x,T,key,opt={}){const p=ledParams(key),G=ledBuild(p),g=opt.g==null?1:opt.g,rot=opt.rot||0,Rr=T*(opt.scale||0.46),c=T/2;
   const path=new Path2D(),lim=g*1.02;
   for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
-    for(const m of [1,-1])for(const s of G){if(s.lv===0&&m===-1)continue;if(s.r0>lim)continue;
-      // печать (opt.flat): только луч и ветви, ветви короче 7 мм убраны, линии не тоньше 1,7 мм (как режет snezhinka.py)
-      if(opt.flat&&(s.lv>=2||s.lv===1&&Math.hypot(s.x1-s.x0,s.y1-s.y0)<0.12))continue;
-      const dist=Math.hypot(s.x1,s.y1),f=s.lv===0?Math.min(1,lim/1):Math.max(0,Math.min(1,(lim-s.r0)/Math.max(0.02,dist-s.r0)));if(!f)continue;
-      const X=(x,y)=>c+(x*ca-y*m*sa)*Rr,Y=(x,y)=>c-(x*sa+y*m*ca)*Rr;
-      const x1=s.x0+(s.x1-s.x0)*f,y1=s.y0+(s.y1-s.y0)*f,ax=X(s.x0,s.y0),ay=Y(s.x0,s.y0),bx=X(x1,y1),by=Y(x1,y1);
-      const dx=bx-ax,dy=by-ay,ln=Math.hypot(dx,dy)||1,ux=dx/ln,uy=dy/ln,fw=s.w0+(s.w1-s.w0)*f,w0=(opt.flat?(s.lv?Math.min(Math.max(s.w0,0.028),0.034):Math.max(s.w0,0.05)):s.w0)*Rr/2,w1=(opt.flat?Math.max(fw,0.028):fw)*Rr/2,tx=bx+ux*w1*1.6,ty=by+uy*w1*1.6;
-      path.moveTo(ax-uy*w0,ay+ux*w0);path.lineTo(bx-uy*w1,by+ux*w1);path.lineTo(tx,ty);path.lineTo(bx+uy*w1,by-ux*w1);path.lineTo(ax+uy*w0,ay-ux*w0);path.closePath()}}
-  // ядро — шестигранник
-  const cr=p.core*Rr*Math.min(1,g*4);for(let k=0;k<=6;k++){const a=rot+(k+0.5)*Math.PI/3,px=c+Math.cos(a)*cr,py=c-Math.sin(a)*cr;k?path.lineTo(px,py):path.moveTo(px,py)}path.closePath();
-  x.fillStyle='#fff';x.fill(path,'nonzero');return {p,G,Rr,rot,cr}}
+    for(const m of [1,-1]){const X=(x,y)=>c+(x*ca-y*m*sa)*Rr,Y=(x,y)=>c-(x*sa+y*m*ca)*Rr;
+      for(const s of G.S){if(s.sym&&m===-1)continue;
+        // печать (opt.flat): луч, каркас, пластинки и ветви от 7 мм; линии не тоньше 1,7 мм (как режет snezhinka.py)
+        if(opt.flat&&(s.lv===2||s.lv===3||s.lv===1&&Math.hypot(s.x1-s.x0,s.y1-s.y0)<.1))continue;
+        const f=ledF(lim,s.r0,Math.hypot(s.x1-s.x0,s.y1-s.y0));if(!f)continue;
+        const x1=s.x0+(s.x1-s.x0)*f,y1=s.y0+(s.y1-s.y0)*f,ax=X(s.x0,s.y0),ay=Y(s.x0,s.y0),bx=X(x1,y1),by=Y(x1,y1);
+        const dx=bx-ax,dy=by-ay,ln=Math.hypot(dx,dy)||1,ux=dx/ln,uy=dy/ln,fw=s.w0+(s.w1-s.w0)*f,
+          mn=s.lv===0?.05:s.lv===5?.038:.03,w0=(opt.flat?Math.max(s.w0,mn):s.w0)*Rr/2,w1=(opt.flat?Math.max(fw,.03):fw)*Rr/2,tx=bx+ux*w1*1.6,ty=by+uy*w1*1.6;
+        path.moveTo(ax-uy*w0,ay+ux*w0);path.lineTo(bx-uy*w1,by+ux*w1);path.lineTo(tx,ty);path.lineTo(bx+uy*w1,by-ux*w1);path.lineTo(ax+uy*w0,ay-ux*w0);path.closePath()}
+      for(const q of G.P){if(q.sym&&m===-1)continue;const f=ledF(lim,q.r0,q.len);if(!f)continue;
+        // обход всегда в одну сторону (nonzero): зеркальные пластинки разворачиваем
+        const o=q.pts.map(v=>[X(q.ax+(v[0]-q.ax)*f,q.ay+(v[1]-q.ay)*f),Y(q.ax+(v[0]-q.ax)*f,q.ay+(v[1]-q.ay)*f)]);let ar=0;for(let i=0;i<o.length;i++){const u=o[i],w=o[(i+1)%o.length];ar+=u[0]*w[1]-w[0]*u[1]}if(ar>0)o.reverse();
+        o.forEach((v,i)=>path[i?'lineTo':'moveTo'](v[0],v[1]));path.closePath()}}}
+  x.fillStyle='#fff';x.fill(path,'nonzero');return {p,G,Rr,rot}}
 /* стекло по маске. d — RGBA во весь холст S×S (альфа = форма). Считаем на сетке f×реже, край — из полной маски */
 const LEDB={};
 /* гладкий шум 0..1 (значения в узлах сетки 5 px, билинейно) — неровности льда */
@@ -1604,29 +1674,25 @@ function ledShade(d,S,seed){
       for(let c=0;c<4;c++){const v=(C[j+c]*w1+C[j2+c]*w2+C[j3+c]*w3+C[j4+c]*w4)/ws;
         if(c<3){const e=a<250?(1-a/255)*0.8:0;d[o+c]=v+(P.lite[c]-v)*e}else d[o+3]=a*v/255}}}
 }
-/* жилки и ядро поверх стекла */
-function ledLines(x,T,M,g){const {p,G,Rr,rot,cr}=M,c=T/2,lim=g*1.02;x.save();x.lineCap='round';
-  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a),X=(u,v,m)=>c+(u*ca-v*m*sa)*Rr,Y=(u,v,m)=>c-(u*sa+v*m*ca)*Rr;
-    // луч: два светлых ребра и тёмная середина
-    const L=Math.min(1,lim),w=p.aw*Rr/2;
-    x.strokeStyle='rgba(4,60,78,.3)';x.lineWidth=w*0.8;x.beginPath();x.moveTo(X(p.core*0.9,0,1),Y(p.core*0.9,0,1));x.lineTo(X(L*0.97,0,1),Y(L*0.97,0,1));x.stroke();
-    x.strokeStyle='rgba(225,252,255,.6)';x.lineWidth=Math.max(0.7,w*0.2);
-    for(const sd of [1,-1]){x.beginPath();x.moveTo(X(p.core*0.9,sd*p.aw*0.3,1),Y(p.core*0.9,sd*p.aw*0.3,1));x.lineTo(X(L*0.96,sd*p.aw*0.12,1),Y(L*0.96,sd*p.aw*0.12,1));x.stroke()}
-    // средние жилки ветвей
-    x.strokeStyle='rgba(220,250,255,.22)';x.lineWidth=Math.max(0.6,w*0.25);
-    for(const m of [1,-1])for(const s of G){if(s.lv!==1||s.r0>lim)continue;const dist=Math.hypot(s.x1,s.y1),f=Math.max(0,Math.min(1,(lim-s.r0)/Math.max(0.02,dist-s.r0)));if(!f)continue;
-      x.beginPath();x.moveTo(X(s.x0,s.y0,m),Y(s.x0,s.y0,m));x.lineTo(X(s.x0+(s.x1-s.x0)*f*0.6,s.y0+(s.y1-s.y0)*f*0.6,m),Y(s.x0+(s.x1-s.x0)*f*0.6,s.y0+(s.y1-s.y0)*f*0.6,m));x.stroke()}}
-  // ядро: тёмный прозрачный шестигранник, внутренняя рамка, грани
-  if(cr>0){const hex=(r,off)=>{x.beginPath();for(let k=0;k<=6;k++){const a=rot+(k+0.5)*Math.PI/3;x[k?'lineTo':'moveTo'](c+Math.cos(a)*r,c-Math.sin(a)*r)}x.closePath()};
-    for(let k=0;k<6;k++){const a0=rot+(k+0.5)*Math.PI/3,a1=rot+(k+1.5)*Math.PI/3,am=(a0+a1)/2,lt=0.5+0.5*Math.cos(am-(-2.2));
-      x.beginPath();x.moveTo(c,c);x.lineTo(c+Math.cos(a0)*cr*0.62,c-Math.sin(a0)*cr*0.62);x.lineTo(c+Math.cos(a1)*cr*0.62,c-Math.sin(a1)*cr*0.62);x.closePath();
-      x.fillStyle=`rgba(${Math.round(20+60*lt)},${Math.round(130+80*lt)},${Math.round(150+70*lt)},.55)`;x.fill()}
-    x.strokeStyle='rgba(225,252,255,.8)';x.lineWidth=Math.max(0.8,cr*0.045);hex(cr*0.62);x.stroke();x.lineWidth=Math.max(0.8,cr*0.035);hex(cr*0.95);x.stroke()}
-  x.restore()}
-/* блёстки: несколько белых искр на кромке */
-function ledSparks(x,T,key,M){const r=krRng(krHash('ls|'+key)),c=T/2,{Rr,rot}=M;x.save();x.globalCompositeOperation='lighter';
-  for(let i=0;i<10;i++){const k=Math.floor(r()*6),a=rot+k*Math.PI/3+(r()-0.5)*0.5,d=(0.2+r()*0.7)*Rr,px=c+Math.cos(a)*d,py=c-Math.sin(a)*d,s=T*(0.004+r()*0.006);
-    const gr=x.createRadialGradient(px,py,0,px,py,s*3);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(px-s*3,py-s*3,s*6,s*6)}
+/* жилки и грани поверх стекла */
+function ledLines(x,T,M,g){const {p,G,Rr,rot}=M,c=T/2,lim=g*1.02,w=p.aw*Rr/2;x.save();x.lineCap='round';x.lineJoin='round';
+  // грани пластинок: каждая сторона ловит свет по-своему, внутри — рамка
+  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
+    for(const m of [1,-1]){const X=(u,v)=>c+(u*ca-v*m*sa)*Rr,Y=(u,v)=>c-(u*sa+v*m*ca)*Rr;
+      for(const q of G.P){if(q.sym&&m===-1||k&&!q.ax&&!q.ay&&q.pts.length>4)continue;const f=ledF(lim,q.r0,q.len);if(!f||!q.gem)continue;
+        let mx=0,my=0;for(const v of q.pts){mx+=v[0];my+=v[1]}mx/=q.pts.length;my/=q.pts.length;
+        const at=(v,z)=>{const u=mx+(v[0]-mx)*z,t=my+(v[1]-my)*z,U=q.ax+(u-q.ax)*f,V=q.ay+(t-q.ay)*f;return [X(U,V),Y(U,V)]},n=q.pts.length,o=at([mx,my],1),size=q.len*Rr*f;
+        for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem),B=at(q.pts[(i+1)%n],q.gem),an=Math.atan2((A[1]+B[1])/2-o[1],(A[0]+B[0])/2-o[0]),lt=.5+.5*Math.cos(an+2.2);
+          x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.closePath();x.fillStyle=`rgba(${Math.round(10+110*lt)},${Math.round(120+115*lt)},${Math.round(145+95*lt)},.42)`;x.fill()}
+        x.strokeStyle='rgba(225,252,255,.7)';x.lineWidth=Math.max(.6,Math.min(T*.003,size*.04));x.beginPath();for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem);x[i?'lineTo':'moveTo'](A[0],A[1])}x.closePath();x.stroke()}}}
+  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
+    for(const m of [1,-1]){const X=(u,v)=>c+(u*ca-v*m*sa)*Rr,Y=(u,v)=>c-(u*sa+v*m*ca)*Rr;
+      if(m===1){const L=Math.min(1,lim),s=/hexS|hexL|star/.test(p.ctr)?p.core*.9:.08;if(L*.96>s){
+        x.strokeStyle='rgba(4,60,78,.28)';x.lineWidth=w*.8;x.beginPath();x.moveTo(X(s,0),Y(s,0));x.lineTo(X(L*.95,0),Y(L*.95,0));x.stroke();
+        x.strokeStyle='rgba(225,252,255,.55)';x.lineWidth=Math.max(.7,w*.2);
+        for(const sd of [1,-1]){x.beginPath();x.moveTo(X(s,sd*p.aw*.3),Y(s,sd*p.aw*.3));x.lineTo(X(L*.94,sd*p.aw*.12),Y(L*.94,sd*p.aw*.12));x.stroke()}}}
+      for(const q of G.L){if(q.sym&&m===-1)continue;const [A,B]=q.pts,f=ledF(lim,q.r0,Math.hypot(B[0]-A[0],B[1]-A[1]));if(!f)continue;
+        x.strokeStyle=`rgba(222,251,255,${q.al})`;x.lineWidth=Math.max(.6,T*.0017*q.w);x.beginPath();x.moveTo(X(A[0],A[1]),Y(A[0],A[1]));x.lineTo(X(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f),Y(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f));x.stroke()}}}
   x.restore()}
 /* мелкие замкнутые дырки внутри льда заливаем: у настоящего кристалла между ветвями у луча сплошная пластина */
 function ledHoles(d,T,maxA){const n=T*T,m=new Uint8Array(n),q=new Int32Array(n);let h=0,t=0;
