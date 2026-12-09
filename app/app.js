@@ -655,16 +655,7 @@
   // Приглашение открыть следующий раздел — одно за раз, после результата, без давления.
   function invite() {
     let c = null;
-    const me = S.me || {}; const podAkt = me.podpiska && me.podpiska.aktivna;
-    if (S.made >= 3 && !me.guest && !me.platit && !podAkt && S.made >= +store.get('skip_den', 0)) {
-      // третий результат — момент предложить «Каждый день»: счёт выставляется здесь же, без похода в тарифы
-      const el = document.createElement('div'); el.className = 'invite rv den';
-      const p = (me.ceny_oplaty || {}).podpiska || { tenge: 3990, v_den: 45 };
-      el.innerHTML = `<div><b>Понравилось? Делайте так каждый день</b><p>«Каждый день» — ${esc(denStroka(p))}. ${podIdyot() ? 'Идут на посты, афиши, карусели и картинки. ' : ''}${esc(tng(p.tenge))} за 30 дней, оплата в Kaspi.</p></div><div class="ib"><button class="btn sm accent" type="button" data-den>Выставить счёт</button><button class="btn sm quiet" type="button" data-skip>Не сейчас</button></div>`;
-      el.querySelector('[data-skip]').addEventListener('click', () => { store.set('skip_den', S.made + 3); el.remove(); });
-      el.querySelector('[data-den]').addEventListener('click', async (e) => { e.target.disabled = true; try { const r = await api('/api/schet', { tip: 'podpiska' }); toast('Счёт ' + r.schet.id + ' выставлен — он в кабинете'); location.hash = '#/kabinet'; } catch (er) { toast(er.message); e.target.disabled = false; } });
-      return el;
-    }
+    // 09.12: подписка «Каждый день» снята с продажи (слово Александра) — после третьей работы её больше не предлагаем
     if (S.made >= 1 && !S.brandId && S.made >= +store.get('skip_brend', 0)) {
       c = { k: 'brend', h: 'Настройте бренд', p: 'Три вопроса, полминуты. Тексты станут вашими.', b: 'Начать' };
     } else if (S.made >= 3 && !S.open.includes('kanaly') && S.made >= +store.get('skip_kanaly', 0)) {
@@ -1885,8 +1876,6 @@
     const c = m.ceny_oplaty || {}; const p = c.podpiska || { tenge: 3990, dnej: 30, v_den: 45 }; const pod = m.podpiska;
     const ag = String(c.agentstvo || ''), agT = ag && (c.pakety || {})[ag];
     return `<div class="card" id="popolnit"><span class="caps">Купить</span>
-      <div class="kupit-pod ${pod && pod.aktivna ? 'on' : ''}"><div><b>«Каждый день»</b><p class="small muted">${esc(denStroka(p))}. ${podIdyot() ? 'Идут на посты, афиши, карусели и картинки; видео, презентации и кино — с личных кредитов. ' : ''}${esc(p.dnej)} дней.</p></div>
-        <button class="btn sm accent" data-kupit="podpiska">${pod && pod.aktivna ? 'Продлить' : 'Выставить счёт'} · ${tng(p.tenge)}</button></div>
       <span class="caps" style="display:block;margin-top:14px">Пакеты · не сгорают</span>
       ${paketKarty('svoi')}
       ${agT ? `<button type="button" class="chip pk-ag ${String(podsvet() || '').replace(/\s/g, '') === ag ? 'on' : ''}" data-kupit="paket" data-paket="${esc(ag)}"><span>Агентствам: ${spc(ag)} кредитов</span> <b data-no-i18n>${tng(agT)}</b></button>` : ''}
@@ -2020,7 +2009,6 @@
   // Цены — один список тарифов для кабинета и лендинга (site/index.html, секция #ceny): строки, цены и числа постов сверяет test_tarify_sovpadenie.py.
   /*TARIFY*/const TARIFY = [
     {"n": "Бесплатно", "p": "0 ₸", "per": "", "kto": "Попробовать", "li": ["50 кредитов в подарок — хватит на 2 поста с картинкой", "один раз, без входа и без пополнения", "после входа через Telegram: ещё 42 кредита — около 2 постов"], "knopka": "Попробовать бесплатно"},
-    {"n": "Каждый день", "p": "3 990 ₸", "per": "за 30 дней", "kto": "Пост каждый день", "li": ["{chto} каждый день", "посты, афиши, карусели, картинки", "внутри: {v_den} кредитов каждое утро, не копятся"], "li_zapas": ["пост с картинкой каждый день", "посты, афиши, карусели, картинки", "дневные кредиты не копятся"], "knopka": "Оформить", "podpiska": true},
     {"n": "Старт", "p": "5 990 ₸", "per": "разово", "kto": "Для начала", "li": ["26 постов с картинкой", "или 1 мультик для Instagram на 15 секунд", "внутри: 550 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "550"},
     {"n": "Бизнес", "p": "10 990 ₸", "per": "разово", "kto": "Кафе, салон, магазин", "li": ["52 поста с картинкой", "или 2 мультика для Instagram на 15 секунд", "внутри: 1 100 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "1100", "hot": true, "znak": "Популярный"},
     {"n": "Про", "p": "24 990 ₸", "per": "разово", "kto": "SMM, ведёте клиентов", "li": ["123 поста с картинкой", "или 6 мультиков для Instagram на 15 секунд", "до 10 брендов клиентов", "внутри: 2 600 кредитов, не сгорают"], "knopka": "Выбрать", "paket": "2600"}
@@ -2067,7 +2055,7 @@
       const zagol = 'Ваш месяц' + (m ? ': ' + (moya && m.nishi.includes(nishaId) ? sgKorotko(moya).toLowerCase() : m.kto) : '');
       const rekZ = kr <= 0 ? 'Пока нечего считать' : v.imya ? '«' + v.imya + '» — ' + tng(v.tenge) : 'Пакет на ' + Math.floor(v.kr / p1) + ' ' + postSl(Math.floor(v.kr / p1)) + ' — ' + tng(v.tenge);
       const hvatit = kr > 0 && v.kr >= kr ? sp(v.kr) + ' кредитов не сгорают: хватит ' + (m && m.razovo ? 'на всё из списка' : naSkolko(v.kr / kr)) + '.' : kr > v.kr ? 'Самого большого пакета на такой месяц не хватит — возьмите два или напишите нам, подберём.' : 'Выберите, сколько постов нужно в неделю.';
-      const alt = m && m.alt === 'podpiska' && pod ? ' Постите каждый день — тогда «Каждый день» за ' + tng(pod.tenge) + '.' : '';
+      const alt = '';   // 09.12: «Каждый день» снята с продажи
       const schet = (k, n, podp) => `<div class="cn-st"><span>${podp}</span><span class="cn-pm"><button type="button" data-sv="${k}" data-d="-1" aria-label="Меньше">−</button><b>${n}</b><button type="button" data-sv="${k}" data-d="1" aria-label="Больше">+</button></span></div>`;
       return `<div class="cn-mes"><h3>${esc(zagol)}</h3>
           ${m ? '' : schet('post', svoj.post, 'Постов с картинкой в неделю') + schet('af', svoj.af, 'Афиш и каруселей в месяц') + schet('rl', svoj.rl, 'Сценариев рилсов и планов в месяц')}
