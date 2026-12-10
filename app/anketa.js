@@ -1,4 +1,4 @@
-/* JASA · «Мультик за пять вопросов» (10.12.2026, часть F задания JASA/MULTIK-ANKETA/SPEC-SBORKI.md). Экран #/multik для людей 50–60 лет.
+/* JASA · «Мультик по шагам» (10.12.2026, часть F задания JASA/MULTIK-ANKETA/SPEC-SBORKI.md). Экран #/multik для людей 50–60 лет.
    Один вопрос на экране. Ответы пишутся в проект на сервере: поле brif.ideya несёт теги [Герой] [Похожи] [Идея] [Смешное] [Место] [Конец].
    Шаг выводится из состояния проекта: перезагрузка возвращает на тот же вопрос. В браузере — фото до перезагрузки и время старта съёмки.
    Старый экран #/reels не трогаем. Подключается после reels.js. Зависит от window.JASA и window.JASA_I18N. */
@@ -79,7 +79,7 @@
   style();
   async function screen() {
     const main = $('#main');
-    main.innerHTML = topbar('Мультик за пять вопросов') + '<div id="anq"><div class="anq-zhdu"><span class="spin"></span><span>' + T('Открываю…') + '</span></div></div>';
+    main.innerHTML = topbar('Мультик по шагам') + '<div id="anq"><div class="anq-zhdu"><span class="spin"></span><span>' + T('Открываю…') + '</span></div></div>';
     try { L = await api('/api/reels'); } catch (e) { $('#anq').innerHTML = `<div class="anq-warn">${esc(e.message)}</div>`; return; }
     const p = pid();
     if (!p) { P = null; vid = null; draw(); return; }
