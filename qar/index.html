@@ -14,6 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E❄%3C/text%3E%3C/svg%3E">
 <style>
+@font-face{font-family:qar-kursiv;font-weight:700;font-display:swap;src:url(img/nadpis-kursiv.woff2) format('woff2')}
+@font-face{font-family:qar-myagkij;font-weight:700;font-display:swap;src:url(img/nadpis-myagkij.woff2) format('woff2')}
 :root{--bg:#07142b;--bg2:#0d2147;--ice:#ffffff;--ice2:#dfeeff;--gold:#ffd88a;--txt:#eef4ff;--mut:#a7b8d3;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -124,7 +126,7 @@ select option{color:#000}
 #zakaz:not(.open){display:none}
 .osrc{margin:0 0 16px;font-size:15px;line-height:1.5}.osrc a{color:var(--ice2)}.osrc textarea{margin-top:6px}
 .engr{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 16px;background:var(--card)}
-.engr .row2{margin-top:10px}.engr[data-on="0"] .engr-in{display:none}
+#engrMini{display:none}@media (max-width:900px){#engrMini{display:block;width:min(250px,70vw);margin:10px auto 0}}.engr .row2{margin-top:10px}.ndp{display:flex;gap:8px;margin-top:12px}.ndp button{flex:1;height:54px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);color:var(--txt);font-weight:700;line-height:1;cursor:pointer}.ndp button.on{border-color:var(--ice2);background:rgba(255,255,255,.14)}.engr[data-on="0"] .engr-in{display:none}
 .formats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 .fmt{border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:var(--card)}
 .fmt.on{border-color:var(--ice2);background:rgba(255,255,255,.1)}
@@ -409,6 +411,8 @@ button.flake{font-family:inherit;color:var(--txt)}
         <div class="checks"><label><input type="checkbox" id="oEngr"> <b data-t="f_oengr">Қар ұшқынындағы есім немесе әріп</b></label></div>
         <div class="note" style="margin-top:4px" data-t="engr_d"></div>
         <div class="engr-in">
+          <canvas id="engrMini" width="600" height="600" aria-hidden="true"></canvas>
+          <div class="ndp" id="ndpTabs"><button type="button" class="on" data-v="kursiv" style="font-family:'qar-kursiv';font-size:25px" data-t="ndp_kursiv"></button><button type="button" data-v="myagkij" style="font-family:'qar-myagkij';font-size:18px" data-t="ndp_myagkij"></button></div>
           <div class="row2" id="engrOne"><div><input id="oEngrT" maxlength="10" autocomplete="off" data-tp="p_engr"></div></div>
           <div class="row2" id="engrTwo"><div><label for="oEngrA" data-t="f_engrA">Бірінші қар ұшқынында</label><input id="oEngrA" maxlength="10" autocomplete="off"></div><div><label for="oEngrB" data-t="f_engrB">Екінші қар ұшқынында</label><input id="oEngrB" maxlength="10" autocomplete="off"></div></div>
         </div>
@@ -538,7 +542,7 @@ city_alm:'Алматы',city_ast:'Астана',city_shy:'Шымкент',city_o
 pr_engr:'Қар ұшқынындағы жазу: {n} × {p}',wa_engr:'Жазу',e_engr:'Жазу үшін есім немесе әріп енгізіңіз',
 o_src:'Басып шығарамыз:',o_edit:'өзгерту',o_none:'Бұл қар ұшқыны әлі жасалмаған — ',o_make:'жасау',
 o_wish_note:'Қар ұшқынында сөздер көрінбейді. Мәтінді тек шебер көреді және соған сүйеніп дәл осы өрнекті қайта өсіреді.',
-f_oengr:'Қар ұшқынындағы есім немесе әріп',engr_d:'Әр қар ұшқыны үшін +500 ₸. Жазу қар ұшқынының ортасындағы алтыбұрышты алаңға дөңес әріптермен басып шығарылады.',f_engrA:'Бірінші қар ұшқынында',f_engrB:'Екінші қар ұшқынында',p_engr:'мысалы: А немесе Аружан',
+f_oengr:'Қар ұшқынындағы есім немесе әріп',ndp_kursiv:'Көлбеу жазу',ndp_myagkij:'Дөңгелек жазу',engr_d:'Әр қар ұшқыны үшін +500 ₸. Есім қар ұшқынының ортасында, әріптердің пішінін қайталайтын тақтайшада дөңес әріптермен басып шығарылады.',f_engrA:'Бірінші қар ұшқынында',f_engrB:'Екінші қар ұшқынында',p_engr:'мысалы: А немесе Аружан',
 pr_first:'Бірінші қар ұшқыны',pr_more:'Қосымша қар ұшқыны: {n} × {p}',pr_deliv:'Жеткізу, 2 күн',pr_sum:'Барлығы',
 b_send:'Тапсырыс беру',
 e_name:'Атыңызды және телефон нөміріңізді жазыңыз',e_addr:'Жеткізу мекенжайын жазыңыз',e_src:'Алдымен қар ұшқынын жасаңыз: аты-жөнін немесе тілекті жазыңыз',
@@ -546,7 +550,7 @@ pay_h:'Тапсырыс №{n} ресімделді — енді екі қада
 pay_1:'Kaspi арқылы <b>{s}</b> төлеңіз: Аударымдар → Kaspi клиентіне → Телефон нөмірі арқылы. Аударымдағы хабарламаға тапсырыс нөмірін жазыңыз: <b>{n}</b>.',
 pay_2:'Тапсырыс пен төлем чегін WhatsApp-қа жіберіңіз. Төлем расталған соң 2 күн ішінде басып шығарып, жеткіземіз.',
 b_copy:'Нөмірді көшіру',b_copied:'Көшірілді ✓',b_wa:'Тапсырысты WhatsApp-қа жіберу',
-z_simple:'Басып шығаруға жеңілдетілген нұсқасын жасаймыз: сол сәулелер, ұсақ бұтақшаларсыз. Ақ пластик, қалыңдығы 2 мм, ілмегімен бірге шамамен 12 см.',
+z_simple:'Ақ пластик: сәулелерінің жиектері қиғаш, кең тақташаларында жіңішке қабырғалары бар, ұсақ бұтақшалары жоқ. Қалыңдығы 2,6 мм, өлшемі ілмегімен бірге шамамен 12 см.',
 wa_head:'Сәлеметсіз бе! Қар ұшқынына тапсырыс №{n}',wa_addr:'Мекенжай',wa_link:'Қар ұшқынының сілтемесі',wa_paid:'Kaspi арқылы төледім, чекті жіберемін.',
 pay_wish:'Тілек қар ұшқынын қайта өсіру үшін хабарламадағы сілтемеде тілек мәтіні болады — оны тек шебер көреді.',
 m_eye:'Жеке жинақ',m_h:'Менің қар ұшқындарым',m_lead:'Ұнаған қар ұшқындарыңды сақта — олар осында тұрады. Жинақ тек осы құрылғыда сақталады.',
@@ -642,7 +646,7 @@ city_alm:'Алматы',city_ast:'Астана',city_shy:'Шымкент',city_o
 pr_engr:'Надпись на снежинке: {n} × {p}',wa_engr:'Надпись',e_engr:'Впишите имя или букву для надписи',
 o_src:'Печатаем:',o_edit:'изменить',o_none:'Эта снежинка ещё не создана — ',o_make:'создать',
 o_wish_note:'Слов на снежинке не видно. Текст увидит только мастер: по нему он вырастит тот же узор.',
-f_oengr:'Имя или буква на снежинке',engr_d:'+500 ₸ за снежинку. Надпись печатается выпуклыми буквами на шестигранной площадке в центре.',f_engrA:'На первой',f_engrB:'На второй',p_engr:'например: А или Аружан',
+f_oengr:'Имя или буква на снежинке',ndp_kursiv:'Курсив',ndp_myagkij:'Округлый',engr_d:'+500 ₸ за снежинку. Имя печатается в центре выпуклыми буквами, на табличке по их контуру.',f_engrA:'На первой',f_engrB:'На второй',p_engr:'например: А или Аружан',
 pr_first:'Первая снежинка',pr_more:'Дополнительные снежинки: {n} × {p}',pr_deliv:'Доставка, 2 дня',pr_sum:'Итого',
 b_send:'Оформить заказ',
 e_name:'Впишите имя и телефон',e_addr:'Впишите адрес доставки',e_src:'Сначала создайте снежинку: впишите ФИО или желание',
@@ -650,7 +654,7 @@ pay_h:'Заказ №{n} оформлен — осталось два шага',
 pay_1:'Оплатите <b>{s}</b> через Kaspi: Переводы → Клиенту Kaspi → по номеру телефона. В комментарии к переводу укажите номер заказа: <b>{n}</b>.',
 pay_2:'Отправьте заказ и чек об оплате в WhatsApp. После подтверждения оплаты за 2 дня напечатаем и доставим.',
 b_copy:'Скопировать номер',b_copied:'Скопировано ✓',b_wa:'Отправить заказ в WhatsApp',
-z_simple:'Печатаем упрощённую версию: те же лучи, без мелких веточек. Белый пластик толщиной 2 мм, около 12 см вместе с ушком.',
+z_simple:'Белый пластик: у лучей скошенные края, на широких пластинах тонкие жилки, без мелких веточек. Толщина 2,6 мм, около 12 см вместе с ушком.',
 wa_head:'Здравствуйте! Заказ снежинки №{n}',wa_addr:'Адрес',wa_link:'Ссылка на снежинку',wa_paid:'Оплатил(а) через Kaspi, присылаю чек.',
 pay_wish:'Чтобы вырастить снежинку желания заново, в ссылке в сообщении будет текст желания — его увидит только мастер.',
 m_eye:'Моя коллекция',m_h:'Мои снежинки',m_lead:'Сохраняй понравившиеся снежинки — они будут здесь. Коллекция хранится только на этом устройстве.',
@@ -1079,20 +1083,14 @@ const tg=n=>n.toLocaleString('ru-RU').replace(/\s/g,' ')+' ₸';
 const qty=()=>Math.max(1,Math.min(50,parseInt($('oQty').value,10)||1));
 function units(){return qty()*(selFmt==='love'?2:1)}
 function deliv(){const c=CITIES.find(x=>x[0]===$('oCity').value)||CITIES[0];return c[1]}
-/* надпись (09.12): имя или буква на шестигранной площадке в центре снежинки, +500 ₸ за каждую снежинку с надписью.
-   Размеры те же, что считает 3D-PECHAT/snezhinki-imennye/snezhinka.py --nadpis: превью = печать */
-const ENGR=500,EFNT='Arial,"Helvetica Neue",sans-serif';   // Arial Bold — тем же шрифтом режет снежинку скрипт печати
+/* надпись: имя или буква на табличке по контуру букв, +500 ₸ за каждую снежинку с надписью. Рисует pechat.js, режет snezhinka.py --nadpis --shrift */
+const ENGR=500;
 const engrOn=()=>$('oEngr').checked;
-function engrTexts(){const v=i=>$(i).value.trim().slice(0,10);return selFmt==='love'?[v('oEngrA'),v('oEngrB')]:[v('oEngrT')]}
+/* только буквы, которые есть в шрифтах надписи: эмодзи и чужие знаки принтер не напечатает */
+const engrClean=x=>x.replace(/[^A-Za-z0-9А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі .,&'’«»\-–—]/g,'');
+function engrTexts(){const v=i=>engrClean($(i).value).trim().slice(0,10);return selFmt==='love'?[v('oEngrA'),v('oEngrB')]:[v('oEngrT')]}
 function engrUnits(){return engrOn()?qty()*engrTexts().filter(Boolean).length:0}
 function total(){const u=units();return PRICE1+(u-1)*PRICE2+ENGR*engrUnits()+deliv()}
-function engrGeo(x,txt){const n=[...txt].length;let h=n<=3?8:n<=6?6.5:5;x.font='700 100px '+EFNT;let w=x.measureText(txt).width/100*h/0.72;
-  if(w>56){h*=56/w;w=56}return {h,w,F:Math.max(20,w+7)}}                    // мм: высота букв, ширина строки, площадка «от грани до грани»
-function engrDraw(x,cx,cy,k,txt){if(!txt)return;const g=engrGeo(x,txt),R=g.F/Math.sqrt(3)*k;   // k — пикселей в мм
-  x.save();x.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}x.closePath();
-  x.fillStyle='#d8e6f5';x.shadowColor='rgba(160,210,255,.55)';x.shadowBlur=1.6*k;x.fill();x.restore();
-  x.save();x.font='700 '+(g.h/0.72*k)+'px '+EFNT;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffffff';
-  x.shadowColor='rgba(18,45,90,.9)';x.shadowOffsetX=x.shadowOffsetY=Math.max(1.5,0.35*k);x.shadowBlur=Math.max(1,0.3*k);x.fillText(txt,cx,cy+g.h*k/2);x.restore()}
 function drawFormats(){if(selFmt==='love'&&!pair.A)pairStart();$('formats').innerHTML=FORMATS.map(id=>`<div class="fmt ${id===selFmt?'on':''}" data-id="${id}"><b>${t('fmt_'+id)}</b><span>${t('fmt_'+id+'_d')}</span></div>`).join('');
   const cv=$('oCity').value||'alm';$('oCity').innerHTML=CITIES.map(([k,p])=>`<option value="${k}">${t('city_'+k)} — ${tg(p)}</option>`).join('');$('oCity').value=cv;
   drawSrc();drawPrice();drawOrder()}
@@ -1108,33 +1106,36 @@ function drawSrc(){const box=$('oSrc');if(!box)return;const sec={name:'imya',lov
   if(selFmt==='wish'){box.innerHTML=`<label for="oWish">${esc(t('f_wish'))}</label><textarea id="oWish" maxlength="200" rows="3" placeholder="${esc(t('p_wish'))}"></textarea><div class="note" style="margin-top:6px">${esc(t('o_wish_note'))}</div>`;
     const w=$('oWish');w.value=$('wText').value;w.oninput=()=>{$('wText').value=w.value;$('wText').dispatchEvent(new Event('input'))}}
   else{const d=srcData();box.innerHTML=d?`${esc(t('o_src'))} <b>${esc(srcTitle(d))}</b> · <a href="#${sec}">${esc(t('o_edit'))}</a>`:`${esc(t('o_none'))}<a href="#${sec}">${esc(t('o_make'))}</a>`}
-  $('engrOne').style.display=selFmt==='love'?'none':'';$('engrTwo').style.display=selFmt==='love'?'':'none';
-  if(selFmt==='love'&&!$('oEngrA').value&&!$('oEngrB').value){$('oEngrA').value=[...$('loveA').value.trim()].slice(0,1).join('').toUpperCase();$('oEngrB').value=[...$('loveB').value.trim()].slice(0,1).join('').toUpperCase()}}
+  $('engrOne').style.display=selFmt==='love'?'none':'';$('engrTwo').style.display=selFmt==='love'?'':'none';engrAuto()}
 $('wText').addEventListener('input',()=>{const w=$('oWish');if(w&&document.activeElement!==w)w.value=$('wText').value});
-$('oEngr').addEventListener('change',()=>{$('engrBox').dataset.on=engrOn()?'1':'0';drawPrice();drawOrder()});
-['oEngrT','oEngrA','oEngrB'].forEach(i=>$(i).addEventListener('input',()=>{drawPrice();drawOrder()}));
+/* выбор почерка; при включении имя подставляем сами */
+function ndpShow(){[...$('ndpTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.v===ndpStyle))}
+$('ndpTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;ndpStyle=b.dataset.v;ndpShow();drawOrder()};
+/* надпись подставляем сами и меняем вместе с именем, пока человек не написал своё */
+function engrAuto(){const set=(i,n)=>{const e=$(i);n=engrClean(n||'').trim();if(e.value&&e.value!==e.dataset.auto)return;if([...n].length>10)n='';e.value=e.dataset.auto=n};
+  if(selFmt==='love'){const c=i=>[...$(i).value.trim()].slice(0,1).join('').toUpperCase();set('oEngrA',c('loveA'));set('oEngrB',c('loveB'))}
+  else if(engrOn())set('oEngrT',selFmt==='name'?nameData().na:selFmt==='wish'?$('wName').value:'')}
+$('oEngr').addEventListener('change',()=>{engrAuto();
+  $('engrBox').dataset.on=engrOn()?'1':'0';drawPrice();drawOrder()});
+let engrT=0;['oEngrT','oEngrA','oEngrB'].forEach(i=>$(i).addEventListener('input',e=>{const v=e.target.value,c=engrClean(v);if(c!==v)e.target.value=c;drawPrice();clearTimeout(engrT);engrT=setTimeout(drawOrder,160)}));
 /* заказ спрятан, пока человек сам не нажмёт «Заказать печать» под своей снежинкой */
 const ordOpen=()=>$('zakaz').classList.contains('open');
 function openOrder(){if(!ordOpen()){$('zakaz').classList.add('open')}drawFormats()}
 document.addEventListener('click',e=>{if(e.target.closest('a[href="#zakaz"]'))openOrder()});
 // сразу при загрузке нельзя: код рисования объявлен ниже. Открываем, когда скрипт прочитан целиком
 addEventListener('DOMContentLoaded',()=>{if(location.hash==='#zakaz'){openOrder();$('zakaz').scrollIntoView()}});
-addEventListener('hashchange',()=>{if(location.hash==='#zakaz')openOrder()});
-let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B:ordS(),r=!S?0:selFmt==='love'?S.maxR+S.steps:flDone(S).key;if(r!==ordR){ordR=r;drawOrder()}},500);
+addEventListener('hashchange',()=>{if(location.hash==='#zakaz')openOrder();else if(/^#z=/.test(location.hash))location.reload()});   // мастер вставил новую ссылку в ту же вкладку
+let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B:ordS(),r=!S?0:selFmt==='love'?S.maxR+S.steps:flDone(S).key;if(r!==ordR){ordR=r;engrAuto();drawPrice();drawOrder()}},500);
 ['oQty','oCity'].forEach(i=>$(i).addEventListener('input',drawPrice));$('oCity').addEventListener('change',drawPrice);
 $('oQty').addEventListener('change',()=>{$('oQty').value=qty();drawPrice()});
-/* превью заказа рисуется из того же узора, что выше, без подписей; надпись — в тех же миллиметрах, что на печати (снежинка 120 мм) */
-let ordTmp=null;
-/* 09.12: в заказе показываем ту снежинку, что напечатает принтер: белый силуэт без мелких зубчиков */
-function drawOrder(){if(typeof KR==='undefined'||!KR)return drawOrder0();const kw=krWhite;krWhite=true;try{drawOrder0()}finally{krWhite=kw}}
-function drawOrder0(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
-  const x=c.getContext('2d'),T=1000,e=engrOn()?engrTexts():[];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
-  const S0=selFmt==='love'?pair.A&&pair.B:ordS();st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
-  if(selFmt==='love'){
-    if(!ordTmp){ordTmp=document.createElement('canvas');ordTmp.width=ordTmp.height=T}const tx=ordTmp.getContext('2d');
-    [[pair.A,PA],[pair.B,PB]].forEach(([S,P],i)=>{const vr=Math.max(S.maxR*1.12,NR*0.6);krS=S;tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);simBlit(tx,T,vr,0);
-      x.drawImage(ordTmp,i*T/2,T/4,T/2,T/2);engrDraw(x,i*T/2+T/4,T/2,S.maxR*T/4/vr/60,e[i])});return}
-  flDraw(x,T,flDone(S0),.893,'ord');engrDraw(x,T/2,T/2,.893*T/2/60,e[0])}
+/* превью заказа — та снежинка, что напечатает принтер: белый пластик, рельеф, надпись (pechat.js), всё в миллиметрах печати */
+function drawOrder(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
+  const x=c.getContext('2d'),T=1000,e=engrOn()?engrTexts():[],S0=selFmt==='love'?pair.A&&pair.B:ordS();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
+  st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
+  if(selFmt==='love')[pair.A,pair.B].forEach((S,i)=>pechDraw(x,i*T/2,T/4,T/2,S.key,e[i]||'',ndpStyle));
+  else pechDraw(x,0,0,T,flDone(S0).key,e[0]||'',ndpStyle);
+  // на телефоне большая снежинка выше экрана, пока пишут имя, — маленькая копия прямо в блоке надписи
+  const z=$('engrMini'),lv=selFmt==='love';z.width=600;z.height=lv?300:600;z.style.aspectRatio=lv?'2':'1';z.getContext('2d').drawImage(c,0,lv?T/4:0,T,lv?T/2:T,0,0,600,z.height)}
 /* заказать можно только то, что человек ввёл сам: показательные имена на первом экране — не заказ */
 function ordS(){return {name:nameData().full?hero.S:null,code:seqChars()?grow.S:null,wish:wish.S}[selFmt]}
 /* ссылка, по которой мастер откроет ту же снежинку и скачает её для печати */
@@ -1153,7 +1154,7 @@ function fromHash(){try{const m=location.hash.match(/^#z=([\w-]+)/);if(!m)return
   else if(d.s==='code'){set('codeName',d.n);set('codeDate',d.d);set('codeCity',d.c);set('codeJob',d.j);set('codePlace',d.p);set('codeWords',d.w)}
   else if(d.s==='wish'){set('wName',d.n);set('wText',d.w);wish.frozen=true;wish.date=today()}
   else return;
-  if(Array.isArray(d.e)){$('oEngr').checked=true;$('engrBox').dataset.on='1';const ee=d.e.map(z=>String(z??'').slice(0,10));if(d.s==='love'){$('oEngrA').value=ee[0]||'';$('oEngrB').value=ee[1]||''}else $('oEngrT').value=ee[0]||''}
+  if(Array.isArray(d.e)){ndpStyle=d.y==='myagkij'?'myagkij':'kursiv';ndpShow();$('oEngr').checked=true;$('engrBox').dataset.on='1';const ee=d.e.map(z=>String(z??'').slice(0,10));if(d.s==='love'){$('oEngrA').value=ee[0]||'';$('oEngrB').value=ee[1]||''}else $('oEngrT').value=ee[0]||''}
   selFmt=d.s;setTimeout(()=>$({name:'imya',love:'lyubov',code:'kod',wish:'tilek'}[d.s]).scrollIntoView(),300)}catch(e){}}
 $('sendOrder').onclick=()=>{
   const nm=$('oName').value.trim(),ph=$('oPhone').value.trim(),ad=$('oAddr').value.trim(),src=srcData();
@@ -1161,10 +1162,10 @@ $('sendOrder').onclick=()=>{
   if(!nm||ph.replace(/\D/g,'').length<10){alert(t('e_name'));return}
   if(ad.length<5){alert(t('e_addr'));return}
   if(engrOn()&&!engrUnits()){alert(t('e_engr'));$(selFmt==='love'?'oEngrA':'oEngrT').focus();return}
-  const en=engrOn()?engrTexts():[];if(en.some(Boolean))src.e=en;
+  const en=engrOn()?engrTexts():[];if(en.some(Boolean)){src.e=en;src.y=ndpStyle}
   const d=new Date(),no=String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));
   const sum=tg(total()),link='https://jasa.asia/qar/#z='+b64e(JSON.stringify(src)),city=$('oCity').selectedOptions[0].textContent.split(' — ')[0],note=$('oNote').value.trim();
-  const msg=[t('wa_head',{n:no}),'❄ '+t('fmt_'+src.s)+': '+srcTitle(src),t('f_oqty')+': '+qty()+(src.s==='love'?' × 2':''),...(src.e?[t('wa_engr')+': '+src.e.map(z=>z?'«'+z+'»':'—').join(' / ')+' (+'+tg(ENGR*engrUnits())+')']:[]),
+  const msg=[t('wa_head',{n:no}),'❄ '+t('fmt_'+src.s)+': '+srcTitle(src),t('f_oqty')+': '+qty()+(src.s==='love'?' × 2':''),...(src.e?[t('wa_engr')+': '+src.e.map(z=>z?'«'+z+'»':'—').join(' / ')+', '+t('ndp_'+ndpStyle)+' (+'+tg(ENGR*engrUnits())+')']:[]),
     t('f_oname')+': '+nm,t('f_ophone')+': '+ph,t('f_ocity')+': '+city,t('wa_addr')+': '+ad,...(note?[t('f_onote')+': '+note]:[]),
     t('pr_sum')+': '+sum+' (Kaspi '+KASPI+')',t('wa_link')+': '+link,'',t('wa_paid')].join('\n');
   const orders=readJSON('sn_orders');orders.push({no,src:src.s,title:srcTitle(src),sum,ts:d.toISOString()});LS.set('sn_orders',JSON.stringify(orders.slice(-30)));
@@ -1875,6 +1876,53 @@ $('zvName').onclick=()=>{const n=heroTitle();if(!n)return;zvuk(n);const S=hero.S
 if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)for(const id of ['stageName','stageCode'])$(id).addEventListener('pointermove',e=>{const b=e.currentTarget.getBoundingClientRect(),c=e.currentTarget.firstElementChild;
   c.style.transform=`perspective(900px) rotateY(${((e.clientX-b.left)/b.width-.5)*16}deg) rotateX(${(.5-(e.clientY-b.top)/b.height)*16}deg)`}),$(id).addEventListener('pointerleave',e=>{e.currentTarget.firstElementChild.style.transform=''});
 const applyLang1=applyLang;applyLang=function(){applyLang1();heroCap();rekaQ=null;reka();if(grow.S){$('growStat').textContent=t(grow.stat);if(lblOn&&!grow.on)simRender(grow.S)}};
+
+/* ===== 10.12 вид для печати: рельеф и надпись =====
+   Те же правила и числа, что в 3D-PECHAT/snezhinki-imennye/snezhinka.py (INSET, RAMKA, ZHILA, NDP): что на экране — то и из принтера.
+   Высоты, мм: основа 0, скошенный край до 0,6; у широких пластин рамка, утопленная середина и жилки по лучам; табличка 0,6, буквы +0,8. */
+const PCH={skos:.45,ramka:1.7,zhila:1,buk:.8,panel:1.35,verh:.6};
+const NDP={kursiv:{em:[21,17,15],bold:.22,pole:2.3},myagkij:{em:[15,12.5,11],bold:0,pole:2.2}},NDP_W=66,NDP_GAP=.8;
+let ndpStyle='kursiv';const ndpFont=s=>'700 100px "qar-'+s+'"';
+/* размеры строки: габарит букв ставим серединой в центр снежинки, длинное имя ужимаем до 66 мм */
+function ndpGeo(x,txt,s){const n=[...txt].length,N=NDP[s]||NDP.kursiv;x.font=ndpFont(s);x.textAlign='left';x.textBaseline='alphabetic';const m=x.measureText(txt),w=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/100,h=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100,
+  em=Math.min(N.em[n<=3?0:n<=6?1:2],NDP_W/Math.max(.1,w));return {em,N,ox:(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/200*em,oy:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/200*em}}
+/* расстояние до края в пикселях (фаска 1/√2) для маски a (1 — внутри) */
+function pchDist(a,T){const d=new Float32Array(T*T),q=Math.SQRT2;for(let i=0;i<d.length;i++)d[i]=a[i]?1e9:0;
+  for(let y=1;y<T-1;y++)for(let x=1,i=y*T+1;x<T-1;x++,i++)if(d[i])d[i]=Math.min(d[i],d[i-1]+1,d[i-T]+1,d[i-T-1]+q,d[i-T+1]+q);
+  for(let y=T-2;y>0;y--)for(let x=T-2,i=y*T+x;x>0;x--,i--)if(d[i])d[i]=Math.min(d[i],d[i+1]+1,d[i+T]+1,d[i+T+1]+q,d[i+T-1]+q);return d}
+const pchC={};
+/* рисует снежинку key в квадрат (px,py,T); txt — надпись, s — шрифт */
+function pechDraw(ctx,px,py,T,key,txt,s){const sig=[key,txt,s,T].join('|');const id=T+'|'+px;let c=pchC[id];if(!c)c=pchC[id]={c:document.createElement('canvas'),t:document.createElement('canvas'),sig:''};
+  if(c.sig!==sig){for(const k of ['c','t']){c[k].width=c[k].height=T}const x=c.c.getContext('2d',{willReadFrequently:true}),tx=c.t.getContext('2d',{willReadFrequently:true}),K=.893*T/2/60,n=T*T;   // K — пикселей в мм
+    ledDraw(x,T,key,{rot:Math.PI/6,scale:.893/2/ledGet(key).rho,flat:true});
+    // ушко для нитки: как на печати — 8 мм снаружи, 3,6 внутри, на верхнем луче
+    x.save();x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(T/2-K,T/2-62.8*K,2*K,9*K);x.beginPath();x.arc(T/2,T/2-62.8*K,4*K,0,7);x.fill();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(T/2,T/2-62.8*K,1.8*K,0,7);x.fill();x.restore();
+    const layer=f=>{tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);f();const d=tx.getImageData(0,0,T,T).data,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=d[i*4+3]>127?1:0;return o};
+    let tab,gap,buk;if(txt){const g=ndpGeo(tx,txt,s),pen=w=>()=>{tx.setTransform(K*g.em/100,0,0,K*g.em/100,T/2+g.ox*K,T/2+g.oy*K);tx.font=ndpFont(s);tx.textAlign='left';tx.textBaseline='alphabetic';tx.lineJoin=tx.lineCap='round';tx.fillStyle=tx.strokeStyle='#fff';tx.fillText(txt,0,0);if(w){tx.lineWidth=2*w*100/g.em;tx.strokeText(txt,0,0)}};
+      buk=layer(pen(g.N.bold));tab=layer(pen(g.N.bold+g.N.pole));gap=layer(pen(g.N.bold+g.N.pole+NDP_GAP));pchFill(tab,T,1e9);
+      x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);pen(g.N.bold+g.N.pole)();x.drawImage(c.t,0,0);x.restore()}
+    const im=x.getImageData(0,0,T,T),d=im.data,st=new Uint8Array(n);for(let i=0;i<n;i++)st[i]=d[i*4+3]>127||tab&&tab[i]?1:0;pchFill(st,T,4.84*K*K);   // как HOLE в печати: просветы меньше 4,8 мм² заплывают
+    const D=pchDist(st,T),H=new Float32Array(n),S=v=>v<0?0:v>1?1:v,A=[0,1,2].map(k=>[Math.sin(k*Math.PI/3),Math.cos(k*Math.PI/3)]);
+    // рамка — только у по-настоящему широких пластин: сердцевина глубже 2,2 мм, потом обратно на 0,5 мм (узкие хвосты вдоль лучей отпадают)
+    const pan=new Uint8Array(n);for(let i=0;i<n;i++)pan[i]=D[i]>(PCH.ramka+.5)*K?1:0;pchParts(pan,T,1,(q,t)=>{let m=0;for(let z=0;z<t;z++)m=Math.max(m,D[q[z]]);if(m<(PCH.ramka+PCH.panel)*K)for(let z=0;z<t;z++)pan[q[z]]=0});
+    {const O=pchDist(pan.map(v=>1-v),T);for(let i=0;i<n;i++)pan[i]=O[i]<.5*K&&D[i]>PCH.ramka*K?1:0}
+    for(let y=0;y<T;y++)for(let X=0,i=y*T;X<T;X++,i++){if(!st[i])continue;const v=D[i]/K;let h=S(v/PCH.skos);
+      if(pan[i]){const u=(X-T/2)/K,w=(y-T/2)/K;let ax=9;for(const a of A)ax=Math.min(ax,Math.abs(u*a[1]-w*a[0]));h=Math.max(1-S((v-PCH.ramka)/.3),S((PCH.zhila/2-ax)/.3))}H[i]=h*PCH.verh}
+    if(txt){const DT=pchDist(tab,T),DB=pchDist(buk,T);for(let i=0;i<n;i++){if(tab[i])H[i]=PCH.verh*S(DT[i]/K/PCH.skos)+(buk[i]?PCH.buk*S(DB[i]/K/.22):0);else if(gap[i])H[i]=0}}
+    // мягкий свет на белом матовом пластике
+    const B=new Float32Array(n),sh=Math.round(.45*K)*(T+1);for(const z of [1,T]){for(let i=T;i<n-T;i++)B[i]=(H[i-z]+2*H[i]+H[i+z])/4;H.set(B)}
+    for(let i=Math.max(T+1,sh);i<n-T-1;i++){const o=i*4;if(!st[i]&&!d[o+3])continue;const gx=(H[i+1]-H[i-1])*K*.5,gy=(H[i+T]-H[i-T])*K*.5,l=1/Math.sqrt(gx*gx+gy*gy+1),dif=(gx*.5+gy*.62+.62)*l/1.011,ten=Math.max(0,H[i-sh]-H[i]),v=Math.max(70,Math.min(255,84+196*dif+24*H[i]-62*ten));   // ten — тень от того, что выше слева
+     
+      d[o]=v*.965;d[o+1]=v*.985;d[o+2]=Math.min(255,v*1.01+4);if(st[i])d[o+3]=Math.max(d[o+3],D[i]>1?255:200)}
+    x.putImageData(im,0,0);c.sig=sig}
+  ctx.drawImage(c.c,px,py)}
+/* обойти куски маски со значением val; pchFill закрывает дырки меньше max пикселей */
+function pchParts(m,T,val,f){const n=T*T,seen=new Uint8Array(n),q=new Int32Array(n);for(let i=0;i<n;i++){if(m[i]!==val||seen[i])continue;let h=0,t=0,edge=0;q[t++]=i;seen[i]=1;
+    while(h<t){const j=q[h++],x=j%T;if(!x||x===T-1||j<T||j>=n-T){edge=1;continue}for(const k of [j-1,j+1,j-T,j+T])if(m[k]===val&&!seen[k]){seen[k]=1;q[t++]=k}}f(q,t,edge)}}
+const pchFill=(m,T,max)=>pchParts(m,T,0,(q,t,e)=>{if(!e&&t<max)for(let z=0;z<t;z++)m[q[z]]=1});
+/* шрифты нужны до первого рисования: без них браузер подставил бы чужие буквы */
+const ndpReady=document.fonts?Promise.all(Object.keys(NDP).map(s=>document.fonts.load(ndpFont(s),'Аружан Әсел'))).then(()=>{for(const k in pchC)pchC[k].sig='';drawOrder()},()=>{}):Promise.resolve();
+
 /* ===== фон: падающий снег ===== */
 (function(){const c=$('snowbg'),x=c.getContext('2d');let W,H,fl=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
 for(let i=0;i<90;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.4+.15,d:Math.random()*6});
