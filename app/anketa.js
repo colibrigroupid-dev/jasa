@@ -1,0 +1,557 @@
+/* JASA · «Мультик за пять вопросов» (10.12.2026, часть F задания JASA/MULTIK-ANKETA/SPEC-SBORKI.md). Экран #/multik для людей 50–60 лет.
+   Один вопрос на экране. Ответы пишутся в проект на сервере: поле brif.ideya несёт теги [Герой] [Похожи] [Идея] [Смешное] [Место] [Конец].
+   Шаг выводится из состояния проекта: перезагрузка возвращает на тот же вопрос. В браузере — фото до перезагрузки и время старта съёмки.
+   Старый экран #/reels не трогаем. Подключается после reels.js. Зависит от window.JASA и window.JASA_I18N. */
+(function () {
+  'use strict';
+  const J = window.JASA; if (!J) return;
+  const { api, esc, toast, spend, $, $$, arr, voice, S, topbar, loadImg, loadMe, absUrl, lightbox } = J;
+  const T = (t) => (window.JASA_I18N ? window.JASA_I18N.t(t) : t);
+  const kzUi = () => !!window.JASA_I18N && window.JASA_I18N.ui === 'kz';
+  let P = null;            // проект с сервера (null — ещё не создан)
+  let L = null;            // /api/reels: цены и лимиты
+  let vid = null;          // вопрос, открытый вручную («Назад», «Изменить»); null — шаг из проекта
+  let ocherk = null;       // открытое подтверждение платного шага: {tekst, daHtml, da}
+  let zanyat = '';         // идёт шаг сервера: текст над спиннером
+  let fotoMem = {};        // фото из этого открытия страницы: ya, dvoe, tovar, mesto → {b64, src}. Сервер фото не хранит
+  let sig = '';            // отпечаток проекта: опрос перерисовывает только при изменениях
+  let sobirayu = {};       // ролик → ключ, для которого сборка уже просилась (не просить дважды)
+  const vybor = {};        // выбор варианта на текущем экране (до «Дальше»): pov, mesto, konec
+  const ORDER = ['kto', 'foto', 'pohozh', 'ideya', 'povorot', 'gde', 'konec', 'itog'];
+  const PROG = { kto: 1, foto: 1, pohozh: 1, popravka: 1, ideya: 2, povorot: 2, gde: 3, konec: 4, itog: 5 };
+  const KTO_VID = [['ya', 'Я', ''], ['dvoe', 'Я и близкий человек', 'подруга, муж, сестра'], ['tovar', 'Мой товар', 'торт, платье, крем']];
+  const KTO_KL = { ya: 'я', dvoe: 'я и близкий человек', tovar: 'мой товар' };   // значение поля [Герой] в брифе
+  const POLYA = ['Герой', 'Похожи', 'Идея', 'Смешное', 'Место', 'Конец'];
+  const IDEI = ['Первый раз попросила о помощи технику, и она всё поняла буквально', 'Показываю, что я умею: готовлю, шью, стригу, пеку', 'Поздравляю близкого человека с днём рождения'];
+  const POV = ['Просьбу поняли слишком буквально', 'Помощник оказался меньше, чем ждали', 'Всё получилось наоборот'];
+  const MESTA = [['Дома, потом в театре', 'начинаем дома, а в конце — сцена и аплодисменты'], ['Дома', ''], ['В кафе, салоне или магазине', ''], ['На улице', '']];
+  const KON = ['Мой первый опыт с искусственным интеллектом вместе с jasa!', 'Попробуйте и вы!', 'Пусть герои просто улыбнутся, без слов'];
+  const DLIT = 20;         // мультик на 20 секунд: две сцены по 10 с
+
+  const num = (n) => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
+  // «кредит» — отдельным узлом, число — в data-no-i18n: переводим только слово
+  const kredit = (n) => { const d = Math.abs(Math.round(n)) % 100, e = d % 10; return d > 10 && d < 20 ? 'кредитов' : e === 1 ? 'кредит' : e > 1 && e < 5 ? 'кредита' : 'кредитов'; };
+  const cena = (n) => `<span class="anq-pr"><span data-no-i18n>${num(n)}</span> <span>${kredit(n)}</span></span>`;
+  const pid = () => ((location.hash.split('?')[1] || '').match(/(?:^|&)p=([0-9a-f]{12})/) || [])[1] || null;
+  const startKey = (p, r) => 'jasa.mk.start.' + p + '.' + r;
+  const startT = (p, r) => { try { return +localStorage.getItem(startKey(p, r)) || 0; } catch (e) { return 0; } };
+  const startZapomnit = (p, r) => { try { localStorage.setItem(startKey(p, r), String(Date.now())); } catch (e) { /* без памяти — таймера не будет */ } };
+  const startZabyt = (p, r) => { try { localStorage.removeItem(startKey(p, r)); } catch (e) { /* — */ } };
+  const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  if (!window.__mkTimer) window.__mkTimer = setInterval(() => document.querySelectorAll('[data-mktm]').forEach((e) => { e.textContent = mmss(Date.now() - +e.dataset.mktm); }), 1000);
+  const ready = (x) => !!x && x.status === 'gotovo' && !x.ustarel;
+  const idet = (x) => !!x && x.status === 'idet';
+
+  // ---------- поля брифа: «[Герой] я [Идея] …» ----------
+  function polya(s) {
+    const out = {}, parts = String(s || '').split(new RegExp('\\[(' + POLYA.join('|') + ')\\] '));
+    for (let i = 1; i < parts.length; i += 2) out[parts[i]] = parts[i + 1].replace(/\s+/g, ' ').trim();
+    return out;
+  }
+  const sobrat = (f) => POLYA.filter((k) => f[k]).map((k) => `[${k}] ${f[k]}`).join(' ');
+  const geroi = () => arr(P && P.kartinki).filter((k) => k.rol === 'geroj');
+  const busyGeroi = () => arr(P && P.geroi_foto).some((g) => g.status === 'idet');
+  const kto = () => { const v = polya(P && P.brif.ideya)['Герой']; return (KTO_VID.find((x) => KTO_KL[x[0]] === v) || [])[0] || 'ya'; };
+  const idetRes = (r) => arr(P && P.sceny).some((s) => idet(s.video[r]));
+  const busy = () => !!P && (busyGeroi() || arr(P.sceny).some((s) => idet(s.kadr) || idetRes('480p') || idetRes('720p')) || ['480p', '720p'].some((r) => idet(P.sborka[r])));
+  const cenaRes = (r) => arr(P && P.sceny).filter((s) => !ready(s.video[r])).reduce((a, s) => a + (s.cena[r] || 0), 0);
+  const cenaGeroj = (n) => (L && L.geroj_kr ? L.geroj_kr : 12) * n;
+  const cenaKonveyer = () => (P.ceny.plan || 0) + (Array.isArray(P.mesta) ? (P.ceny.mesto || P.ceny.kadr || 0) : 0) + ((P.ceny.kadry && P.ceny.kadry[String(DLIT)]) || 0);
+
+  // ---------- шаг из состояния проекта ----------
+  function etap() {
+    if (!P) return 'start';
+    const f = polya(P.brif.ideya), k = kto();
+    if (k === 'tovar' ? !arr(P.kartinki).some((x) => x.rol === 'tovar') : geroi().length < (k === 'dvoe' ? 2 : 1)) return 'foto';
+    if (k !== 'tovar' && !f['Похожи']) return 'pohozh';
+    if (!f['Идея']) return 'ideya';
+    if (!f['Смешное']) return 'povorot';
+    if (!f['Место']) return 'gde';
+    if (!f['Конец']) return 'konec';
+    if (!P.plan) return 'itog';
+    if (!P.kadry_gotovy) return 'kadry';
+    if (!P.kadry_ok) return 'kartinki';
+    if (!P.video_gotovo['480p'] && !idetRes('480p')) return 'proba';
+    if (idetRes('480p')) return 'snimayu480';
+    if (!P.video_gotovo['720p'] && !idetRes('720p')) return 'proba_gotova';
+    if (idetRes('720p')) return 'snimayu720';
+    return 'gotovo';
+  }
+
+  // ---------- экран ----------
+  style();
+  async function screen() {
+    const main = $('#main');
+    main.innerHTML = topbar('Мультик за пять вопросов') + '<div id="anq"><div class="anq-zhdu"><span class="spin"></span><span>' + T('Открываю…') + '</span></div></div>';
+    try { L = await api('/api/reels'); } catch (e) { $('#anq').innerHTML = `<div class="anq-warn">${esc(e.message)}</div>`; return; }
+    const p = pid();
+    if (!p) { P = null; vid = null; draw(); return; }
+    try { P = (await api('/api/reels/' + p)).proekt; } catch (e) {
+      $('#anq').innerHTML = `<section class="anq-q"><h1>${T('Мультик не найден')}</h1><p class="anq-p">${esc(e.message)}</p><a class="anq-btn gl" href="#/multik">${T('Начать сначала')}</a></section>`; return; }
+    vid = null; sig = ''; draw();
+    // шаг «картинки к сценам» без работы сервера — значит, рисование прервалось при перезагрузке: довести тем же «да», что дали на итоге
+    if (etap() === 'kadry' && !busy() && !arr(P.sceny).some((s) => s.kadr && s.kadr.error)) konveyer();
+    else { poll(); dosborka(); }
+  }
+
+  // картинка с телефона → JPEG до 2048 px
+  async function szhat(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await loadImg(url); const c = document.createElement('canvas'); const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight));
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const src = c.toDataURL('image/jpeg', 0.88);
+      return { b64: src.split(',')[1], src };
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  // ---------- отрисовка ----------
+  function draw() {
+    const box = $('#anq'); if (!box) return;
+    const chern = drafts(box);
+    const v = zanyat ? 'zanyat' : (vid || etap());
+    const shag = PROG[v] && P ? PROG[v] : 0;
+    const view = (VIEWS[v] || VIEWS.start)();
+    const nazadHtml = (ORDER.indexOf(v) > 0 || v === 'popravka') && !zanyat ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
+    box.innerHTML = (shag ? `<div class="anq-hod"><span><span>${T('Вопрос')}</span> <span data-no-i18n>${shag}</span> <span>${T('из')}</span> <span data-no-i18n>5</span></span><div><i style="width:${shag * 20}%"></i></div></div>` : '') +
+      nazadHtml + (ocherk ? `<div class="anq-conf" role="alertdialog" aria-live="assertive"><p class="anq-big">${ocherk.tekst}</p><button type="button" class="anq-btn gl" data-act="da">${ocherk.daHtml}</button><button type="button" class="anq-btn" data-act="net">${T('Нет, вернуться')}</button></div>` : '') +
+      view.html;
+    box.dataset.view = v;
+    restore(box, chern);
+    bind(box);
+    if (window.JASA_I18N) window.JASA_I18N.sledit();
+  }
+  function drafts(box) { const o = {}; $$('textarea[data-d],input[data-d]', box).forEach((el) => { o[el.dataset.d] = el.value; }); $$('input[type=checkbox][id]', box).forEach((el) => { o['chk:' + el.id] = el.checked; }); return o; }
+  function restore(box, o) { $$('textarea[data-d],input[data-d]', box).forEach((el) => { if (o[el.dataset.d] != null) el.value = o[el.dataset.d]; }); $$('input[type=checkbox][id]', box).forEach((el) => { if (o['chk:' + el.id] != null) el.checked = o['chk:' + el.id]; }); }
+  function bind(box) {
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'net') { ocherk = null; return draw(); }
+      if (act === 'da') { const f = ocherk && ocherk.da; ocherk = null; b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; if (f) f(); return; }
+      if (act === 'nazad') return nazad();
+      if (act === 'start') { vid = 'kto'; return draw(); }
+      if (act === 'kto') return vyborKto(b.dataset.k);
+      if (act === 'pohozh-da') return zapisat({ Похожи: 'да' });
+      if (act === 'pohozh-net') { vid = 'popravka'; return draw(); }
+      if (act === 'dalee') return dalee();
+      if (act === 'narisovat') return platno('foto', () => narisovat(false));
+      if (act === 'perepisat') return platno('popravka', () => narisovat(true));
+      if (act === 'pomoch') return platno('pomoch', () => pomoch());
+      if (act === 'pov') { vybor.pov = b.dataset.i; return draw(); }
+      if (act === 'pridumat') { vybor.pov = '0'; return draw(); }
+      if (act === 'mesto-vyb') { vybor.mesto = b.dataset.i; return draw(); }
+      if (act === 'konec-vyb') { vybor.konec = b.dataset.i; return draw(); }
+      if (act === 'idea-vyb') { const ta = $('#mkidea', box); if (ta) ta.value = IDEI[+b.dataset.i]; return; }
+      if (act === 'izmenit') { vid = b.dataset.v; return draw(); }
+      if (act === 'itog') return platno('itog', () => konveyer());
+      if (act === 'da-kartinki') { b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; return utverdit(); }
+      if (act === 'proba') return platno('proba', () => snyat('480p'));
+      if (act === 'chistovoj') return platno('chistovoj', () => snyat('720p'));
+      if (act === 'proba-eshche') { vid = 'proba'; return draw(); }
+      if (act === 'kadr-ret') return konveyer();
+      if (act === 'v-ochered') return vOchered(b);
+      if (act === 'novyj') { location.hash = '#/multik'; return; }
+    };
+    $$('[data-ph]', box).forEach((inp) => { inp.onchange = async () => {
+      const file = inp.files[0]; inp.value = ''; if (!file) return;
+      try { fotoMem[inp.dataset.ph] = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); return; }
+      if (inp.dataset.ph === 'tovar') return tovarFoto();
+      draw();
+    }; });
+    $$('[data-mic]', box).forEach((btn) => voice(btn, (t) => {
+      const ta = $('#' + btn.dataset.mic, box); if (!ta) return;
+      ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + t;
+      const s = $('#mkslysh', box); if (s) { s.textContent = T('Услышал') + ': «' + t + '». ' + T('Поправьте текст, если не так.'); s.hidden = false; }
+    }));
+    $$('img[data-lb]', box).forEach((im) => { im.onclick = () => lightbox(im.src, im.alt); });
+  }
+  function hint(t) { const h = $('#mkhint'); if (h) { h.textContent = T(t); h.hidden = false; } else toast(T(t)); }
+  function nazad() {
+    const v = vid || etap();
+    if (v === 'popravka') { vid = 'pohozh'; return draw(); }
+    const i = ORDER.indexOf(v); if (i <= 0) { vid = null; return draw(); }
+    vid = ORDER[i - 1] === 'foto' && kto() === 'tovar' ? 'kto' : ORDER[i - 1];
+    draw();
+  }
+
+  // ---------- записи в проект ----------
+  async function brifSohranit(poleA) {
+    const f = Object.assign(polya(P.brif.ideya), poleA);
+    const b = Object.assign({}, P.brif, { ideya: sobrat(f) });
+    try { P = (await api('/api/reels/brif', { pid: P.id, brif: b })).proekt; } catch (e) { toast(e.message); return false; }
+    return true;
+  }
+  async function zapisat(poleA) { if (await brifSohranit(poleA)) { vid = null; sig = ''; draw(); } }
+  async function vyborKto(k) {
+    const kl = KTO_KL[k];
+    if (!P) {
+      try {
+        const r = await api('/api/reels/sozdat', { brif: { ideya: 'Мультик с героем: ' + kl, dlit: DLIT, stil: '3d', golos: 'bez_slov', yazyk: kzUi() ? 'kz' : 'ru', format: '9:16' }, kartinki: [] });
+        P = r.proekt; history.replaceState(null, '', '#/multik?p=' + P.id);
+      } catch (e) { toast(e.message); return; }
+    }
+    if (!(await brifSohranit({ Герой: kl }))) return;
+    vid = null; sig = ''; draw();
+  }
+
+  // фото героя: по одному на человека; для двоих — по очереди (сервер рисует одного героя за раз)
+  async function narisovat(popr) {
+    const k = kto(), lyudi = k === 'dvoe' ? [['ya', ''], ['dvoe', (($('#mkkto')) || { value: '' }).value.trim()]] : [['ya', '']];
+    const popravka = popr ? (($('#mkpop')) || { value: '' }).value.trim() : '';
+    for (const [key, imya] of lyudi) {
+      const foto = fotoMem[key];
+      if (!foto) { vid = 'foto'; return draw(); }
+      zanyat = T('Рисую вас по фото…'); draw();
+      await zhdat();
+      try {
+        const r = await api('/api/reels/geroj_foto', { pid: P.id, kto: imya, soglasie: true, popravka, fajl: { b64: foto.b64, mime: 'image/jpeg' } });
+        P = r.proekt;
+      } catch (e) { zanyat = ''; toast(e.message); vid = 'foto'; return draw(); }
+    }
+    zanyat = ''; vid = null; sig = ''; draw(); loadMe(); poll();
+  }
+  async function zhdat() { for (let i = 0; i < 200 && busyGeroi(); i++) { await new Promise((x) => setTimeout(x, 2500)); P = (await api('/api/reels/' + P.id)).proekt; } }
+
+  async function tovarFoto() {
+    zanyat = T('Сохраняю фото товара…'); draw();
+    try { P = (await api('/api/reels/kartinka', { pid: P.id, rol: 'tovar', risunok: false, fajl: { b64: fotoMem.tovar.b64, mime: 'image/jpeg' } })).proekt; }
+    catch (e) { toast(e.message); }
+    zanyat = ''; vid = null; sig = ''; draw();
+  }
+
+  function dalee() {
+    const v = vid || etap(); const box = $('#anq');
+    const val = (id) => (($('#' + id, box) || { value: '' }).value || '').trim();
+    if (v === 'ideya') {
+      const t = val('mkidea');
+      if (t.length < 10) return hint('Расскажите или выберите идею');
+      return zapisat({ 'Идея': t });
+    }
+    if (v === 'povorot') {
+      if (vybor.pov == null) return hint('Выберите вариант или нажмите «Придумайте за меня»');
+      return zapisat({ 'Смешное': POV[+vybor.pov] });
+    }
+    if (v === 'gde') {
+      const t = val('mkmesto');
+      const tekst = t || (vybor.mesto != null ? MESTA[+vybor.mesto][0] + (MESTA[+vybor.mesto][1] ? ': ' + MESTA[+vybor.mesto][1] : '') : '');
+      if (!tekst) return hint('Выберите место или опишите его');
+      return zapisat({ 'Место': tekst });
+    }
+    if (v === 'konec') {
+      const t = val('mkkonec') || (vybor.konec != null ? KON[+vybor.konec] : '');
+      if (!t) return hint('Выберите фразу или напишите свою');
+      return zapisat({ 'Конец': t });
+    }
+  }
+
+  // платный шаг: сначала подтверждение в самой странице с ценой на кнопке, «Нет, вернуться» рядом; без «да» ничего не уходит
+  function platno(v, da) {
+    const dv = kto() === 'dvoe' ? 2 : 1;
+    if (v === 'foto') {
+      if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint(dv === 2 ? 'Добавьте оба фото' : 'Сначала добавьте фото');
+      const sg = $('#mksogl'); if (!sg || !sg.checked) return hint('Поставьте галочку о согласии');
+      const c = cenaGeroj(dv);
+      return confirm_(`${T('Нарисуем героя по фото. Спишется')} ${cena(c)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
+    }
+    if (v === 'popravka') {
+      if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint('Добавьте фото ещё раз: после перезагрузки фото не хранится');
+      const c = cenaGeroj(dv);
+      return confirm_(`${T('Перерисуем героя с вашими поправками. Спишется')} ${cena(c)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
+    }
+    if (v === 'pomoch') return confirm_(`${T('Помогу переписать идею. Спишется до')} ${cena(3)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, помочь')} · ${cena(3)}`, da);
+    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Нарисуем сценарий, место и картинки к сценам. Спишется до')} ${cena(c)}. ${T('Если что-то не выйдет, кредиты вернутся. Съёмку потом подтвердите отдельно.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
+    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+  }
+  function confirm_(tekst, daHtml, da) { ocherk = { tekst, daHtml, da }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+  async function pomoch() {
+    const ta = $('#mkidea'); const t = ta ? ta.value.trim() : '';
+    if (t.length < 3) { if (ta) ta.focus(); return hint('Напишите хотя бы пару слов: о чём мультик'); }
+    try {
+      const r = await api('/api/reels/ideya', { ideya: t, dlit: DLIT }); if (r.kredity) spend(r.kredity, r.ostatok);
+      sig = ''; zanyat = ''; vid = 'ideya'; draw();
+      const ta2 = $('#mkidea'); if (ta2) ta2.value = r.ideya;
+      const z = arr(r.zamechaniya); if (z.length) hint('Учтите: ' + z.join('; '));
+    } catch (e) { toast(e.message); }
+  }
+
+  async function utverdit() {
+    try { P = (await api('/api/reels/utverdit', { pid: P.id })).proekt; } catch (e) { toast(e.message); }
+    vid = null; sig = ''; draw(); poll();
+  }
+
+  // ---------- конвейер после «да» на итоге: сценарий → место → картинки к сценам ----------
+  async function konveyer() {
+    try {
+      if (!P.plan) { zanyat = T('Пишу сценарий и подпись…'); draw(); const r = await api('/api/reels/plan', { pid: P.id }); if (r.kredity) spend(r.kredity, r.ostatok); P = r.proekt; }
+      if (Array.isArray(P.mesta) && !P.mesta.some((m) => m.status === 'gotovo' || m.status === 'idet')) {
+        zanyat = T('Рисую место, где всё происходит…'); draw();
+        P = (await api('/api/reels/mesto_risovat', { pid: P.id, tekst: polya(P.brif.ideya)['Место'] || '', foto: fotoMem.mesto ? { fajl: { b64: fotoMem.mesto.b64, mime: 'image/jpeg' }, soglasie: true } : undefined })).proekt;
+      }
+      if (!P.kadry_gotovy && !arr(P.sceny).some((s) => idet(s.kadr))) { zanyat = T('Рисую картинки к сценам…'); draw(); P = (await api('/api/reels/kadr', { pid: P.id, n: 'vse' })).proekt; }
+    } catch (e) { toast(e.message); }
+    zanyat = ''; vid = null; sig = ''; draw(); poll(); loadMe();
+  }
+
+  // ---------- съёмка ----------
+  async function snyat(res) {
+    if (!P.kadry_ok) { vid = 'kartinki'; return draw(); }
+    startZapomnit(P.id, res);
+    try { P = (await api('/api/reels/snyat', { pid: P.id, res, n: 'vse' })).proekt; }
+    catch (e) { startZabyt(P.id, res); toast(e.message); vid = res === '480p' ? 'proba' : 'proba_gotova'; ocherk = null; return draw(); }
+    vid = null; sig = ''; draw(); poll(); loadMe();
+  }
+  async function vOchered(b) {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Кладу в очередь…') + '</span>';
+    try { const r = await api('/api/reels/v_ochered', { pid: P.id }); P = r.proekt || P; toast(T('Ролик в очереди. Сам он не выйдет: выберите там, куда и когда его выложить')); } catch (e) { toast(e.message); }
+    draw();
+  }
+
+  // ---------- опрос фоновых шагов ----------
+  function poll() {
+    if (!P || !busy() || !$('#anq')) return;
+    const token = S.pollToken, p0 = P.id;
+    clearTimeout(poll.h);
+    poll.h = setTimeout(async function tick() {
+      if (token !== S.pollToken || !$('#anq') || !P || P.id !== p0 || pid() !== p0) return;
+      try {
+        const r = await api('/api/reels/' + p0);
+        if (token !== S.pollToken || !P || P.id !== p0 || pid() !== p0) return;
+        const novyj = JSON.stringify([r.proekt.sceny.map((s) => [s.kadr, s.video]), r.proekt.sborka, r.proekt.kadry_ok, r.proekt.kartinki, r.proekt.geroi_foto, r.proekt.mesta, r.proekt.plan, r.proekt.brif.ideya]);
+        if (novyj !== sig) { sig = novyj; P = r.proekt; if (!zanyat) draw(); }
+        dosborka();
+      } catch (e) { /* сеть моргнула — спросим ещё раз */ }
+      if (busy()) poll.h = setTimeout(tick, 3000); else loadMe();
+    }, 3000);
+  }
+
+  // ролик собирается сам, когда все сцены сняты (сборка бесплатная); титры рисуем здесь — сервер только накладывает их
+  function dosborka() {
+    if (!P || zanyat) return;
+    ['480p', '720p'].forEach((r) => {
+      const sb = P.sborka[r]; if (!P.video_gotovo[r] || ready(sb) || idet(sb) || sb.error) return;
+      const klyuch = P.id + r + arr(P.sceny).map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
+      if (sobirayu[r] === klyuch) return; sobirayu[r] = klyuch; sobratRoliki(r);
+    });
+  }
+  async function sobratRoliki(r) {
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const titry = {}, teksty = {};
+      P.sceny.forEach((s) => { teksty[s.n] = s.titry; titry[s.n] = s.titry.map((t) => b64(titr(t))); });
+      P = (await api('/api/reels/sobrat', { pid: P.id, res: r, titry, teksty })).proekt; sig = ''; draw(); poll();
+    } catch (e) { toast(e.message); }
+  }
+  const CW = 720, CH = 1280;   // вертикальный кадр субтитров (сервер сверяет размер)
+  function titr(text) {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+    g.font = '700 44px Geologica, Onest, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const words = String(text || '').split(/\s+/); const lines = []; let line = '';
+    words.forEach((w) => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > Math.min(CW - 150, 900) && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line);
+    const lh = 58, h = lines.length * lh + 30, niz = Math.round(CH * 0.64), y0 = niz - h;
+    const w = Math.min(CW - 80, Math.max(...lines.map((l) => g.measureText(l).width)) + 56);
+    g.fillStyle = 'rgba(12,16,28,.62)'; g.beginPath(); g.roundRect((CW - w) / 2, y0, w, h, 18); g.fill();
+    g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, CW / 2, y0 + 15 + lh / 2 + i * lh));
+    return c;
+  }
+  const b64 = (c) => c.toDataURL('image/png').split(',')[1];
+
+  // ---------- тексты шагов ----------
+  const knop = (act, html, cls, extra) => `<button type="button" class="anq-btn ${cls || ''}" data-act="${act}" ${extra || ''}><span class="anq-lab">${html}</span></button>`;
+  const h1 = (t) => `<h1 tabindex="-1">${t}</h1>`;
+  const zhdu = (t, big) => `<div class="anq-zhdu${big ? ' big' : ''}" role="status"><span class="spin"></span><span>${t}</span></div>`;
+  const fotoKnopka = (k, nadpis) => {
+    const m = fotoMem[k];
+    return `<label class="anq-btn ${m ? '' : 'gl'}"><input type="file" accept="image/png,image/jpeg,image/webp" hidden data-ph="${k}"><span>${m ? nadpis + ' ✓' : nadpis}</span></label>` + (m ? `<img class="anq-prev" src="${m.src}" alt="">` : '');
+  };
+  function heroCards() {
+    const latest = {}; geroi().forEach((g) => { latest[g.kto || ''] = g; });
+    return Object.values(latest).map((g) => `<figure class="anq-kart-w"><img class="anq-kart" src="${esc(absUrl(g.url))}" alt="" data-lb><figcaption>${g.kto ? '<span data-no-i18n>' + esc(g.kto) + '</span>' : '<span>' + T('Вы') + '</span>'}</figcaption></figure>`).join('');
+  }
+  function kadrySetka() {
+    return `<div class="anq-kart-r">${arr(P.sceny).map((s) => ready(s.kadr) ? `<figure class="anq-kart-w"><img class="anq-kart" src="${esc(absUrl(s.kadr.url))}" alt="" data-lb><figcaption><span>${T('Сцена')}</span> <span data-no-i18n>${s.n}</span></figcaption></figure>` : '').join('')}</div>`;
+  }
+  function snimaetHtml(res, zag) {
+    const sc = arr(P.sceny), gotovo = sc.filter((s) => ready(s.video[res])).length, t0 = startT(P.id, res);
+    return `${h1(zag)}<div class="anq-prin" role="status"><p class="anq-p">${T('Заказ принят. Съёмка идёт несколько минут.')}</p><div class="anq-pol"><i></i></div>
+      <p class="anq-p">${t0 ? '<span>' + T('Прошло') + '</span> <b data-mktm="' + t0 + '" data-no-i18n>' + mmss(Date.now() - t0) + '</b>' : ''}</p>
+      <p class="anq-p small"><span>${T('Готово сцен')}</span> <span data-no-i18n>${gotovo} / ${sc.length}</span>. ${T('Страницу можно закрыть: ролик дождётся вас здесь.')}</p></div>`;
+  }
+  function roliksh(res) {
+    const sb = P.sborka[res];
+    return ready(sb) ? `<video class="anq-video" src="${esc(absUrl(sb.url))}" controls playsinline preload="metadata"></video>` : zhdu(T('Собираю ролик…'), true);
+  }
+  const oshibka = (x) => (x ? `<p class="anq-warn">${esc(x)}</p>` : '');
+
+  const VIEWS = {
+    start: () => ({ html: `<section class="anq-q">${h1(T('Сделаем мультик с вами в главной роли'))}
+      <p class="anq-p">${T('Я задам пять простых вопросов. Остальное сделаю сам. Отвечать можно голосом.')}</p>
+      <p class="anq-p small">${T('Мультик на 20 секунд. Сначала пробный ролик, за него спросим отдельно.')}</p>
+      ${knop('start', T('Начать'), 'gl')}</section>` }),
+    zanyat: () => ({ html: `<section class="anq-q">${h1(T('Рисую мультик'))}${zhdu(esc(zanyat), true)}
+      <p class="anq-p">${T('Обычно это несколько минут. Страницу можно закрыть: мультик дождётся вас здесь.')}</p></section>` }),
+    kto: () => ({ html: `<section class="anq-q">${h1(T('Кто будет в мультике?'))}
+      ${KTO_VID.map(([k, a, b]) => `<button type="button" class="anq-vyb" data-act="kto" data-k="${k}" aria-pressed="${!!P && kto() === k}"><span>${T(a)}</span>${b ? '<small>' + T(b) + '</small>' : ''}</button>`).join('')}
+      <p class="anq-p small">${T('Выбор можно поменять на следующем шаге.')}</p></section>` }),
+    foto: () => {
+      if (busyGeroi()) return { html: `<section class="anq-q">${h1(T('Рисую героя по фото'))}${zhdu(T('Обычно около минуты'), true)}</section>` };
+      const k = kto();
+      if (k === 'tovar') return { html: `<section class="anq-q">${h1(T('Добавьте фото товара'))}
+        <p class="anq-p">${T('Торт, платье или крем: снимите на однотонном фоне, без лишних предметов.')}</p>
+        ${fotoKnopka('tovar', T('Выбрать фото товара'))}</section>` };
+      const dvoe = k === 'dvoe';
+      return { html: `<section class="anq-q">${h1(T(dvoe ? 'Добавьте два фото' : 'Добавьте ваше фото'))}
+        <p class="anq-p">${T('Нужно обычное фото, где хорошо видно лицо. Подойдёт снимок с телефона.')}</p>
+        ${fotoKnopka('ya', T(dvoe ? 'Ваше фото' : 'Выбрать ваше фото'))}
+        ${dvoe ? `${fotoKnopka('dvoe', T('Фото близкого человека'))}<label class="anq-pole"><span>${T('Как его или её зовут?')}</span><input id="mkkto" data-d="mkkto" maxlength="40" placeholder="${T('Имя')}" autocomplete="off"></label>` : ''}
+        <label class="anq-sogl"><input type="checkbox" id="mksogl"><span>${T(dvoe ? 'Мы оба взрослые и согласны стать героями мультика' : 'Мне есть 18 лет, на фото я')}</span></label>
+        <p class="anq-p small">${T('Фото обработает сервис, у нас оно не хранится: остаётся только рисунок.')}</p>
+        <p class="anq-hint" id="mkhint" hidden></p>
+        ${knop('narisovat', `<span>${T(dvoe ? 'Нарисовать нас' : 'Нарисовать меня')}</span> · ${cena(cenaGeroj(dvoe ? 2 : 1))}`, 'gl')}</section>` };
+    },
+    pohozh: () => {
+      const ocenka = arr(P.geroi_foto).find((g) => typeof g.pohozh === 'number');
+      const b = busyGeroi();
+      return { html: `<section class="anq-q">${h1(T('Похожи?'))}
+        ${b ? zhdu(T('Рисую героя по фото…'), true) : ''}
+        <div class="anq-kart-r">${heroCards()}</div>
+        ${ocenka && ocenka.pohozh < 7 ? `<p class="anq-warn">${T('Посмотрите внимательно: похоже, не совсем. Можно перерисовать.')}</p>` : ''}
+        ${b ? '' : knop('pohozh-da', T('Да, похожи'), 'gl') + knop('pohozh-net', T('Нет, поправить'))}</section>` };
+    },
+    popravka: () => ({ html: `<section class="anq-q">${h1(T('Что поправить?'))}
+      <p class="anq-p">${T('Скажите или напишите: лицо, причёску, одежду, возраст.')}</p>
+      <button type="button" class="anq-btn big gl" data-mic="mkpop" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+      <textarea id="mkpop" data-d="mkpop" rows="3" aria-label="${T('Что поправить')}" placeholder="${T('Например: причёска короче, глаза больше')}"></textarea>
+      <p class="anq-p small" id="mkslysh" hidden></p>
+      ${kto() === 'dvoe' ? '' : fotoMem.ya ? '' : fotoKnopka('ya', T('Выбрать ваше фото'))}
+      <p class="anq-hint" id="mkhint" hidden></p>
+      ${knop('perepisat', `<span>${T('Перерисовать')}</span> · ${cena(cenaGeroj(kto() === 'dvoe' ? 2 : 1))}`, 'gl')}</section>` }),
+    ideya: () => ({ html: `<section class="anq-q">${h1(T('О чём мультик?'))}
+      <p class="anq-p">${T('Расскажите одной-двумя фразами, как подруге.')}</p>
+      <button type="button" class="anq-btn big gl" data-mic="mkidea" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+      <p class="anq-p small" id="mkslysh" hidden></p>
+      <textarea id="mkidea" data-d="mkidea" rows="4" aria-label="${T('О чём мультик')}" placeholder="${T('Или напишите здесь')}">${esc(polya(P.brif.ideya)['Идея'] || '')}</textarea>
+      <p class="anq-hint" id="mkhint" hidden></p>
+      ${knop('dalee', T('Дальше'), 'gl')}
+      <p class="anq-p">${T('Не знаете? Выберите готовую идею:')}</p>
+      ${IDEI.map((x, i) => `<button type="button" class="anq-vyb" data-act="idea-vyb" data-i="${i}"><span>${T(x)}</span></button>`).join('')}
+      <button type="button" class="anq-tiho" data-act="pomoch">${T('Помочь с идеей')} · ${cena(3)}</button></section>` }),
+    povorot: () => ({ html: `<section class="anq-q">${h1(T('Что будет смешного?'))}
+      <p class="anq-p">${T('Выберите, что случится дальше.')}</p>
+      ${POV.map((x, i) => `<button type="button" class="anq-vyb" data-act="pov" data-i="${i}" aria-pressed="${vybor.pov === String(i)}"><span>${T(x)}</span></button>`).join('')}
+      ${knop('pridumat', T('Придумайте за меня'), 'quiet')}
+      <p class="anq-hint" id="mkhint" hidden></p>
+      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
+    gde: () => ({ html: `<section class="anq-q">${h1(T('Где это происходит?'))}
+      ${MESTA.map((x, i) => `<button type="button" class="anq-vyb" data-act="mesto-vyb" data-i="${i}" aria-pressed="${vybor.mesto === String(i)}"><span>${T(x[0])}</span>${x[1] ? '<small>' + T(x[1]) + '</small>' : ''}</button>`).join('')}
+      <button type="button" class="anq-btn big gl" data-mic="mkmesto" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+      <textarea id="mkmesto" data-d="mkmesto" rows="2" aria-label="${T('Опишите место')}" placeholder="${T('Или опишите своими словами')}"></textarea>
+      <p class="anq-p small" id="mkslysh" hidden></p>
+      ${fotoKnopka('mesto', T('Добавить фото своего места'))}
+      <p class="anq-hint" id="mkhint" hidden></p>
+      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
+    konec: () => ({ html: `<section class="anq-q">${h1(T('Что сказать в конце?'))}
+      <p class="anq-p">${T('Эту фразу скажет герой.')}</p>
+      ${KON.map((x, i) => `<button type="button" class="anq-vyb" data-act="konec-vyb" data-i="${i}" aria-pressed="${vybor.konec === String(i)}"><span>${T(x)}</span></button>`).join('')}
+      <button type="button" class="anq-btn big gl" data-mic="mkkonec" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+      <textarea id="mkkonec" data-d="mkkonec" rows="2" aria-label="${T('Фраза в конце')}" placeholder="${T('Или скажите своими словами')}"></textarea>
+      <p class="anq-p small" id="mkslysh" hidden></p>
+      <p class="anq-hint" id="mkhint" hidden></p>
+      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
+    itog: () => {
+      const f = polya(P.brif.ideya), k = kto();
+      const rows = [[T('Герои'), T(k === 'dvoe' ? 'Вы и близкий человек' : k === 'tovar' ? 'Ваш товар' : 'Вы'), 'foto'], [T('История'), [f['Идея'], f['Смешное']].filter(Boolean).join('. '), 'ideya'], [T('Место'), f['Место'], 'gde'], [T('В конце'), f['Конец'], 'konec']];
+      const c = cenaKonveyer();
+      return { html: `<section class="anq-q">${h1(T('Всё верно?'))}
+        <ul class="anq-itog">${rows.map(([a, b, v]) => `<li><span><b>${a}</b><span data-no-i18n>${esc(b || '—')}</span></span><button type="button" class="anq-tiho" data-act="izmenit" data-v="${v}">${T('Изменить')}</button></li>`).join('')}</ul>
+        <p class="anq-p">${T('Сценарий, место и картинки к сценам:')} <b>${cena(c)}</b>. ${T('Съёмку потом подтвердите отдельно.')}</p>
+        ${knop('itog', `<span>${T('Нарисовать мультик')}</span> · ${cena(c)}`, 'gl')}</section>` };
+    },
+    kadry: () => {
+      const err = arr(P.sceny).map((s) => s.kadr && s.kadr.error).filter(Boolean)[0];
+      return { html: `<section class="anq-q">${h1(T('Рисую картинки к сценам'))}
+        ${err ? oshibka(err) + knop('kadr-ret', T('Попробовать ещё раз'), 'gl') : zhdu('<span data-no-i18n>' + arr(P.sceny).filter((s) => ready(s.kadr)).length + ' / ' + arr(P.sceny).length + '</span>', true)}
+        <p class="anq-p">${T('Можно закрыть страницу. Картинки дождутся вас здесь.')}</p>${kadrySetka()}</section>` };
+    },
+    kartinki: () => ({ html: `<section class="anq-q">${h1(T('Нравятся картинки?'))}
+      <p class="anq-p">${T('Так будет выглядеть каждая сцена. Нравится — скажите «да», и можно снимать пробу.')}</p>${kadrySetka()}
+      ${knop('da-kartinki', T('Да, нравится'), 'gl')}</section>` }),
+    proba: () => {
+      const err = arr(P.sceny).map((s) => s.video['480p'].error).filter(Boolean)[0];
+      return { html: `<section class="anq-q">${h1(T('Снимем пробу?'))}
+        ${oshibka(err)}
+        <p class="anq-p">${T('Пробный ролик в черновом качестве: проверить движение и историю. Для Instagram потом будет чёткий.')}</p>
+        ${knop('proba', `<span>${T('Снять пробу')}</span> · ${cena(cenaRes('480p'))}`, 'gl')}</section>` };
+    },
+    snimayu480: () => ({ html: `<section class="anq-q">${snimaetHtml('480p', T('Снимаю пробу'))}</section>` }),
+    snimayu720: () => ({ html: `<section class="anq-q">${snimaetHtml('720p', T('Снимаю чёткий ролик'))}</section>` }),
+    proba_gotova: () => ({ html: `<section class="anq-q">${h1(T('Нравится?'))}
+      ${roliksh('480p')}
+      ${knop('chistovoj', `<span>${T('Да, сделать чёткий')}</span> · ${cena(cenaRes('720p'))}`, 'gl')}
+      ${knop('proba-eshche', T('Снять пробу ещё раз'), 'quiet')}</section>` }),
+    gotovo: () => {
+      const gotov = ready(P.sborka['720p']);
+      return { html: `<section class="anq-q">${h1(T('Готово!'))}
+        ${roliksh('720p')}
+        ${gotov ? `<a class="anq-btn gl" href="${esc(absUrl(P.sborka['720p'].url))}" download="jasa-multik.mp4">${T('Сохранить в телефон')}</a>` : ''}
+        ${gotov && !P.v_ocheredi ? knop('v-ochered', T('В очередь Instagram'), '') : ''}
+        ${P.v_ocheredi ? `<p class="anq-p">${T('Ролик в очереди публикаций. Выложить его выберете там сами.')}</p>` : ''}
+        <p class="anq-p small">${T('Подпись к посту уже написана:')}</p>
+        <textarea readonly rows="4" aria-label="${T('Подпись к посту')}" data-no-i18n>${esc(P.podpis || '')}</textarea>
+        ${knop('novyj', T('Сделать ещё один'), 'quiet')}</section>` };
+    },
+  };
+
+  // ---------- стиль: крупно, контрастно, без прокрутки вбок ----------
+  function style() {
+    if (document.getElementById('anq-style')) return;
+    const s = document.createElement('style'); s.id = 'anq-style';
+    s.textContent = `
+#anq{max-width:640px;font-size:20px;line-height:1.45;color:var(--text)}
+#anq .anq-hod{margin:0 0 18px}#anq .anq-hod>span{font-size:20px;color:var(--muted)}#anq .anq-hod div{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}#anq .anq-hod i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .3s var(--ease)}
+#anq .anq-q{display:grid;gap:14px}
+#anq h1{font:700 clamp(1.9rem,1.4rem + 2.2vw,2.5rem)/1.15 var(--disp);color:var(--ink);margin:0 0 6px;text-wrap:balance;outline:0}
+#anq .anq-p{margin:0;font-size:20px;color:var(--text);max-width:60ch}#anq .anq-hint,#anq .anq-warn{font-size:20px;line-height:1.35;margin:0}#anq .anq-p.small,#anq .small{font-size:20px;color:var(--muted)}
+#anq .anq-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;border-radius:20px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:600 20px/1.25 var(--body);padding:12px 20px;text-align:center;text-decoration:none;cursor:pointer}
+#anq .anq-btn.gl{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#anq .anq-conf .anq-btn{display:block;text-align:center;line-height:1.3}#anq .anq-lab{display:block;text-align:center;line-height:1.3}#anq .anq-pr{white-space:nowrap}
+#anq .anq-btn.big{min-height:88px;font-size:22px}
+#anq .anq-btn.quiet{background:var(--surface-2);border-color:var(--line)}
+#anq .anq-btn:disabled{opacity:.8;cursor:default}
+#anq .anq-btn:focus-visible,#anq .anq-vyb:focus-visible,#anq .anq-tiho:focus-visible,#anq textarea:focus-visible,#anq input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#anq .anq-vyb{display:block;width:100%;text-align:left;min-height:72px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 20px/1.3 var(--body);padding:14px 20px;cursor:pointer}
+#anq .anq-vyb small{display:block;font:400 20px/1.35 var(--body);color:var(--muted);margin-top:4px}
+#anq .anq-vyb:hover{border-color:var(--ink)}#anq .anq-vyb[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+#anq .anq-tiho{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;min-height:48px;padding:0 6px;cursor:pointer;font:500 20px/1.3 var(--body);justify-self:start}
+#anq .anq-nazad-w{margin:0 0 4px}
+#anq .anq-pole{display:grid;gap:6px;font-size:20px;color:var(--ink)}
+#anq textarea,#anq .anq-pole input{width:100%;border:2px solid var(--ink);border-radius:20px;background:var(--field);color:var(--ink);font:400 20px/1.45 var(--body);padding:14px 16px;resize:vertical;min-height:64px}
+#anq .anq-pole input{min-height:60px}
+#anq textarea[readonly]{font-size:20px;min-height:110px}
+#anq .anq-sogl{display:flex;gap:14px;align-items:flex-start;font-size:20px;cursor:pointer;min-height:48px;color:var(--ink)}#anq .anq-sogl input{width:30px;height:30px;flex:none;accent-color:var(--accent);margin:2px 0 0}
+#anq .anq-hint,#anq .anq-warn{color:var(--ink);background:var(--warn-soft);border-radius:14px;padding:12px 16px;font-size:20px}
+#anq .anq-conf{display:grid;gap:12px;background:var(--surface-2);border:2px solid var(--ink);border-radius:22px;padding:18px;margin-bottom:6px}
+#anq .anq-big{font-size:20px;color:var(--ink);margin:0}
+#anq .anq-zhdu{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:20px;min-height:64px}#anq .anq-zhdu.big{min-height:88px}
+#anq .spin{width:26px;height:26px;flex:none;border-width:3px}
+#anq .anq-kart-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+#anq .anq-kart-w{margin:0;display:grid;gap:6px}#anq .anq-kart{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:2px solid var(--line);display:block;cursor:zoom-in;background:var(--surface)}
+#anq .anq-kart-w figcaption{font-size:20px;color:var(--muted)}
+#anq .anq-prev{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block}
+#anq .anq-itog{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}#anq .anq-itog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;border-bottom:2px solid var(--line);padding:12px 0}
+#anq .anq-itog b{display:block;font-size:20px;font-weight:500;color:var(--muted)}
+#anq .anq-prin{display:grid;gap:10px}#anq .anq-pol{height:12px;border-radius:99px;background:var(--line);overflow:hidden}#anq .anq-pol i{display:block;width:40%;height:100%;border-radius:99px;background:var(--accent);animation:mkpol 1.6s ease-in-out infinite}
+@keyframes mkpol{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#anq .anq-video{width:100%;max-width:320px;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}
+@media (max-width:640px){#anq .anq-kart-r{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){#anq .anq-pol i{animation:none;width:100%;opacity:.5}#anq .spin{animation:none}#anq .anq-hod i{transition:none}}
+`;
+    document.head.appendChild(s);
+  }
+
+  J.routes.multik = screen;
+  if ((location.hash || '').startsWith('#/multik')) J.route();
+})();
