@@ -153,7 +153,8 @@ dialog::backdrop{background:rgba(3,8,20,.7)}
 .sh.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}.sh.wa{background:#25d366;color:#05301a}.sh.tg{background:#2aabee}
 .sh.th{background:#101010;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.sh.fb{background:#1877f2}.sh.vk{background:#0077ff}
 .sh.more,.sh.cp{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
-#cardDlg{width:min(420px,94vw);padding:20px}#cardDlg img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:16px;margin:4px 0 14px;background:#040c1c}
+#cardDlg{width:min(420px,94vw);padding:20px}#cardDlg img.wait{width:min(300px,100%);aspect-ratio:9/16;animation:zhdem 1.1s ease-in-out infinite alternate}@keyframes zhdem{from{opacity:.45}to{opacity:1}}
+#cardDlg img{display:block;width:auto;max-width:100%;max-height:min(62vh,calc(100vh - 340px));border-radius:16px;margin:4px auto 14px;background:#040c1c}
 dialog .actions{flex-direction:column}
 footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 @media (max-width:900px){.two{grid-template-columns:1fr;gap:32px}.row3{grid-template-columns:1fr}header{padding:14px 18px;flex-wrap:wrap}section{padding:52px 18px}nav{gap:14px}nav a.hide-m{display:none}}
@@ -557,7 +558,7 @@ m_eye:'Жеке жинақ',m_h:'Менің қар ұшқындарым',m_lead:
 m_empty:'Әзірге бос. Кез келген қар ұшқынының жанындағы «♡ Менің қар ұшқындарыма» батырмасын бас.',
 m_name:'Атаулы',m_love:'Екеуге',m_wish:'Тілек',m_del:'Алып тастау',
 foot:'JASA · Атаулы қар ұшқыны. Қар ұшқынының «мінезі» мен «үйлесімділігі» — ойын әрі символ, тұлғаны бағалайтын тест емес.',
-ig_h:'Жүктеп алмас бұрын',ig_t:'Қар ұшқыныңызды жүктеп алу үшін Instagram-дағы @jasa_asia парақшамызға жазылыңыз. Онда жаңа өрнектер мен мерекелік идеяларды жариялаймыз.',
+ig_h:'Жүктеп алмас бұрын',ig_t:'Қар ұшқыныңызды жүктеп алу үшін Instagram-дағы @jasa_asia парақшамызға жазылыңыз. Онда жаңа өрнектер мен мерекелік идеяларды жариялаймыз. Жазылған соң осы бетке оралыңыз — карточкаңыз өзі ашылады.',
 ig_go:'Instagram-да жазылу',ig_done:'Жазылдым — жүктеу',b_cancel:'Болдырмау',
 p_first:'Бірінші',p_second:'Екінші',p_slit_top:'{a} · ойық жоғарыда',p_slit_bot:'{b} · ойық төменде',
 p_score:'Өрнектер үйлесімділігі',p_growing:'өсуде…',p_meet:'Сәулелердің тоғысуы: {x} %',p_cover:'Бірге жабылған шеңбер: {x} %',
@@ -661,7 +662,7 @@ m_eye:'Моя коллекция',m_h:'Мои снежинки',m_lead:'Сохр
 m_empty:'Пока пусто. Нажми «♡ В мои снежинки» у любой снежинки.',
 m_name:'Именная',m_love:'Для двоих',m_wish:'Желание',m_del:'Убрать',
 foot:'JASA · Именная снежинка. «Характер» и «совместимость» снежинки — игра и символ, а не тест личности.',
-ig_h:'Перед скачиванием',ig_t:'Чтобы скачать снежинку, подпишитесь на наш Instagram @jasa_asia. Там мы публикуем новые узоры и идеи к праздникам.',
+ig_h:'Перед скачиванием',ig_t:'Чтобы скачать снежинку, подпишитесь на наш Instagram @jasa_asia. Там мы публикуем новые узоры и идеи к праздникам. Потом вернитесь на эту страницу — карточка откроется сама.',
 ig_go:'Подписаться в Instagram',ig_done:'Я подписался — скачать',b_cancel:'Отмена',
 p_first:'Первый',p_second:'Второй',p_slit_top:'{a} · паз сверху',p_slit_bot:'{b} · паз снизу',
 p_score:'Совместимость узоров',p_growing:'растут…',p_meet:'Лучи встречаются: {x} %',p_cover:'Вместе закрывают круг: {x} %',
@@ -1066,12 +1067,25 @@ $('dlWish').onclick=()=>gate(()=>{if(!wish.S)return;if(!wish.frozen){wish.frozen
 $('orderWish').onclick=()=>{selFmt='wish';drawFormats()};
 
 /* ===== Instagram перед скачиванием (проверить подписку сайт не может — просим и доверяем) ===== */
-let igPending=null,igT=0;
-function gate(fn){if(LS.get('ig_ok')){fn();return}igPending=fn;clearTimeout(igT);$('igDone').disabled=true;$('igDlg').showModal()}
-$('igGo').addEventListener('click',()=>{clearTimeout(igT);igT=setTimeout(()=>{$('igDone').disabled=false},2500)});
+/* 10.12: ушёл подписываться — вернулся — карточка открывается сама. Телефон, пока человек в Instagram, может выгрузить вкладку,
+   поэтому введённое держим в sessionStorage (только эта вкладка, в сеть не уходит) и после перезагрузки возвращаем на место. */
+let igPending=null,igWhat='',igT=0,igAway=false;const IGK='qar_ig_wait',IG_IN=['fam','nam','otc','loveA','loveB','codeName','codeDate','codeCity','codeJob','codePlace','codeWords','wName','wText'];
+const igStore=v=>{try{v?sessionStorage.setItem(IGK,JSON.stringify(v)):sessionStorage.removeItem(IGK)}catch(e){}};
+function gate(fn,what){if(LS.get('ig_ok')){fn();return}igPending=fn;igWhat=what||'';igAway=false;clearTimeout(igT);$('igDone').disabled=true;$('igDlg').showModal()}
+function igFinish(){LS.set('ig_ok','1');igStore(null);const f=igPending;igPending=null;igAway=false;if($('igDlg').open)$('igDlg').close();if(f)f()}
+$('igGo').addEventListener('click',()=>{igAway=true;if(igWhat)igStore({s:igWhat,t:Date.now(),v:Object.fromEntries(IG_IN.map(i=>[i,$(i).value]))});clearTimeout(igT);igT=setTimeout(()=>{$('igDone').disabled=false},2500)});
+let igHid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){igHid=igAway?Date.now():0;return}
+  if(igAway&&igPending&&igHid&&Date.now()-igHid>1500)igFinish()});
 $('igDlg').addEventListener('close',()=>clearTimeout(igT));
-$('igDone').onclick=()=>{LS.set('ig_ok','1');$('igDlg').close();const f=igPending;igPending=null;if(f)f()};
-$('igClose').onclick=()=>{igPending=null;$('igDlg').close()};
+$('igDlg').addEventListener('cancel',()=>{igPending=null;igAway=false;igStore(null)});
+$('igDone').onclick=igFinish;
+$('igClose').onclick=()=>{igPending=null;igAway=false;igStore(null);$('igDlg').close()};
+/* вкладку выгрузили, пока человек был в Instagram: до первого рисования вернуть поля, после — открыть ту же карточку */
+let igBack=null;
+function igRestore(){let d=null;try{d=JSON.parse(sessionStorage.getItem(IGK)||'null')}catch(e){}igStore(null);if(!d||!d.v||Date.now()-d.t>3.6e6||!SEC[d.s])return;
+  for(const i of IG_IN)if(typeof d.v[i]==='string')$(i).value=d.v[i];heroUsed=!!d.v.nam;igBack=d.s}
+function igResume(){if(!igBack)return;const s=igBack;igBack=null;LS.set('ig_ok','1');if(s==='love'&&!pair.A)pairStart();if(s==='wish'){wish.frozen=true;wish.date=today();wishShow()}
+  $(SEC[s]).scrollIntoView();cardOpen(s)}
 
 /* ===== 5. заказ: печать белым пластиком, доставка 2 дня, оплата Kaspi, заказ — в WhatsApp ===== */
 const PRICE1=2490,PRICE2=1990;                          // первая снежинка / каждая следующая (расчёт: 3D-PECHAT/snezhinki-imennye/CENA.md)
@@ -1238,7 +1252,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.share .sh');if(
 let fonP=null,logoP=null;
 const imgP=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const CARD_DRAW={name:(x,T)=>flDraw(x,T,flDone(hero.S),.893),
-  love:(x,T)=>pairDraw(x,T),code:(x,T)=>growDraw(x,T),wish:(x,T)=>wishDraw(x,T)};
+  love:(x,T)=>[pair.A,pair.B].forEach((S,i)=>{const c=document.createElement('canvas');c.width=c.height=T/2;flDraw(c.getContext('2d'),T/2,{key:S.key,next:null,F:9,fr:0},.893);x.drawImage(c,i*T/2,T/4)}),   // готовая форма, даже если пара на экране ещё растёт
+ code:(x,T)=>growDraw(x,T),wish:(x,T)=>wishDraw(x,T)};
 const cardReady=s=>!!({name:nameData().full&&hero.S,love:pair.A&&pair.B,code:seqChars()&&grow.S,wish:wish.S}[s]);
 function cardTitle(s){const v=i=>$(i).value.trim();
   return s==='name'?nameData().full:s==='love'?(v('loveA')&&v('loveB')?v('loveA')+'  ✦  '+v('loveB'):''):s==='code'?v('codeName'):v('wName')}
@@ -1267,13 +1282,16 @@ async function cardCanvas(s){
   x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,70):x.rect(px,py,pw,ph);x.fillStyle='rgba(255,255,255,.10)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(200,230,255,.45)';x.stroke();
   x.font='600 36px '+FNT;x.fillStyle='#ffffff';x.fillText(l1,W/2,py+58);x.font='700 34px '+FNT;x.fillStyle='#9fd0ff';x.fillText(l2,W/2,py+108);
   return c}
-let cardBlob=null,cardName='',cardURL='';
+let cardN=0,cardBlob=null,cardName='',cardURL='';
 function cardOpen(s){if(s==='name'&&needName())return;if(s==='name')drawName();if(s==='wish'&&wishSeq())wishUpdate();   // набрал и сразу нажал — берём последнее, не ждём паузу
   if(!cardReady(s)){alert(t('e_src'));return}
-  gate(async()=>{const c=await cardCanvas(s);c.toBlob(b=>{if(!b){alert(t('e_src'));return}cardBlob=b;cardName=fname((cardTitle(s)||'qar')+'-jasa')+'.png';cardMsg=shareMsg(s);
+  // окно — сразу, картинка — как нарисуется (на телефоне до двух секунд)
+  gate(async()=>{const im=$('cardImg'),dlg=$('cardDlg'),me=++cardN,busy=v=>{im.classList.toggle('wait',v);$('cardDl').disabled=$('cardShare').disabled=v};cardBlob=null;im.removeAttribute('src');busy(true);if(!dlg.open)dlg.showModal();
+    const bad=()=>{if(me!==cardN)return;dlg.close();alert(t('e_src'))};let c;try{c=await cardCanvas(s)}catch(e){bad();return}
+    c.toBlob(b=>{if(me!==cardN)return;if(!b){bad();return}busy(false);cardBlob=b;cardName=fname((cardTitle(s)||'qar')+'-jasa')+'.png';cardMsg=shareMsg(s);
     if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);$('cardImg').src=cardURL;
     const f=new File([b],cardName,{type:'image/png'});$('cardShare').style.display=navigator.canShare&&navigator.canShare({files:[f]})?'':'none';
-    $('cardDlg').showModal()},'image/png')})}
+    },'image/png')},s)}
 let cardMsg='';
 $('cardShare').onclick=()=>{if(!cardBlob)return;navigator.share({files:[new File([cardBlob],cardName,{type:'image/png'})],text:cardMsg}).catch(()=>{})};
 $('cardDl').onclick=()=>{if(cardBlob)dl(cardBlob,cardName)};
@@ -1929,7 +1947,7 @@ for(let i=0;i<90;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.
 (function tick(t){x.clearRect(0,0,W,H);x.fillStyle='rgba(220,238,255,.7)';for(const p of fl){p.y+=p.v/H*2;if(p.y>1)p.y=0;const px=p.x*W+Math.sin(t/2000+p.d)*12;x.beginPath();x.arc(px,p.y*H,p.r,0,7);x.fill()}requestAnimationFrame(tick)})(0)})();
 
 $('logoFlake').innerHTML=snowSVG({layers:[{key:'Именная снежинка'}],wk:1.6});
-fromHash();applyLang();drawName();drawLove();growUpdate();drawTop();drawFormats();drawMine();wishUpdate();
+igRestore();fromHash();applyLang();drawName();drawLove();growUpdate();drawTop();drawFormats();drawMine();wishUpdate();igResume();
 </script>
 </body>
 </html>
