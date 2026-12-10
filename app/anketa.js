@@ -17,16 +17,15 @@
   let sig = '';            // отпечаток проекта: опрос перерисовывает только при изменениях
   let sobirayu = {};       // ролик → ключ, для которого сборка уже просилась (не просить дважды)
   const vybor = {};        // выбор варианта на текущем экране (до «Дальше»): pov, mesto, konec
-  const ORDER = ['kto', 'foto', 'pohozh', 'ideya', 'povorot', 'gde', 'konec', 'itog'];
-  const PROG = { kto: 1, foto: 1, pohozh: 1, popravka: 1, ideya: 2, povorot: 2, gde: 3, konec: 4, itog: 5 };
-  const KTO_VID = [['ya', 'Я', ''], ['dvoe', 'Я и близкий человек', 'подруга, муж, сестра'], ['tovar', 'Мой товар', 'торт, платье, крем']];
+  const ORDER = ['istoriya', 'kto', 'foto', 'pohozh', 'itog'];   // шаги по порядку (для «Назад»)
+  const PROG = { istoriya: 1, kto: 2, foto: 2, pohozh: 2, popravka: 2, itog: 3, detali: 3 };   // «Шаг N из 3»
+  const KTO_VID = [['ya', 'Я'], ['dvoe', 'Я и близкий человек'], ['tovar', 'Мой товар']];
   const KTO_KL = { ya: 'я', dvoe: 'я и близкий человек', tovar: 'мой товар' };   // значение поля [Герой] в брифе
   const POLYA = ['Герой', 'Похожи', 'Идея', 'Смешное', 'Место', 'Конец'];
-  const IDEI = ['Первый раз попросила о помощи технику, и она всё поняла буквально', 'Показываю, что я умею: готовлю, шью, стригу, пеку', 'Поздравляю близкого человека с днём рождения'];
-  const POV = ['Просьбу поняли слишком буквально', 'Помощник оказался меньше, чем ждали', 'Всё получилось наоборот'];
-  const MESTA = [['Дома, потом в театре', 'начинаем дома, а в конце — сцена и аплодисменты'], ['Дома', ''], ['В кафе, салоне или магазине', ''], ['На улице', '']];
-  const KON = ['Мой первый опыт с искусственным интеллектом вместе с jasa!', 'Попробуйте и вы!', 'Пусть герои просто улыбнутся, без слов'];
   const DLIT = 20;         // мультик на 20 секунд: две сцены по 10 с
+  let pomState = null;     // подсказка помощника на экране: {shag, f, list, i, vopros, err}
+  let pomOff = false;      // ручки помощника нет (404): кнопки «Помогите» скрыты
+  let sozdatErr = false;   // первое сохранение истории не прошло: показываем «Попробовать ещё раз»
 
   const num = (n) => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
   // «кредит» — отдельным узлом, число — в data-no-i18n: переводим только слово
@@ -60,14 +59,12 @@
 
   // ---------- шаг из состояния проекта ----------
   function etap() {
-    if (!P) return 'start';
+    if (!P) return 'istoriya';
     const f = polya(P.brif.ideya), k = kto();
+    if (!f['Идея']) return 'istoriya';
+    if (!f['Герой']) return 'kto';
     if (k === 'tovar' ? !arr(P.kartinki).some((x) => x.rol === 'tovar') : geroi().length < (k === 'dvoe' ? 2 : 1)) return 'foto';
     if (k !== 'tovar' && !f['Похожи']) return 'pohozh';
-    if (!f['Идея']) return 'ideya';
-    if (!f['Смешное']) return 'povorot';
-    if (!f['Место']) return 'gde';
-    if (!f['Конец']) return 'konec';
     if (!P.plan) return 'itog';
     if (!P.kadry_gotovy) return 'kadry';
     if (!P.kadry_ok) return 'kartinki';
@@ -111,12 +108,13 @@
     const box = $('#anq'); if (!box) return;
     const chern = drafts(box);
     const v = zanyat ? 'zanyat' : (vid || etap());
-    const shag = PROG[v] && P ? PROG[v] : 0;
-    const view = (VIEWS[v] || VIEWS.start)();
-    const nazadHtml = (ORDER.indexOf(v) > 0 || v === 'popravka') && !zanyat ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
-    box.innerHTML = (shag ? `<div class="anq-hod"><span><span>${T('Вопрос')}</span> <span data-no-i18n>${shag}</span> <span>${T('из')}</span> <span data-no-i18n>5</span></span><div><i style="width:${shag * 20}%"></i></div></div>` : '') +
+    const shag = PROG[v] || 0;
+    const view = (VIEWS[v] || VIEWS.istoriya)();
+    const nazadHtml = (ORDER.indexOf(v) > 0 || v === 'popravka' || v === 'detali') && !zanyat ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
+    box.innerHTML = (shag ? `<div class="anq-hod"><span><span>${T('Шаг')}</span> <span data-no-i18n>${shag}</span> <span>${T('из')}</span> <span data-no-i18n>3</span></span><div><i style="width:${Math.round(shag / 3 * 100)}%"></i></div></div>` : '') +
       nazadHtml + (ocherk ? `<div class="anq-conf" role="alertdialog" aria-live="assertive"><p class="anq-big">${ocherk.tekst}</p><button type="button" class="anq-btn gl" data-act="da">${ocherk.daHtml}</button><button type="button" class="anq-btn" data-act="net">${T('Нет, вернуться')}</button></div>` : '') +
       view.html;
+    box.dataset.view = v;
     box.dataset.view = v;
     restore(box, chern);
     bind(box);
@@ -131,19 +129,19 @@
       if (act === 'net') { ocherk = null; return draw(); }
       if (act === 'da') { const f = ocherk && ocherk.da; ocherk = null; b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; if (f) f(); return; }
       if (act === 'nazad') return nazad();
-      if (act === 'start') { vid = 'kto'; return draw(); }
+      if (act === 'dalee') return dalee();
       if (act === 'kto') return vyborKto(b.dataset.k);
+      if (act === 'pom') return pomoch(b.dataset.shag, b.dataset.f, '');
+      if (act === 'pom-prinyat') { if (!pomState) return draw(); const el = $('#' + pomState.f, box); if (el) el.value = pomState.list[pomState.i]; pomState = null; return draw(); }
+      if (act === 'pom-eshche') { if (!pomState || !pomState.list.length) return draw(); pomState.i = (pomState.i + 1) % pomState.list.length; return draw(); }
+      if (act === 'pom-sam') { pomState = null; return draw(); }
+      if (act === 'pom-otvet') { if (!pomState) return draw(); const a = (($('#anqotvet', box)) || { value: '' }).value.trim(); if (!a) return hint('Ответьте хотя бы пару слов'); return pomoch(pomState.shag, pomState.f, a); }
       if (act === 'pohozh-da') return zapisat({ Похожи: 'да' });
       if (act === 'pohozh-net') { vid = 'popravka'; return draw(); }
-      if (act === 'dalee') return dalee();
       if (act === 'narisovat') return platno('foto', () => narisovat(false));
       if (act === 'perepisat') return platno('popravka', () => narisovat(true));
-      if (act === 'pomoch') return platno('pomoch', () => pomoch());
-      if (act === 'pov') { vybor.pov = b.dataset.i; return draw(); }
-      if (act === 'pridumat') { vybor.pov = '0'; return draw(); }
-      if (act === 'mesto-vyb') { vybor.mesto = b.dataset.i; return draw(); }
-      if (act === 'konec-vyb') { vybor.konec = b.dataset.i; return draw(); }
-      if (act === 'idea-vyb') { const ta = $('#mkidea', box); if (ta) ta.value = IDEI[+b.dataset.i]; return; }
+      if (act === 'detali') { vid = 'detali'; return draw(); }
+      if (act === 'detali-gotovo') return detaliSohranit();
       if (act === 'izmenit') { vid = b.dataset.v; return draw(); }
       if (act === 'itog') return platno('itog', () => konveyer());
       if (act === 'da-kartinki') { b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; return utverdit(); }
@@ -163,18 +161,20 @@
     $$('[data-mic]', box).forEach((btn) => voice(btn, (t) => {
       const ta = $('#' + btn.dataset.mic, box); if (!ta) return;
       ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + t;
-      const s = $('#mkslysh', box); if (s) { s.textContent = T('Услышал') + ': «' + t + '». ' + T('Поправьте текст, если не так.'); s.hidden = false; }
+      const s = $('#anqslysh', box); if (s) { s.textContent = T('Услышал') + ': «' + t + '». ' + T('Поправьте текст, если не так.'); s.hidden = false; }
     }));
     $$('img[data-lb]', box).forEach((im) => { im.onclick = () => lightbox(im.src, im.alt); });
   }
-  function hint(t) { const h = $('#mkhint'); if (h) { h.textContent = T(t); h.hidden = false; } else toast(T(t)); }
-  function nazad() {
-    const v = vid || etap();
-    if (v === 'popravka') { vid = 'pohozh'; return draw(); }
-    const i = ORDER.indexOf(v); if (i <= 0) { vid = null; return draw(); }
-    vid = ORDER[i - 1] === 'foto' && kto() === 'tovar' ? 'kto' : ORDER[i - 1];
-    draw();
+  function hint(t) { const h = $('#anqhint'); if (h) { h.textContent = T(t); h.hidden = false; } else toast(T(t)); }
+  // «Назад»: на шаге «Всё верно?» — к подбору героя или фото товара; у деталей — к итогу
+  function prevOf(v) {
+    if (v === 'popravka') return 'pohozh';
+    if (v === 'detali') return 'itog';
+    if (v === 'itog') return kto() === 'tovar' ? 'foto' : 'pohozh';
+    if (v === 'foto' && kto() === 'tovar') return 'kto';
+    const i = ORDER.indexOf(v); return i > 0 ? ORDER[i - 1] : null;
   }
+  function nazad() { const v = vid || etap(); vid = prevOf(v); pomState = null; draw(); }
 
   // ---------- записи в проект ----------
   async function brifSohranit(poleA) {
@@ -185,21 +185,14 @@
   }
   async function zapisat(poleA) { if (await brifSohranit(poleA)) { vid = null; sig = ''; draw(); } }
   async function vyborKto(k) {
-    const kl = KTO_KL[k];
-    if (!P) {
-      try {
-        const r = await api('/api/reels/sozdat', { brif: { ideya: 'Мультик с героем: ' + kl, dlit: DLIT, stil: '3d', golos: 'bez_slov', yazyk: kzUi() ? 'kz' : 'ru', format: '9:16' }, kartinki: [] });
-        P = r.proekt; history.replaceState(null, '', '#/multik?p=' + P.id);
-      } catch (e) { toast(e.message); return; }
-    }
-    if (!(await brifSohranit({ Герой: kl }))) return;
+    if (!(await brifSohranit({ Герой: KTO_KL[k] }))) return;
     vid = null; sig = ''; draw();
   }
 
   // фото героя: по одному на человека; для двоих — по очереди (сервер рисует одного героя за раз)
   async function narisovat(popr) {
-    const k = kto(), lyudi = k === 'dvoe' ? [['ya', ''], ['dvoe', (($('#mkkto')) || { value: '' }).value.trim()]] : [['ya', '']];
-    const popravka = popr ? (($('#mkpop')) || { value: '' }).value.trim() : '';
+    const k = kto(), lyudi = k === 'dvoe' ? [['ya', ''], ['dvoe', (($('#anqkto')) || { value: '' }).value.trim()]] : [['ya', '']];
+    const popravka = popr ? (($('#anqpop')) || { value: '' }).value.trim() : '';
     for (const [key, imya] of lyudi) {
       const foto = fotoMem[key];
       if (!foto) { vid = 'foto'; return draw(); }
@@ -221,29 +214,22 @@
     zanyat = ''; vid = null; sig = ''; draw();
   }
 
-  function dalee() {
-    const v = vid || etap(); const box = $('#anq');
-    const val = (id) => (($('#' + id, box) || { value: '' }).value || '').trim();
-    if (v === 'ideya') {
-      const t = val('mkidea');
-      if (t.length < 10) return hint('Расскажите или выберите идею');
-      return zapisat({ 'Идея': t });
-    }
-    if (v === 'povorot') {
-      if (vybor.pov == null) return hint('Выберите вариант или нажмите «Придумайте за меня»');
-      return zapisat({ 'Смешное': POV[+vybor.pov] });
-    }
-    if (v === 'gde') {
-      const t = val('mkmesto');
-      const tekst = t || (vybor.mesto != null ? MESTA[+vybor.mesto][0] + (MESTA[+vybor.mesto][1] ? ': ' + MESTA[+vybor.mesto][1] : '') : '');
-      if (!tekst) return hint('Выберите место или опишите его');
-      return zapisat({ 'Место': tekst });
-    }
-    if (v === 'konec') {
-      const t = val('mkkonec') || (vybor.konec != null ? KON[+vybor.konec] : '');
-      if (!t) return hint('Выберите фразу или напишите свою');
-      return zapisat({ 'Конец': t });
-    }
+  // шаг 1: первое «Дальше» создаёт черновик (ideya = текст истории, может быть коротким); дальше — правка истории
+  async function dalee() {
+    const t = (($('#anqidea') || { value: '' }).value || '').trim();
+    if (t.length < 3) return hint('Расскажите хотя бы пару слов');
+    if (!P) {
+      try {
+        const r = await api('/api/reels/sozdat', { brif: { ideya: sobrat({ Идея: t }), dlit: DLIT, stil: '3d', golos: 'bez_slov', yazyk: kzUi() ? 'kz' : 'ru', format: '9:16' }, kartinki: [], chernovik: true });
+        P = r.proekt; history.replaceState(null, '', '#/multik?p=' + P.id); sozdatErr = false;
+      } catch (e) { sozdatErr = true; draw(); return; }
+    } else if (!(await brifSohranit({ Идея: t }))) return;
+    vid = null; sig = ''; pomState = null; draw();
+  }
+  // шаг 3 «Добавить детали»: пустые поля не пишутся — сценарий придумает сам
+  async function detaliSohranit() {
+    const v = (id) => (($('#' + id) || { value: '' }).value || '').trim();
+    if (await brifSohranit({ Смешное: v('anqpov'), Место: v('anqmesto'), Конец: v('anqkonec') })) { vid = null; sig = ''; pomState = null; draw(); }
   }
 
   // платный шаг: сначала подтверждение в самой странице с ценой на кнопке, «Нет, вернуться» рядом; без «да» ничего не уходит
@@ -251,31 +237,38 @@
     const dv = kto() === 'dvoe' ? 2 : 1;
     if (v === 'foto') {
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint(dv === 2 ? 'Добавьте оба фото' : 'Сначала добавьте фото');
-      const sg = $('#mksogl'); if (!sg || !sg.checked) return hint('Поставьте галочку о согласии');
+      const sg = $('#anqsogl'); if (!sg || !sg.checked) return hint('Поставьте галочку о согласии');
       const c = cenaGeroj(dv);
-      return confirm_(`${T('Нарисуем героя по фото. Спишется')} ${cena(c)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
+      return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
     }
     if (v === 'popravka') {
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint('Добавьте фото ещё раз: после перезагрузки фото не хранится');
       const c = cenaGeroj(dv);
-      return confirm_(`${T('Перерисуем героя с вашими поправками. Спишется')} ${cena(c)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
+      return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
     }
-    if (v === 'pomoch') return confirm_(`${T('Помогу переписать идею. Спишется до')} ${cena(3)}. ${T('Если не выйдет, кредиты вернутся.')}`, `${T('Да, помочь')} · ${cena(3)}`, da);
-    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Нарисуем сценарий, место и картинки к сценам. Спишется до')} ${cena(c)}. ${T('Если что-то не выйдет, кредиты вернутся. Съёмку потом подтвердите отдельно.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
-    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
-    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
+    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
   }
   function confirm_(tekst, daHtml, da) { ocherk = { tekst, daHtml, da }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
-  async function pomoch() {
-    const ta = $('#mkidea'); const t = ta ? ta.value.trim() : '';
-    if (t.length < 3) { if (ta) ta.focus(); return hint('Напишите хотя бы пару слов: о чём мультик'); }
+  // помощник: бесплатный для человека; 404 — ручки ещё нет, кнопки прячем; ошибка — человеческими словами, поле не трогаем
+  async function pomoch(shag, f, otvet) {
+    const val = (id) => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+    const ps = polya(P && P.brif.ideya);
+    const slova = otvet || (f ? val(f) : '');
+    if (shag === 'istoriya' && !slova) return hint('Напишите хотя бы пару слов: о чём мультик');
+    const kontekst = { istoriya: val('anqidea') || ps['Идея'] || '', kto: KTO_KL[kto()] || '', povorot: val('anqpov') || ps['Смешное'] || '', mesto: val('anqmesto') || ps['Место'] || '', konec: val('anqkonec') || ps['Конец'] || '' };
+    const body = { shag, slova, kontekst, yazyk: kzUi() ? 'kz' : 'ru' };
+    if (P) body.pid = P.id;
     try {
-      const r = await api('/api/reels/ideya', { ideya: t, dlit: DLIT }); if (r.kredity) spend(r.kredity, r.ostatok);
-      sig = ''; zanyat = ''; vid = 'ideya'; draw();
-      const ta2 = $('#mkidea'); if (ta2) ta2.value = r.ideya;
-      const z = arr(r.zamechaniya); if (z.length) hint('Учтите: ' + z.join('; '));
-    } catch (e) { toast(e.message); }
+      const r = await api('/api/reels/pomoshnik', body);
+      pomState = { shag, f, list: [r.tekst].concat(arr(r.varianty)).filter(Boolean), i: 0, vopros: r.vopros || '' };
+    } catch (e) {
+      if (e.status === 404) pomOff = true;
+      else pomState = { shag, f, list: [], i: 0, vopros: '', err: T('Помощник сейчас не может помочь. Напишите сами, как получится.') };
+    }
+    draw();
   }
 
   async function utverdit() {
@@ -387,89 +380,84 @@
   }
   const oshibka = (x) => (x ? `<p class="anq-warn">${esc(x)}</p>` : '');
 
+  const pomKnop = (shag, f, cls, txt) => (pomOff ? '' : knop('pom', T(txt), cls, `data-shag="${shag}" data-f="${f}"`));
+  // карточка помощника: улучшенная формулировка с тремя действиями, либо один вопрос с полем ответа
+  function pomHtml(shag) {
+    const s = pomState; if (!s || s.shag !== shag) return '';
+    if (s.err) return `<div class="anq-pomk">${oshibka(s.err)}</div>`;
+    const cur = s.list[s.i] || '';
+    return `<section class="anq-pomk" aria-live="polite">${cur ? `<p class="anq-big">${T('Вот как можно сказать ярче')}</p><p class="anq-text">${esc(cur)}</p>
+      <div class="anq-pomrow">${knop('pom-prinyat', T('Берём'), 'gl')}${s.list.length > 1 ? knop('pom-eshche', T('Ещё вариант'), 'quiet') : ''}${knop('pom-sam', T('Напишу сам'), 'quiet')}</div>` : ''}
+      ${s.vopros ? `<p class="anq-big">${esc(s.vopros)}</p><label class="anq-pole"><input id="anqotvet" data-d="anqotvet" maxlength="300" autocomplete="off" aria-label="${T('Ответ')}"></label>${knop('pom-otvet', T('Ответить и улучшить'), 'gl')}` : ''}</section>`;
+  }
+  const blok = (id, nadpis, val, shag, extra) => `<div class="anq-blok"><label class="anq-pole"><span>${nadpis}</span><textarea id="${id}" data-d="${id}" rows="3" aria-label="${nadpis}">${esc(val || '')}</textarea></label>${extra || ''}${pomKnop(shag, id, 'quiet', 'Помогите')}${pomHtml(shag)}</div>`;
+
   const VIEWS = {
-    start: () => ({ html: `<section class="anq-q">${h1(T('Сделаем мультик с вами в главной роли'))}
-      <p class="anq-p">${T('Я задам пять простых вопросов. Остальное сделаю сам. Отвечать можно голосом.')}</p>
-      <p class="anq-p small">${T('Мультик на 20 секунд. Сначала пробный ролик, за него спросим отдельно.')}</p>
-      ${knop('start', T('Начать'), 'gl')}</section>` }),
-    zanyat: () => ({ html: `<section class="anq-q">${h1(T('Рисую мультик'))}${zhdu(esc(zanyat), true)}
-      <p class="anq-p">${T('Обычно это несколько минут. Страницу можно закрыть: мультик дождётся вас здесь.')}</p></section>` }),
-    kto: () => ({ html: `<section class="anq-q">${h1(T('Кто будет в мультике?'))}
-      ${KTO_VID.map(([k, a, b]) => `<button type="button" class="anq-vyb" data-act="kto" data-k="${k}" aria-pressed="${!!P && kto() === k}"><span>${T(a)}</span>${b ? '<small>' + T(b) + '</small>' : ''}</button>`).join('')}
-      <p class="anq-p small">${T('Выбор можно поменять на следующем шаге.')}</p></section>` }),
+    istoriya: () => {
+      const ps = polya(P && P.brif.ideya);
+      return { html: `<section class="anq-q">${h1(T('Расскажите историю'))}
+        <p class="anq-p">${T('Одна-две фразы: кто и что делает.')}</p>
+        <button type="button" class="anq-btn quiet" data-mic="anqidea" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+        <textarea id="anqidea" data-d="anqidea" rows="5" aria-label="${T('История')}" placeholder="${T('Или напишите здесь')}">${esc(ps['Идея'] || '')}</textarea>
+        <p class="anq-p small" id="anqslysh" hidden></p>
+        <p class="anq-hint" id="anqhint" hidden></p>
+        ${sozdatErr ? oshibka(T('Не получилось сохранить. Попробуйте ещё раз.')) + knop('dalee', T('Попробовать ещё раз'), 'gl') : pomKnop('istoriya', 'anqidea', 'gl', 'Помогите мне')}
+        ${pomHtml('istoriya')}
+        ${sozdatErr ? '' : knop('dalee', T('Дальше'), 'quiet')}</section>` };
+    },
+    kto: () => ({ html: `<section class="anq-q">${h1(T('Кто в мультике?'))}
+      ${KTO_VID.map(([k, a]) => `<button type="button" class="anq-vyb" data-act="kto" data-k="${k}" aria-pressed="${!!P && !!polya(P.brif.ideya)['Герой'] && kto() === k}"><span>${T(a)}</span></button>`).join('')}</section>` }),
     foto: () => {
       if (busyGeroi()) return { html: `<section class="anq-q">${h1(T('Рисую героя по фото'))}${zhdu(T('Обычно около минуты'), true)}</section>` };
       const k = kto();
-      if (k === 'tovar') return { html: `<section class="anq-q">${h1(T('Добавьте фото товара'))}
-        <p class="anq-p">${T('Торт, платье или крем: снимите на однотонном фоне, без лишних предметов.')}</p>
-        ${fotoKnopka('tovar', T('Выбрать фото товара'))}</section>` };
+      if (k === 'tovar') return { html: `<section class="anq-q">${h1(T('Фото товара'))}
+        <p class="anq-p">${T('Однотонный фон, без лишних предметов.')}</p>
+        ${fotoKnopka('tovar', T('Выбрать фото'))}</section>` };
       const dvoe = k === 'dvoe';
-      return { html: `<section class="anq-q">${h1(T(dvoe ? 'Добавьте два фото' : 'Добавьте ваше фото'))}
-        <p class="anq-p">${T('Нужно обычное фото, где хорошо видно лицо. Подойдёт снимок с телефона.')}</p>
-        ${fotoKnopka('ya', T(dvoe ? 'Ваше фото' : 'Выбрать ваше фото'))}
-        ${dvoe ? `${fotoKnopka('dvoe', T('Фото близкого человека'))}<label class="anq-pole"><span>${T('Как его или её зовут?')}</span><input id="mkkto" data-d="mkkto" maxlength="40" placeholder="${T('Имя')}" autocomplete="off"></label>` : ''}
-        <label class="anq-sogl"><input type="checkbox" id="mksogl"><span>${T(dvoe ? 'Мы оба взрослые и согласны стать героями мультика' : 'Мне есть 18 лет, на фото я')}</span></label>
-        <p class="anq-p small">${T('Фото обработает сервис, у нас оно не хранится: остаётся только рисунок.')}</p>
-        <p class="anq-hint" id="mkhint" hidden></p>
-        ${knop('narisovat', `<span>${T(dvoe ? 'Нарисовать нас' : 'Нарисовать меня')}</span> · ${cena(cenaGeroj(dvoe ? 2 : 1))}`, 'gl')}</section>` };
+      return { html: `<section class="anq-q">${h1(T(dvoe ? 'Два фото' : 'Ваше фото'))}
+        <p class="anq-p">${T('Обычное фото, где видно лицо.')}</p>
+        ${fotoKnopka('ya', T('Выбрать фото'))}
+        ${dvoe ? `${fotoKnopka('dvoe', T('Фото близкого человека'))}<label class="anq-pole"><span>${T('Как его или её зовут?')}</span><input id="anqkto" data-d="anqkto" maxlength="40" placeholder="${T('Имя')}" autocomplete="off"></label>` : ''}
+        <label class="anq-sogl"><input type="checkbox" id="anqsogl"><span>${T(dvoe ? 'Мы оба взрослые и согласны стать героями' : 'Мне есть 18 лет, на фото я')}</span></label>
+        <p class="anq-p small">${T('Фото не хранится: остаётся только рисунок.')}</p>
+        <p class="anq-hint" id="anqhint" hidden></p>
+        ${knop('narisovat', `<span>${T(dvoe ? 'Нарисовать нас' : 'Нарисовать героя')}</span> · ${cena(cenaGeroj(dvoe ? 2 : 1))}`, 'gl')}</section>` };
     },
     pohozh: () => {
       const ocenka = arr(P.geroi_foto).find((g) => typeof g.pohozh === 'number');
       const b = busyGeroi();
-      return { html: `<section class="anq-q">${h1(T('Похожи?'))}
+      return { html: `<section class="anq-q">${h1(T('Похожа?'))}
         ${b ? zhdu(T('Рисую героя по фото…'), true) : ''}
         <div class="anq-kart-r">${heroCards()}</div>
-        ${ocenka && ocenka.pohozh < 7 ? `<p class="anq-warn">${T('Посмотрите внимательно: похоже, не совсем. Можно перерисовать.')}</p>` : ''}
-        ${b ? '' : knop('pohozh-da', T('Да, похожи'), 'gl') + knop('pohozh-net', T('Нет, поправить'))}</section>` };
+        ${ocenka && ocenka.pohozh < 7 ? `<p class="anq-warn">${T('Похоже, не совсем.')}</p>` : ''}
+        ${b ? '' : knop('pohozh-da', T('Да, похожа'), 'gl') + knop('pohozh-net', T('Нет, поправить'))}</section>` };
     },
     popravka: () => ({ html: `<section class="anq-q">${h1(T('Что поправить?'))}
-      <p class="anq-p">${T('Скажите или напишите: лицо, причёску, одежду, возраст.')}</p>
-      <button type="button" class="anq-btn big gl" data-mic="mkpop" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
-      <textarea id="mkpop" data-d="mkpop" rows="3" aria-label="${T('Что поправить')}" placeholder="${T('Например: причёска короче, глаза больше')}"></textarea>
-      <p class="anq-p small" id="mkslysh" hidden></p>
-      ${kto() === 'dvoe' ? '' : fotoMem.ya ? '' : fotoKnopka('ya', T('Выбрать ваше фото'))}
-      <p class="anq-hint" id="mkhint" hidden></p>
+      <button type="button" class="anq-btn quiet" data-mic="anqpop" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
+      <textarea id="anqpop" data-d="anqpop" rows="3" aria-label="${T('Что поправить')}" placeholder="${T('Или напишите здесь')}"></textarea>
+      <p class="anq-p small" id="anqslysh" hidden></p>
+      <p class="anq-hint" id="anqhint" hidden></p>
+      ${fotoMem.ya ? '' : fotoKnopka('ya', T('Выбрать фото'))}
       ${knop('perepisat', `<span>${T('Перерисовать')}</span> · ${cena(cenaGeroj(kto() === 'dvoe' ? 2 : 1))}`, 'gl')}</section>` }),
-    ideya: () => ({ html: `<section class="anq-q">${h1(T('О чём мультик?'))}
-      <p class="anq-p">${T('Расскажите одной-двумя фразами, как подруге.')}</p>
-      <button type="button" class="anq-btn big gl" data-mic="mkidea" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
-      <p class="anq-p small" id="mkslysh" hidden></p>
-      <textarea id="mkidea" data-d="mkidea" rows="4" aria-label="${T('О чём мультик')}" placeholder="${T('Или напишите здесь')}">${esc(polya(P.brif.ideya)['Идея'] || '')}</textarea>
-      <p class="anq-hint" id="mkhint" hidden></p>
-      ${knop('dalee', T('Дальше'), 'gl')}
-      <p class="anq-p">${T('Не знаете? Выберите готовую идею:')}</p>
-      ${IDEI.map((x, i) => `<button type="button" class="anq-vyb" data-act="idea-vyb" data-i="${i}"><span>${T(x)}</span></button>`).join('')}
-      <button type="button" class="anq-tiho" data-act="pomoch">${T('Помочь с идеей')} · ${cena(3)}</button></section>` }),
-    povorot: () => ({ html: `<section class="anq-q">${h1(T('Что будет смешного?'))}
-      <p class="anq-p">${T('Выберите, что случится дальше.')}</p>
-      ${POV.map((x, i) => `<button type="button" class="anq-vyb" data-act="pov" data-i="${i}" aria-pressed="${vybor.pov === String(i)}"><span>${T(x)}</span></button>`).join('')}
-      ${knop('pridumat', T('Придумайте за меня'), 'quiet')}
-      <p class="anq-hint" id="mkhint" hidden></p>
-      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
-    gde: () => ({ html: `<section class="anq-q">${h1(T('Где это происходит?'))}
-      ${MESTA.map((x, i) => `<button type="button" class="anq-vyb" data-act="mesto-vyb" data-i="${i}" aria-pressed="${vybor.mesto === String(i)}"><span>${T(x[0])}</span>${x[1] ? '<small>' + T(x[1]) + '</small>' : ''}</button>`).join('')}
-      <button type="button" class="anq-btn big gl" data-mic="mkmesto" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
-      <textarea id="mkmesto" data-d="mkmesto" rows="2" aria-label="${T('Опишите место')}" placeholder="${T('Или опишите своими словами')}"></textarea>
-      <p class="anq-p small" id="mkslysh" hidden></p>
-      ${fotoKnopka('mesto', T('Добавить фото своего места'))}
-      <p class="anq-hint" id="mkhint" hidden></p>
-      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
-    konec: () => ({ html: `<section class="anq-q">${h1(T('Что сказать в конце?'))}
-      <p class="anq-p">${T('Эту фразу скажет герой.')}</p>
-      ${KON.map((x, i) => `<button type="button" class="anq-vyb" data-act="konec-vyb" data-i="${i}" aria-pressed="${vybor.konec === String(i)}"><span>${T(x)}</span></button>`).join('')}
-      <button type="button" class="anq-btn big gl" data-mic="mkkonec" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
-      <textarea id="mkkonec" data-d="mkkonec" rows="2" aria-label="${T('Фраза в конце')}" placeholder="${T('Или скажите своими словами')}"></textarea>
-      <p class="anq-p small" id="mkslysh" hidden></p>
-      <p class="anq-hint" id="mkhint" hidden></p>
-      ${knop('dalee', T('Дальше'), 'gl')}</section>` }),
+    detali: () => {
+      const ps = polya(P.brif.ideya);
+      return { html: `<section class="anq-q">${h1(T('Добавить детали'))}
+        <p class="anq-p small">${T('Необязательно. Что не заполните, придумает сценарий.')}</p>
+        <p class="anq-hint" id="anqhint" hidden></p>
+        ${blok('anqpov', T('Что будет смешного?'), ps['Смешное'], 'povorot')}
+        ${blok('anqmesto', T('Где это происходит?'), ps['Место'], 'mesto', fotoKnopka('mesto', T('Фото своего места')))}
+        ${blok('anqkonec', T('Что сказать в конце?'), ps['Конец'], 'konec')}
+        ${knop('detali-gotovo', T('Готово'), 'gl')}</section>` };
+    },
     itog: () => {
       const f = polya(P.brif.ideya), k = kto();
-      const rows = [[T('Герои'), T(k === 'dvoe' ? 'Вы и близкий человек' : k === 'tovar' ? 'Ваш товар' : 'Вы'), 'foto'], [T('История'), [f['Идея'], f['Смешное']].filter(Boolean).join('. '), 'ideya'], [T('Место'), f['Место'], 'gde'], [T('В конце'), f['Конец'], 'konec']];
+      const rows = [[T('Герой'), T(k === 'dvoe' ? 'Вы и близкий человек' : k === 'tovar' ? 'Ваш товар' : 'Вы'), 'kto'], [T('История'), f['Идея'], 'istoriya']];
+      if (f['Смешное'] || f['Место'] || f['Конец']) rows.push([T('Детали'), [f['Смешное'], f['Место'], f['Конец']].filter(Boolean).join('. '), 'detali']);
       const c = cenaKonveyer();
       return { html: `<section class="anq-q">${h1(T('Всё верно?'))}
         <ul class="anq-itog">${rows.map(([a, b, v]) => `<li><span><b>${a}</b><span data-no-i18n>${esc(b || '—')}</span></span><button type="button" class="anq-tiho" data-act="izmenit" data-v="${v}">${T('Изменить')}</button></li>`).join('')}</ul>
-        <p class="anq-p">${T('Сценарий, место и картинки к сценам:')} <b>${cena(c)}</b>. ${T('Съёмку потом подтвердите отдельно.')}</p>
-        ${knop('itog', `<span>${T('Нарисовать мультик')}</span> · ${cena(c)}`, 'gl')}</section>` };
+        ${knop('itog', `<span>${T('Сделать мультик')}</span> · ${cena(c)}`, 'gl')}
+        <button type="button" class="anq-tiho" data-act="detali">${T('Добавить детали (необязательно)')}</button></section>` };
     },
     kadry: () => {
       const err = arr(P.sceny).map((s) => s.kadr && s.kadr.error).filter(Boolean)[0];
@@ -478,15 +466,16 @@
         <p class="anq-p">${T('Можно закрыть страницу. Картинки дождутся вас здесь.')}</p>${kadrySetka()}</section>` };
     },
     kartinki: () => ({ html: `<section class="anq-q">${h1(T('Нравятся картинки?'))}
-      <p class="anq-p">${T('Так будет выглядеть каждая сцена. Нравится — скажите «да», и можно снимать пробу.')}</p>${kadrySetka()}
+      <p class="anq-p">${T('Если нравятся, снимем пробу.')}</p>${kadrySetka()}
       ${knop('da-kartinki', T('Да, нравится'), 'gl')}</section>` }),
     proba: () => {
       const err = arr(P.sceny).map((s) => s.video['480p'].error).filter(Boolean)[0];
       return { html: `<section class="anq-q">${h1(T('Снимем пробу?'))}
         ${oshibka(err)}
-        <p class="anq-p">${T('Пробный ролик в черновом качестве: проверить движение и историю. Для Instagram потом будет чёткий.')}</p>
+        <p class="anq-p">${T('Черновой ролик, чтобы проверить движение.')}</p>
         ${knop('proba', `<span>${T('Снять пробу')}</span> · ${cena(cenaRes('480p'))}`, 'gl')}</section>` };
     },
+    zanyat: () => ({ html: `<section class="anq-q">${h1(T('Рисую мультик'))}${zhdu(esc(zanyat), true)}</section>` }),
     snimayu480: () => ({ html: `<section class="anq-q">${snimaetHtml('480p', T('Снимаю пробу'))}</section>` }),
     snimayu720: () => ({ html: `<section class="anq-q">${snimaetHtml('720p', T('Снимаю чёткий ролик'))}</section>` }),
     proba_gotova: () => ({ html: `<section class="anq-q">${h1(T('Нравится?'))}
@@ -546,6 +535,10 @@
 #anq .anq-prin{display:grid;gap:10px}#anq .anq-pol{height:12px;border-radius:99px;background:var(--line);overflow:hidden}#anq .anq-pol i{display:block;width:40%;height:100%;border-radius:99px;background:var(--accent);animation:mkpol 1.6s ease-in-out infinite}
 @keyframes mkpol{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #anq .anq-video{width:100%;max-width:320px;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}
+#anq .anq-pomk{display:grid;gap:12px;background:var(--surface-2);border:2px solid var(--accent);border-radius:22px;padding:16px}
+#anq .anq-text{margin:0;font-size:22px;line-height:1.4;color:var(--ink)}
+#anq .anq-pomrow{display:grid;gap:10px}
+#anq .anq-blok{display:grid;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--line)}
 @media (max-width:640px){#anq .anq-kart-r{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){#anq .anq-pol i{animation:none;width:100%;opacity:.5}#anq .spin{animation:none}#anq .anq-hod i{transition:none}}
 `;
