@@ -239,16 +239,16 @@
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint(dv === 2 ? 'Добавьте оба фото' : 'Сначала добавьте фото');
       const sg = $('#anqsogl'); if (!sg || !sg.checked) return hint('Поставьте галочку о согласии');
       const c = cenaGeroj(dv);
-      return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
+      return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
     }
     if (v === 'popravka') {
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint('Добавьте фото ещё раз: после перезагрузки фото не хранится');
       const c = cenaGeroj(dv);
-      return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
+      return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
     }
-    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
-    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
-    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Не выйдет — вернём.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
+    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}.`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}.`, `${T('Да, снимать')} · ${cena(c)}`, da); }
   }
   function confirm_(tekst, daHtml, da) { ocherk = { tekst, daHtml, da }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
@@ -390,7 +390,7 @@
       <div class="anq-pomrow">${knop('pom-prinyat', T('Берём'), 'gl')}${s.list.length > 1 ? knop('pom-eshche', T('Ещё вариант'), 'quiet') : ''}${knop('pom-sam', T('Напишу сам'), 'quiet')}</div>` : ''}
       ${s.vopros ? `<p class="anq-big">${esc(s.vopros)}</p><label class="anq-pole"><input id="anqotvet" data-d="anqotvet" maxlength="300" autocomplete="off" aria-label="${T('Ответ')}"></label>${knop('pom-otvet', T('Ответить и улучшить'), 'gl')}` : ''}</section>`;
   }
-  const blok = (id, nadpis, val, shag, extra) => `<div class="anq-blok"><label class="anq-pole"><span>${nadpis}</span><textarea id="${id}" data-d="${id}" rows="3" aria-label="${nadpis}">${esc(val || '')}</textarea></label>${extra || ''}${pomKnop(shag, id, 'quiet', 'Помогите')}${pomHtml(shag)}</div>`;
+  const blok = (id, nadpis, val, shag, extra) => `<div class="anq-blok"><label class="anq-pole"><span>${nadpis}</span><textarea id="${id}" data-d="${id}" rows="3" aria-label="${nadpis}">${esc(val || '')}</textarea></label>${extra || ''}${pomKnop(shag, id, 'quiet', 'Делай')}${pomHtml(shag)}</div>`;
 
   const VIEWS = {
     istoriya: () => {
@@ -401,7 +401,7 @@
         <textarea id="anqidea" data-d="anqidea" rows="5" aria-label="${T('История')}" placeholder="${T('Или напишите здесь')}">${esc(ps['Идея'] || '')}</textarea>
         <p class="anq-p small" id="anqslysh" hidden></p>
         <p class="anq-hint" id="anqhint" hidden></p>
-        ${sozdatErr ? oshibka(T('Не получилось сохранить. Попробуйте ещё раз.')) + knop('dalee', T('Попробовать ещё раз'), 'gl') : pomKnop('istoriya', 'anqidea', 'gl', 'Помогите мне')}
+        ${sozdatErr ? oshibka(T('Не получилось сохранить. Попробуйте ещё раз.')) + knop('dalee', T('Попробовать ещё раз'), 'gl') : pomKnop('istoriya', 'anqidea', 'gl', 'Делай')}
         ${pomHtml('istoriya')}
         ${sozdatErr ? '' : knop('dalee', T('Дальше'), 'quiet')}</section>` };
     },
@@ -426,11 +426,11 @@
     pohozh: () => {
       const ocenka = arr(P.geroi_foto).find((g) => typeof g.pohozh === 'number');
       const b = busyGeroi();
-      return { html: `<section class="anq-q">${h1(T('Похожа?'))}
+      return { html: `<section class="anq-q">${h1(T('Похоже?'))}
         ${b ? zhdu(T('Рисую героя по фото…'), true) : ''}
         <div class="anq-kart-r">${heroCards()}</div>
         ${ocenka && ocenka.pohozh < 7 ? `<p class="anq-warn">${T('Похоже, не совсем.')}</p>` : ''}
-        ${b ? '' : knop('pohozh-da', T('Да, похожа'), 'gl') + knop('pohozh-net', T('Нет, поправить'))}</section>` };
+        ${b ? '' : knop('pohozh-da', T('Да, похоже'), 'gl') + knop('pohozh-net', T('Нет, поправить'))}</section>` };
     },
     popravka: () => ({ html: `<section class="anq-q">${h1(T('Что поправить?'))}
       <button type="button" class="anq-btn quiet" data-mic="anqpop" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
