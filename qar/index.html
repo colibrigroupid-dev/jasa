@@ -156,6 +156,54 @@ dialog .actions{flex-direction:column}
 footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 @media (max-width:900px){.two{grid-template-columns:1fr;gap:32px}.row3{grid-template-columns:1fr}header{padding:14px 18px;flex-wrap:wrap}section{padding:52px 18px}nav{gap:14px}nav a.hide-m{display:none}}
 @media (max-width:520px){.formats{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+
+/* 10.12 имена вокруг поля */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.imena{margin:0 0 22px}
+.im-pole{margin:14px 0 4px}
+.im-pole input{font-size:clamp(26px,3.2vw,38px);font-weight:700;letter-spacing:-.01em;padding:18px 26px;border-radius:24px;background:linear-gradient(180deg,rgba(220,240,255,.16),rgba(150,200,255,.07));border:1px solid rgba(200,230,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 50px rgba(60,130,220,.22);transition:box-shadow .3s,border-color .3s}
+.im-pole input::placeholder{color:rgba(225,240,255,.62);font-weight:600}
+.im-pole input:focus{border-color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 5px rgba(170,220,255,.18),0 18px 60px rgba(90,170,255,.4)}
+.im-pole input.zov{animation:zov .5s}
+@keyframes zov{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.reka{overflow:hidden;min-height:88px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.rk{display:flex;width:max-content;animation:reka 150s linear infinite}
+.rk.back{animation-direction:reverse;animation-duration:190s;opacity:.62}
+.rk-in{display:flex}
+.reka:hover .rk,.reka:focus-within .rk{animation-play-state:paused}
+@keyframes reka{to{transform:translateX(-50%)}}
+.nm{background:none;border:0;color:var(--ice2);font-family:inherit;font-size:19px;font-weight:600;line-height:1;padding:12px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.rk.back .nm{font-size:16px;font-weight:500}
+.nm:hover{color:#fff;background:rgba(255,255,255,.12)}
+.nm:focus-visible,.flake:focus-visible{outline:2px solid var(--ice2);outline-offset:-2px}
+.reka.hit{-webkit-mask-image:none;mask-image:none}
+.rk-hit{display:flex;flex-wrap:wrap;gap:2px;max-height:88px;overflow:hidden}
+.rk-hit .nm{padding:9px 13px;background:rgba(190,225,255,.12);margin:2px;color:#fff;opacity:0;animation:vsplyl .45s ease-out forwards}
+@keyframes vsplyl{from{opacity:0;transform:translateY(10px) scale(.92);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#rekaNote{margin:0 4px;font-size:15px;color:var(--ice2)}#rekaNote{min-height:23px}input[type=date]{color-scheme:dark}#imya{padding-top:34px}
+.im-more{margin:18px 0 4px}.im-more summary{cursor:pointer;color:var(--ice2);font-size:15px;padding:8px 0}.im-more .fields{margin-top:10px}
+.im-sub{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px;min-height:74px;justify-content:flex-end}#heroCap{color:var(--ice2);font-size:15px}
+.two.top{align-items:start}.two>*{min-width:0}
+.stage canvas{transition:transform .25s ease-out}
+/* шесть сил */
+.forces{display:grid;gap:12px;margin-bottom:18px}
+.force{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:14px 16px 12px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03);transition:background .6s,border-color .6s,box-shadow .6s}
+.force>i{font-style:normal;font-weight:700;font-size:14px;width:34px;height:38px;display:grid;place-items:center;color:var(--mut);background:rgba(255,255,255,.08);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);margin-top:22px;transition:background .6s,color .6s}
+.force.on{border-color:rgba(190,230,255,.5);background:linear-gradient(120deg,rgba(150,215,255,.14),rgba(255,255,255,.03));box-shadow:0 8px 30px rgba(80,160,240,.13)}
+.force.on>i{background:linear-gradient(135deg,#fff,#a9dcff);color:#06213f}
+.force .note{margin:8px 2px 0;font-size:14px;line-height:1.45}.force.on .note{color:var(--ice2)}
+.dnk{max-width:520px;margin:16px auto 0;text-align:center}.dnk .eyebrow{margin-bottom:4px}.dnk canvas{width:100%;display:block}.dnk .note{margin:2px 0 12px}
+button.flake{font-family:inherit;color:var(--txt)}
+@media (min-width:901px){.kod-l{position:sticky;top:12px}.kod-l .stage{max-width:470px}}
+@media (max-width:900px){
+  /* телефон: снежинка над полем — видно, как растёт, пока печатаешь */
+  #imya{padding-top:8px}#imya .two,#kod .two{display:flex;flex-direction:column;gap:0;align-items:stretch}.imena{width:100%;min-width:0}.im-r{align-self:center;width:100%}.im-l,.kod-l,.kod-r{display:contents}
+  #imya h1{font-size:30px;margin:0 0 4px}.im-r{order:1}.im-r .stage{max-width:min(380px,58vw)}.im-sub{min-height:0;margin:0 0 6px}#zvName{padding:7px 14px;font-size:14px}.reka{min-height:80px}#heroCap{display:none}
+  .imena{order:2;margin-bottom:14px}.im-l .lead{order:3;font-size:17px;margin-bottom:18px}.im-l .actions{order:4}.im-more{order:5}.im-l .share{order:6}
+  #kod .stage{order:1;position:sticky;top:0;z-index:4;max-width:none;align-self:stretch;width:calc(100% + 36px);margin:0 -18px;aspect-ratio:auto;height:min(220px,32vh);background:linear-gradient(#07142b 86%,rgba(7,20,43,0));display:flex;justify-content:center;pointer-events:none}
+  #kod .stage canvas{width:auto;height:100%;aspect-ratio:1}
+  #growStat{order:2;margin:0 0 12px!important}.forces{order:3}.dnk{order:4;width:100%}.kod-l .lblw{order:5;margin-bottom:18px}#codeOut{order:6}.kod-r .actions{order:7}.kod-r .share{order:8}}
+@media (prefers-reduced-motion:reduce){.rk{animation:none}.reka{overflow-x:auto}.rk-hit .nm{animation:none;opacity:1}.stage canvas{animation:none}}
 </style>
 </head>
 <body>
@@ -173,33 +221,45 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
 </header>
 <main>
 
-<!-- 1. ИМЕННАЯ -->
+<!-- 1. ИМЕННАЯ: одно поле, имена сверху и снизу -->
 <section id="imya">
   <div class="two">
-    <div>
+    <div class="im-l">
       <div class="eyebrow" data-t="i_eye">Атаулы қар ұшқыны</div>
       <h1 data-t="i_h">Әр есімнің өз қар ұшқыны бар</h1>
-      <p class="lead" data-t="i_lead">Тегіңді, атыңды және әкеңнің атын жаз. Өрнек әріптерден туады: бір аты-жөні әрқашан бір қар ұшқынын береді, басқасы — мүлде басқасын. Оны жүктеп алуға немесе басып шығаруға тапсырыс беруге болады.</p>
-      <div class="fields">
-        <div class="row3">
-          <div><label for="fam" data-t="f_fam">Тегі</label><input id="fam" value="Ахметова" autocomplete="off"></div>
-          <div><label for="nam" data-t="f_nam">Аты</label><input id="nam" value="Айгерим" autocomplete="off"></div>
-          <div><label for="otc" data-t="f_otc">Әкесінің аты</label><input id="otc" value="Нурлановна" autocomplete="off"></div>
+      <p class="lead" data-t="i_lead"></p>
+      <div class="imena">
+        <div class="reka" id="rekaUp"></div>
+        <div class="im-pole">
+          <label for="nam" class="vh" data-t="f_nam1"></label>
+          <input id="nam" data-tp="f_nam1" placeholder="Есіміңді жаз" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" enterkeyhint="done">
         </div>
-      </div>
-      <div class="checks">
-        <label><input type="checkbox" id="optRing" checked> <span data-t="o_ring">Аты-жөні шеңбер бойымен</span></label>
-        <label><input type="checkbox" id="optIni"> <span data-t="o_ini">Ортасында бас әріптер</span></label>
-        <label><input type="checkbox" id="optPrint"> <span data-t="o_print">Басып шығару көрінісі</span></label>
+        <p class="note" id="rekaNote" aria-live="polite"></p>
+        <div class="reka" id="rekaDn"></div>
       </div>
       <div class="actions">
         <a class="btn" href="#zakaz" id="orderName" data-t="b_order">Басып шығаруға тапсырыс беру</a>
         <button class="btn ghost" id="dlPng" data-t="b_card">Карточканы жүктеу</button>
         <button class="btn ghost" id="saveName" data-t="b_save">♡ Менің қар ұшқындарыма</button>
       </div>
+      <details class="im-more">
+        <summary data-t="i_more"></summary>
+        <div class="fields row2">
+          <div><label for="fam" data-t="f_fam">Тегі</label><input id="fam" autocomplete="off" maxlength="40"></div>
+          <div><label for="otc" data-t="f_otc">Әкесінің аты</label><input id="otc" autocomplete="off" maxlength="40"></div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="optRing" checked> <span data-t="o_ring">Аты-жөні шеңбер бойымен</span></label>
+          <label><input type="checkbox" id="optIni"> <span data-t="o_ini">Ортасында бас әріптер</span></label>
+          <label><input type="checkbox" id="optPrint"> <span data-t="o_print">Басып шығару көрінісі</span></label>
+        </div>
+      </details>
       <div class="share" data-s="name"></div>
     </div>
-    <div class="stage" id="stageName"><canvas id="nameCv" width="1000" height="1000"></canvas></div>
+    <div class="im-r">
+      <div class="stage" id="stageName"><canvas id="nameCv" width="1000" height="1000" role="img" aria-label="Атаулы қар ұшқыны"></canvas></div>
+      <div class="im-sub"><span id="heroCap"></span><button type="button" class="chip pick" id="zvName" data-t="i_sound"></button></div>
+    </div>
   </div>
 </section>
 
@@ -239,29 +299,27 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
   </div>
 </section>
 
-<!-- 3. ЖИВАЯ -->
+<!-- 3. ЖИВАЯ: что тебя формирует -->
 <section id="kod">
-  <div class="two">
-    <div>
+  <div class="two top">
+    <div class="kod-l">
       <div class="stage" id="stageCode"><canvas id="growCv" width="1000" height="1000"></canvas></div>
-      <p class="note" id="growStat" style="text-align:center;margin-top:10px"></p>
-      <div style="text-align:center;margin-top:8px"><button class="chip pick" id="lblBtn" data-t="lbl_show">Жазуларды көрсету: не неден өсті</button></div>
+      <p class="note" id="growStat" style="text-align:center;margin-top:10px" aria-live="polite"></p>
+      <div class="dnk"><div class="eyebrow" data-t="dnk_h"></div><canvas id="dnkCv" width="1040" height="120" aria-hidden="true"></canvas><p class="note" data-t="dnk_t"></p></div>
+      <div class="lblw" style="text-align:center;margin-top:8px"><button class="chip pick" id="lblBtn" data-t="lbl_show">Жазуларды көрсету: не неден өсті</button></div>
     </div>
-    <div>
+    <div class="kod-r">
       <div class="eyebrow" data-t="k_eye">Тірі қар ұшқыны</div>
-      <h2 data-t="k_h">Сен жазған сайын ол өседі</h2>
-      <p class="lead" data-t="k_lead">Нағыз қар ұшқыны бір мұз түйіршігінен өседі, ал оның пішінін жолдағы ауа мен аяз анықтайды. Мұнда да солай: әр әріп пен цифр — өз аязы мен ылғалы бар бір өсу қадамы. Жазсаң — өседі. Жазбасаң — тоқтап тұрады.</p>
-      <div class="fields">
-        <div><label for="codeName" data-t="f_cname">Тегі, аты, әкесінің аты</label><input id="codeName" data-tp="p_cname" placeholder="Жаза баста — қар ұшқыны өсе бастайды" autocomplete="off"></div>
-        <div class="row2">
-          <div><label for="codeDate" data-t="f_cdate">Туған күні</label><input id="codeDate" type="date"></div>
-          <div><label for="codeCity" data-t="f_ccity">Туған қаласы</label><input id="codeCity" autocomplete="off"></div>
-        </div>
-        <div class="row2">
-          <div><label for="codeJob" data-t="f_cjob">Қазір немен айналысасың</label><input id="codeJob" data-tp="p_cjob" placeholder="мысалы: мұғалім" autocomplete="off"></div>
-          <div><label for="codePlace" data-t="f_cplace">Қазір қай жерде тұрасың</label><input id="codePlace" data-tp="p_cplace" placeholder="мысалы: Астана" autocomplete="off"></div>
-        </div>
-        <div><label for="codeWords" data-t="f_cwords">Жақындарыңның сен туралы үш сөзі</label><input id="codeWords" data-tp="p_cwords" placeholder="мысалы: мейірімді, сенімді, көңілді" autocomplete="off"><div class="note" style="margin-top:6px" data-t="k_edge">Бұл үш жол — тірі шеті. Өмір өзгереді — қайта жаз, шеті басқаша өседі, ал өзегі сенікі болып қала береді.</div></div>
+      <h2 data-t="k_h"></h2>
+      <p class="lead" data-t="k_lead"></p>
+      <div class="forces">
+        <div class="force"><i>1</i><div><label for="codeName" data-t="f_cname"></label><input id="codeName" data-tp="p_cname" autocomplete="off" maxlength="60"><p class="note" id="fx1"></p></div></div>
+        <div class="force"><i>2</i><div><label for="codeDate" data-t="f_cdate"></label><input id="codeDate" type="date"><p class="note" id="fx2"></p></div></div>
+        <div class="force"><i>3</i><div><label for="codeCity" data-t="f_ccity"></label><input id="codeCity" data-tp="p_ccity" autocomplete="off" maxlength="40"><p class="note" id="fx3"></p></div></div>
+        <div class="force"><i>4</i><div><label for="codeJob" data-t="f_cjob"></label><input id="codeJob" data-tp="p_cjob" autocomplete="off" maxlength="40"><p class="note" id="fx4"></p></div></div>
+        <div class="force"><i>5</i><div><label for="codePlace" data-t="f_cplace"></label><input id="codePlace" data-tp="p_cplace" autocomplete="off" maxlength="40"><p class="note" id="fx5"></p></div></div>
+        <div class="force"><i>6</i><div><label for="codeWords" data-t="f_cwords"></label><input id="codeWords" data-tp="p_cwords" autocomplete="off" maxlength="80"><p class="note" id="fx6"></p></div></div>
+        <p class="note" data-t="k_edge"></p>
       </div>
       <div class="card result" id="codeOut"></div>
       <div class="actions" style="margin-top:16px">
@@ -283,7 +341,7 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
       <h2 data-t="w_h">Тілегіңді қар ұшқынына жасыр</h2>
       <p class="lead" data-t="w_lead">Тілегіңді жаз — әр әріп қар ұшқынын бір қадам өсіреді. Сөздер мұзға айналады: суретте тілек көрінбейді, оны тек сен білесің. Тілек ешқайда жіберілмейді, тек осы құрылғыда қалады.</p>
       <div class="fields">
-        <div><label for="wName" data-t="f_wname">Атың (міндетті емес)</label><input id="wName" autocomplete="off"></div>
+        <div><label for="wName" data-t="f_wname">Атың (міндетті емес)</label><input id="wName" maxlength="60" autocomplete="off"></div>
         <div><label for="wText" data-t="f_wish">Тілегің</label><textarea id="wText" maxlength="200" rows="3" data-tp="p_wish" placeholder="мысалы: жаңа жылда бүкіл отбасым аман-есен болсын"></textarea></div>
       </div>
       <div class="card result" id="wOut"></div>
@@ -322,18 +380,20 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
   </div>
 </section>
 
-<!-- 4. ТОП-50 -->
+<!-- 4. 200 ИМЁН -->
 <section id="top50">
-  <div class="eyebrow" data-t="t50_eye">Қазақстандағы ең жиі кездесетін 50 есім</div>
+  <div class="eyebrow" data-t="t50_eye"></div>
   <h2 data-t="t50_h">Өз қар ұшқыныңды тап</h2>
-  <p class="lead" id="top50note" data-t="t50_lead">2021 жылғы санақ бойынша (ҚР Ұлттық статистика бюросы): 25 ер және 25 әйел есімі. Өз есіміңді бас — қар ұшқыны жоғарыда ашылады, онда тегің мен әкеңнің атын қосуға болады.</p>
+  <p class="lead" data-t="t50_lead"></p>
   <div class="filter">
     <input id="q" data-tp="p_q" placeholder="Есімді іздеу…" autocomplete="off">
+    <div class="tabs" id="langTabs" style="margin:0"><button class="on" data-v="kk" data-t="s_kk"></button><button data-v="ru" data-t="s_ru"></button></div>
     <div class="tabs" id="sexTabs" style="margin:0">
       <button class="on" data-v="all" data-t="s_all">Барлығы</button><button data-v="m" data-t="s_m">Ер есімдері</button><button data-v="f" data-t="s_f">Әйел есімдері</button>
     </div>
   </div>
   <div class="grid50" id="grid50"></div>
+  <div style="text-align:center;margin-top:22px"><button class="btn ghost" id="t50All"></button></div>
 </section>
 
 <!-- 5. ЗАКАЗ -->
@@ -408,9 +468,17 @@ footer{max-width:1240px;margin:auto;padding:40px 32px 60px;color:var(--mut);font
 /* ===== языки: казахский основной, русский вторым. Ключ — короткое имя; {x} — подстановка целой фразой ===== */
 const I18N={
 kk:{
-brand:'Атаулы қар ұшқыны',nav1:'Аты-жөні',nav2:'Екеуге',nav3:'Тірі қар ұшқыны',nav4:'Тілек',nav5:'50 есім',nav6:'Тапсырыс',
+f_nam1:'Есіміңді жаз',i_more:'Тегі мен әкесінің атын қосу',i_new:'«{x}» есімі тізімімізде жоқ. Қызығы да сонда: не өсетінін көр.',i_sound:'♪ Есімің қалай естіледі',i_now:'Қазір мұзға айналып жатыр: {x}',
+s_kk:'Қазақ есімдері · 100',s_ru:'Орыс есімдері · 100',t50_all:'Барлығын көрсету: {n}',p_ccity:'мысалы: Қарағанды',
+dnk_h:'Қар ұшқынының ДНҚ-сы',dnk_t:'Әр әріп — бір ген. Алтын түсті дауыстылар қауырсын өсіреді, көк түсті дауыссыздар — қырлар, ақ түсті — цифрлар.',
+fx1:'Есім — сен туралы айтылған алғашқы сөз. Дауысты дыбыстар қауырсын, дауыссыздар қыр өсіреді.',fx1f:'Дауысты әріптер: {v} — олардан қауырсын өседі. Дауыссыз әріптер: {c} — олардан қыр өседі.',
+fx2:'Өмірің басталған жыл мезгілі екінші белдеуді береді.',fx_winter:'Қыс: сәулелердің арасында мұз ұяшықтар.',fx_spring:'Көктем: алғашқы өскіндей қауырсындар.',fx_summer:'Жаз: жалпақ жапырақтар.',fx_autumn:'Күз: жылы жаққа ұшқан құстардай тізілген жіңішке жебелер.',
+fx3:'Балалық шағыңның ауасы. Қалаңның нақты қаңтар аязын алып, дәл сондай аязда өсетін қарды өсіреміз.',fx_city:'Бұл қалада қаңтарда орта есеппен {t} °C болады.',fx_no:'Бұл қала біздің аяз кестемізде жоқ, сондықтан өрнекті оның атауындағы әріптер береді.',
+sn_warm:'Онда қар сирек жауады, ал жауса, тақташа болып өседі.',sn_plate:'Мұндай ауада қар тақташа болып өседі.',sn_needle:'Мұндай аязда қар ине болып өседі.',sn_sector:'Мұндай аязда қар желпуіш тәрізді өседі.',sn_dend:'Мұндай аязда қар қауырсын болып өседі.',sn_wide:'Мұндай аязда қар кең тақташа болып өседі.',sn_prism:'Мұндай аязда қар қалың призма болып өседі.',
+fx4:'Күн сайын істейтін ісің сені біртіндеп өзгертеді. Тірі шет осы жерден басталады.',fx4f:'Бұл белдеу сенің ісіңнен өсті.',fx5:'Қазір тыныстап жүрген ауаң. Басқа жаққа көшсең, шеті басқаша өседі.',fx6:'Соңғы мұзды жаныңдағы адамдардың сөздері қатырады.',fx6f:'Шеті жақындарыңның сөзінен өсті.',
+brand:'Атаулы қар ұшқыны',nav1:'Аты-жөні',nav2:'Екеуге',nav3:'Тірі қар ұшқыны',nav4:'Тілек',nav5:'200 есім',nav6:'Тапсырыс',
 i_eye:'Атаулы қар ұшқыны',i_h:'Әр есімнің өз қар ұшқыны бар',
-i_lead:'Тегіңді, атыңды және әкеңнің атын жаз. Өрнек әріптерден туады: бірдей аты-жөні әрқашан бір қар ұшқынын береді, басқасы — мүлде басқасын. Оны жүктеп ала аласың немесе басып шығаруға тапсырыс бере аласың.',
+i_lead:'Есіміңді жаз да, оның қалай мұзға айналатынын көр: мұз түйіршігінен соңғы сәулеге дейін. Бір есім әрқашан бір қар ұшқынын береді, басқасы — мүлде басқасын.',
 f_fam:'Тегі',f_nam:'Аты',f_otc:'Әкесінің аты',o_ring:'Аты-жөні шеңбер бойымен',o_ini:'Ортасында аты-жөнінің бас әріптері',o_print:'Басып шығару көрінісі',
 b_order:'Басып шығаруға тапсырыс беру',b_png:'PNG жүктеу',b_save:'♡ Менің қар ұшқындарыма',b_orderpair:'Екеуін басып шығаруға тапсырыс беру',
 l_eye:'Екеуге арналған қар ұшқыны · үйлесімділік',l_h:'Екі қар ұшқыны — екеуге бір өрнек',
@@ -418,9 +486,9 @@ l_lead:'Әркімнің өз қар ұшқыны өседі. Екіншісі �
 f_la:'Бірінші есім',f_lb:'Екінші есім',t_flat:'Өрілім',t_3d:'3D көлем',t_cut:'Ойық сызбасы',
 cut_note:'Біріншісінде ойық жоғарыдан ортасына дейін, екіншісінде — төменнен ортасына дейін. Ойықтың ені материалдың қалыңдығына тең (мысалы, 3 мм фанера). Айқастыра кигізсең — көлемді қар ұшқыны шығады.',
 lbl_show:'Жазуларды көрсету: неден не өсті',lbl_hide:'Жазуларды жасыру',
-k_eye:'Тірі қар ұшқыны',k_h:'Сен жазған сайын ол өседі',
-k_lead:'Нағыз қар ұшқыны бір мұз түйіршігінен өседі, ал оның пішінін жолдағы ауа мен аяз анықтайды. Мұнда да солай: әр әріп пен цифр — өз аязы мен ылғалы бар бір өсу қадамы. Жазсаң — өседі. Жазбасаң — тоқтап тұрады.',
-f_cname:'Тегі, аты, әкесінің аты',p_cname:'Жаза баста — қар ұшқыны өсе бастайды',f_cdate:'Туған күні',f_ccity:'Туған қаласы',
+k_eye:'Тірі қар ұшқыны',k_h:'Сені де, қар ұшқыны сияқты, жүріп өткен жолың қалыптастырады',
+k_lead:'Қар ұшқыны бір мұз түйіршігінен басталады, ал өрнегін оған ұшып өткен аязы мен ауасы береді. Адам да сондай: есімі, туған жері, ісі және жанындағы адамдар өз ізін қалдырады. Өзің туралы жаз да, содан қандай өрнек қататынын көр. Неғұрлым көп айтсаң, қар ұшқының соғұрлым күрделі әрі ерекше болады.',
+f_cname:'Тегі, аты, әкесінің аты',p_cname:'мысалы: Ахметова Айгерім',f_cdate:'Туған күні',f_ccity:'Туған қаласы',
 f_cjob:'Қазір немен айналысасың',p_cjob:'мысалы: мұғалім',f_cplace:'Қазір қай жерде тұрасың',p_cplace:'мысалы: Астана',
 f_cwords:'Жақындарыңның сен туралы үш сөзі',p_cwords:'мысалы: мейірімді, сенімді, көңілді',
 k_edge:'Бұл үш жол — тірі шеті. Өмір өзгереді — қайта жаз, шеті басқаша өседі, ал өзегі сенікі болып қала береді.',
@@ -449,7 +517,7 @@ n_s1_t:'Жапон физигі алғаш рет зертханада қар ұ
 n_s2:'Аспаннан келген хаттар',
 n_s2_t:'Накая қар ұшқындарын осылай атаған: пішініне қарап, оның қандай ауа арқылы ұшып өткенін оқуға болады.',
 n_s3:'Сенің әріптерің',
-n_s3_t:'Біздің үлгіде ауаның ылғалы мен суығын сенің әріптерің мен цифрларың анықтайды. Сондықтан әр есімнің өз өрнегі бар.',
+n_s3_t:'Біздің үлгіде ауаның рөлін сенің әріптерің атқарады, ал қалаң кестемізде болса, оның нақты қаңтар аязын аламыз. Сондықтан әр есімнің өз өрнегі бар.',
 n_s4:'Басып шығаруға ыңғайлы',
 n_s4_t:'Өрнекті жеңілдетеміз: алты сәуле мен ірі бұтақтарды қалдырып, ұсақ бұтақшаларды алып тастаймыз. Сондықтан қар ұшқыны 3D-принтерде таза басылады.',
 n_eye:'Табиғаттағыдай',n_h:'Нағыз және біздікі',
@@ -457,10 +525,10 @@ n_lead:'Әр жұпта жоғарғысы — нағыз қар ұшқыны. �
 n_real:'Нағыз · шамамен 1902',n_credit:'Фото: Уилсон Бентли, шамамен 1902 жыл, қоғамдық игілік.',
 n_ours:'Біздікі · 2026',
 
-t50_eye:'Қазақстандағы ең жиі кездесетін 50 есім',t50_h:'Өз қар ұшқыныңды тап',
-t50_lead:'2021 жылғы санақ бойынша (ҚР Ұлттық статистика бюросы): 25 ер және 25 әйел есімі. Өз есіміңді бас — қар ұшқыны жоғарыда ашылады, онда тегің мен әкеңнің атын қосуға болады.',
+t50_eye:'100 қазақ және 100 орыс есімі',t50_h:'Өз қар ұшқыныңды тап',
+t50_lead:'Өз есіміңді бас — қар ұшқыны жоғарыда өседі. Тізімде болмаса, оны жоғарыда жаз.',
 p_q:'Есімді іздеу…',s_all:'Барлығы',s_m:'Ер есімдері',s_f:'Әйел есімдері',
-t50_cnt:'{n} адам',t50_none:'Бұл есім тізімде жоқ — оны жоғарыда жаз, қар ұшқыны бірден пайда болады.',
+t50_cnt:'{n} адам',t50_none:'Бұл есім тізімде жоқ — оны жоғарыда жаз, қар ұшқыны бірден өсе бастайды.',
 z_eye:'Тапсырыс',z_h:'Қар ұшқыныңды басып шығарамыз',
 z_lead:'Ақ пластиктен 3D-басып шығару, өлшемі ілмегімен бірге 12 см — орташа шырша шарындай, бірден ілуге болады. Әр қар ұшқыны сенің есіміңнен немесе тілегіңнен өскен өрнек бойынша жеке басылады.',
 fmt_name:'Аты-жөні бойынша',fmt_name_d:'Жоғарыдағы аты-жөніңнен',fmt_love:'Екеуге',fmt_love_d:'Екі қар ұшқыны — екі дана',
@@ -492,21 +560,29 @@ p_score:'Өрнектер үйлесімділігі',p_growing:'өсуде…',
 p_hi:'Бірінің сәулелері екіншісінің саңылауларына түседі: бірге тұтас өрнек шығады.',p_mid:'Бір-бірін жақсы толықтырады, кей жерде сәулелер тоғысады.',
 p_lo:'Екі өрнек те тығыз, сәулелер жиі тоғысады: кең кеңістікті қажет ететін мықты мінездер.',p_game:'Сан екі кристалдың пішіні бойынша есептеледі. Бұл — ойын, қарым-қатынас туралы болжам емес.',
 p_card:'Өрнектер үйлесімділігі: {x} %',
-g_wait:'Бірінші әріпті күтуде',g_full:'Толық өсті',g_more:'Өсті, келесі әріпті күтуде',g_rebuild:'Қайта құрылуда…',g_grow:'Өсуде…',
+g_wait:'Бірінші әріпті күтіп тұр',g_full:'Толық қатып қалды',g_more:'Қатып қалды, келесі сөзіңді күтіп тұр',g_rebuild:'Еріп жатыр…',g_grow:'Қатып жатыр…',
 g_thin:'Жіңішке жұлдыз — жеңіл, бұтақтары сирек',g_dend:'Жұлдызды дендрит — ажурлы, бұтаққа толы',g_wide:'Кең сәулелі жұлдыз — сәулелері тығыз',
 c_dot:'<b>Әзірге бұл — мұз түйіршігі</b><div class="note" style="color:var(--txt)">Деректерді жаза баста — әр әріп пен цифр сайын қар ұшқыны өседі. Ештеңе жазбасаң, ол тоқтап тұрады.</div>',
 c_code:'Қар ұшқынының жеке коды',c_form:'Кристалл пішіні',c_from:'Неден өсті',
-c_from_t:'Әріптер мен цифрлар: {n} / {m}. Әрқайсысы — өз аязы мен ылғалы бар өсу қадамы. Бірінші әріп ауаны анықтайды. Кәсібің, тұратын жерің және жақындарыңның сөзі тірі шетін өсіреді.',
-c_q:'Ең жақсы қасиеттері',c_t:'Таланттары',c_honest:'Кристалл пішіні мұздың өсу үлгісі бойынша нақты есептеледі. Қасиеттер мен таланттар — ойын әрі символ, тұлғаны бағалайтын тест емес.',
+c_from_t:'Әріптер мен цифрлар: {n}. Есім өзегін өсіреді, туған күн мен қала — ортасын, ал кәсіп, тұратын жер және жақындардың сөзі — тірі шетін.',
+c_q:'Ең жақсы қасиеттері',c_t:'Таланттары',c_honest:'Өрнек сенің деректеріңнен қардың өсу заңдары бойынша құралады: алты сәуле, 60° бұрышпен шығатын бұтақтар, ал олардың түрі — қалаңның аязына қарай. Қасиеттер мен таланттар — ойын әрі символ, тұлғаны бағалайтын тест емес.',
 c_need:'Тегің мен атыңды және туған күніңді жаз — жеке код пен ең жақсы қасиеттерің пайда болады.',
 z_name:'АТЫ-ЖӨНІ',z_date:'ТУҒАН КҮНІ',z_city:'ТУҒАН ҚАЛАСЫ',z_job:'КӘСІБІ',z_place:'ТҰРАТЫН ЖЕРІ',z_words:'ЖАҚЫНДАРЫНЫҢ СӨЗІ',
 QUAL:['Адамдарға жылы','Табанды','Егжей-тегжейге мұқият','Дауылда сабырлы','Батыл','Жомарт','Сөзіне берік','Білуге құмар','Көңілді','Жасына қарамай дана','Қамқор','Адал','Шешімді','Жұмсақ','Еркіндікті сүйетін','Сенімді','Шыдамды','Шабыт беретін','Әділ','Қонақжай','Мақсатшыл','Сезімтал','Тапқыр','Жарқын'],
 TAL:['Адамдарды бір идеяның төңірегіне жинау','Әңгіме айту','Қарапайым нәрседен сұлулық көру','Істі соңына дейін жеткізу','Музыканы сезіну','Басқаларды үйрету','Татуластыру және келісімге келу','Қолмен жасау','Есептеу және жоспарлау','Қиын сәтте қолдау','Жаңа нәрсе ойлап табу','Басқаларды соңынан ерту','Ұсақ-түйекті байқау','Дәстүрді сақтау','Жаңа жерлерді ашу','Ас әзірлеу және қонақ күту']
 },
 ru:{
-brand:'Именная снежинка',nav1:'Именная',nav2:'Для двоих',nav3:'Живая снежинка',nav4:'Желание',nav5:'50 имён',nav6:'Заказать',
+f_nam1:'Введи своё имя',i_more:'Добавить фамилию и отчество',i_new:'Имени «{x}» в нашем списке нет. Тем интереснее, что вырастет.',i_sound:'♪ Как звучит имя',i_now:'Сейчас замерзает: {x}',
+s_kk:'Казахские · 100',s_ru:'Русские · 100',t50_all:'Показать все: {n}',p_ccity:'например: Караганда',
+dnk_h:'ДНК снежинки',dnk_t:'Каждая буква — один ген. Золотые гласные растят перья, голубые согласные — грани, белые — цифры.',
+fx1:'Имя — первое слово, которое о тебе сказали. Гласные звуки растят перья, согласные — грани.',fx1f:'Гласных: {v} — от них перья. Согласных: {c} — от них грани.',
+fx2:'Время года, с которого началась твоя жизнь, задаёт второй пояс.',fx_winter:'Зима: ледяные соты между лучами.',fx_spring:'Весна: перья, как первые побеги.',fx_summer:'Лето: широкие листья.',fx_autumn:'Осень: тонкие стрелы, как улетающий клин.',
+fx3:'Воздух твоего детства. Берём настоящий январский холод города и растим снег, какой растёт при нём.',fx_city:'В январе там в среднем {t} °C.',fx_no:'Этого города нет в нашей таблице холода, поэтому узор зададут буквы его названия.',
+sn_warm:'Снег там редкость, а если идёт, то растёт пластинками.',sn_plate:'В таком воздухе снег растёт пластинками.',sn_needle:'При таком холоде снег растёт иглами.',sn_sector:'При таком холоде снег растёт веером.',sn_dend:'При таком холоде снег растёт перьями.',sn_wide:'При таком холоде снег растёт широкими пластинами.',sn_prism:'При таком холоде снег растёт толстыми призмами.',
+fx4:'То, что делаешь каждый день, понемногу меняет тебя. Отсюда начинается живой край.',fx4f:'Этот пояс вырос из твоего дела.',fx5:'Воздух, которым дышишь сейчас. Переедешь — и край вырастет другим.',fx6:'Последний лёд ложится от слов тех, кто рядом.',fx6f:'Край вырос из слов твоих близких.',
+brand:'Именная снежинка',nav1:'Именная',nav2:'Для двоих',nav3:'Живая снежинка',nav4:'Желание',nav5:'200 имён',nav6:'Заказать',
 i_eye:'Именная снежинка',i_h:'У каждого имени — своя снежинка',
-i_lead:'Впиши фамилию, имя и отчество. Узор рождается из букв: одно и то же ФИО всегда даёт одну и ту же снежинку, другое — совсем другую. Её можно скачать или заказать в печать.',
+i_lead:'Впиши имя и смотри, как оно замерзает: от ледяной точки до последнего луча. Одно имя всегда даёт одну снежинку, другое — совсем другую.',
 f_fam:'Фамилия',f_nam:'Имя',f_otc:'Отчество',o_ring:'ФИО по кругу',o_ini:'Инициалы в центре',o_print:'Вид для печати',
 b_order:'Заказать печать',b_png:'Скачать PNG',b_save:'♡ В мои снежинки',b_orderpair:'Заказать пару',
 l_eye:'Снежинка двоих · совместимость',l_h:'Две снежинки — одна на двоих',
@@ -514,9 +590,9 @@ l_lead:'У каждого вырастает своя снежинка. Втор
 f_la:'Первое имя',f_lb:'Второе имя',t_flat:'Сплетение',t_3d:'Объём 3D',t_cut:'Схема пазов',
 cut_note:'Паз на первой — сверху до центра, на второй — снизу до центра. Ширина паза равна толщине материала (например, 3 мм фанеры). Вставляем крест-накрест — получается объёмная снежинка.',
 lbl_show:'Показать подписи: что из чего выросло',lbl_hide:'Скрыть подписи',
-k_eye:'Живая снежинка',k_h:'Она растёт, пока ты вводишь',
-k_lead:'Настоящая снежинка вырастает из одной ледяной точки, а её форму задают воздух и холод на пути. Здесь так же: каждая буква и цифра — один шаг роста со своим холодом и влажностью. Вводишь — растёт. Не вводишь — стоит.',
-f_cname:'Фамилия Имя Отчество',p_cname:'Начни вводить — снежинка пойдёт расти',f_cdate:'Дата рождения',f_ccity:'Город рождения',
+k_eye:'Живая снежинка',k_h:'Тебя, как снежинку, формирует путь',
+k_lead:'Снежинка начинается с ледяной точки, а узор ей дают холод и воздух, через которые она летит. Так и человек: имя, место, дело и люди рядом оставляют свой след. Впиши своё — и увидишь, какой узор из этого замёрзнет. Чем больше расскажешь, тем сложнее и необычнее снежинка.',
+f_cname:'Фамилия Имя Отчество',p_cname:'например: Ахметова Айгерим',f_cdate:'Дата рождения',f_ccity:'Город рождения',
 f_cjob:'Чем сейчас занимаешься',p_cjob:'например: учитель',f_cplace:'Где сейчас живёшь',p_cplace:'например: Астана',
 f_cwords:'Три слова о тебе от близких',p_cwords:'например: добрая, надёжная, смешная',
 k_edge:'Эти три поля — живой край. Жизнь меняется — впиши заново, и край вырастет другим, а сердцевина останется твоей.',
@@ -545,7 +621,7 @@ n_s1_t:'Японский физик первым вырастил снежинк
 n_s2:'Письма с неба',
 n_s2_t:'Так Накая называл снежинки: по форме можно прочитать, через какой воздух она летела.',
 n_s3:'Твои буквы',
-n_s3_t:'В нашей модели влажность и холод воздуха задают твои буквы и цифры. Поэтому у каждого имени свой узор.',
+n_s3_t:'В нашей модели роль воздуха играют твои буквы, а если город знаком, берём его настоящий январский холод. Поэтому у каждого имени свой узор.',
 n_s4:'Удобно печатать',
 n_s4_t:'Узор упрощаем: оставляем шесть лучей и крупные ветви, мелкие веточки убираем. Поэтому снежинка чисто печатается на 3D-принтере.',
 n_eye:'Как в природе',n_h:'Настоящие и наши',
@@ -553,10 +629,10 @@ n_lead:'В каждой паре сверху — настоящая снежи�
 n_real:'Настоящие · около 1902',n_credit:'Фото: Уилсон Бентли, около 1902 года, общественное достояние.',
 n_ours:'Наши · 2026',
 
-t50_eye:'50 самых частых имён Казахстана',t50_h:'Найди свою снежинку',
-t50_lead:'По переписи 2021 года (Бюро национальной статистики РК): 25 мужских и 25 женских имён. Нажми на своё — снежинка откроется наверху, там можно добавить фамилию и отчество.',
+t50_eye:'100 казахских и 100 русских имён',t50_h:'Найди свою снежинку',
+t50_lead:'Нажми на своё имя — снежинка вырастет наверху. Нет в списке — впиши его в поле наверху.',
 p_q:'Найти имя…',s_all:'Все',s_m:'Мужские',s_f:'Женские',
-t50_cnt:'{n} человек',t50_none:'Такого имени нет в списке — впиши его наверху, снежинка появится сразу.',
+t50_cnt:'{n} человек',t50_none:'Такого имени нет в списке — впиши его наверху, снежинка сразу начнёт расти.',
 z_eye:'Заказ',z_h:'Напечатаем твою снежинку',
 z_lead:'3D-печать из белого пластика, 12 см вместе с ушком — как средний ёлочный шар, сразу на ёлку. Каждая снежинка печатается отдельно, по узору, который вырос из твоего имени или желания.',
 fmt_name:'Именная',fmt_name_d:'Из ФИО наверху',fmt_love:'Для двоих',fmt_love_d:'Две снежинки — две штуки',
@@ -588,12 +664,12 @@ p_score:'Совместимость узоров',p_growing:'растут…',p_
 p_hi:'Лучи одной ложатся в просветы другой: вместе выходит цельный узор.',p_mid:'Хорошо дополняют друг друга, местами лучи встречаются.',
 p_lo:'Оба узора плотные и часто встречаются лучами: сильные характеры, которым нужно место.',p_game:'Число считается по форме двух кристаллов. Это игра, а не прогноз отношений.',
 p_card:'Совместимость узоров: {x} %',
-g_wait:'Ждёт первую букву',g_full:'Выросла полностью',g_more:'Подросла и ждёт следующую букву',g_rebuild:'Перестраивается…',g_grow:'Растёт…',
+g_wait:'Ждёт первую букву',g_full:'Замёрзла полностью',g_more:'Замёрзла и ждёт твоих слов',g_rebuild:'Оттаивает…',g_grow:'Замерзает…',
 g_thin:'Тонкая звезда — лёгкая, с редкими ветвями',g_dend:'Звёздный дендрит — ажурная, вся в ветвях',g_wide:'Широколучевая звезда — плотные лучи',
 c_dot:'<b>Пока это ледяная точка</b><div class="note" style="color:var(--txt)">Начни вводить данные — с каждой буквой и цифрой снежинка подрастает. Пока ничего не вводишь, она стоит.</div>',
 c_code:'Личный код снежинки',c_form:'Форма кристалла',c_from:'Из чего она выросла',
-c_from_t:'Букв и цифр: {n} из {m}. Каждая — шаг роста со своим холодом и влажностью. Первая буква задаёт воздух. Занятие, место и слова близких растят живой край.',
-c_q:'Лучшие качества',c_t:'Таланты',c_honest:'Форма кристалла считается честно, по модели роста льда. Качества и таланты — игра и символ, а не тест личности.',
+c_from_t:'Букв и цифр: {n}. Имя растит сердцевину, дата и город — середину, занятие, место и слова близких — живой край.',
+c_q:'Лучшие качества',c_t:'Таланты',c_honest:'Узор строится из твоих данных по законам роста снега: шесть лучей, ветви под углом 60°, а вид ветвей — по холоду твоего города. Качества и таланты — игра и символ, а не тест личности.',
 c_need:'Впиши фамилию с именем и дату рождения — появятся личный код и лучшие качества.',
 z_name:'ИМЯ',z_date:'ДАТА РОЖДЕНИЯ',z_city:'ГОРОД РОЖДЕНИЯ',z_job:'ЗАНЯТИЕ',z_place:'ГДЕ ЖИВЁШЬ',z_words:'СЛОВА БЛИЗКИХ',
 QUAL:['Тёплый к людям','Упорный','Внимательный к деталям','Спокойный в бурю','Смелый','Щедрый','Верный слову','Любопытный','Весёлый','Мудрый не по годам','Заботливый','Честный','Решительный','Мягкий','Свободолюбивый','Надёжный','Терпеливый','Вдохновляющий','Справедливый','Гостеприимный','Целеустремлённый','Чуткий','Изобретательный','Светлый'],
@@ -730,49 +806,7 @@ function nameOpts(extra={}){
 }
 /* первый экран: та же ледяная модель роста, что и у живой снежинки. Узор задают буквы ФИО.
    Короткое имя растягивается до радиуса NR, чтобы и у «Азамат» была полноценная снежинка, а не зародыш. */
-const hero={S:null,on:false,animR:0,fast:0};
-function drawName(){
-  const d=nameStages(nameKey(nameData().full),true),S=hero.S;let keep=!!S&&S.beta===d.beta;
-  if(keep){const used=S.steps?S.pi+1:0;if(d.st.length<used)keep=false;else for(let i=0;i<used;i++)if(d.st[i].gamma!==S.ph[i].gamma||d.st[i].alpha!==S.ph[i].alpha||d.st[i].until!==S.ph[i].until){keep=false;break}}
-  if(keep){S.ph=d.st;hero.animR=S.maxR}else{hero.S=simNew(d.beta);hero.S.ph=d.st;hero.animR=0;hero.fast=0}
-  hero.S.key=nameKey(nameData().full);$('stageName').classList.toggle('print',$('optPrint').checked);heroLoop();
-}
-function heroLoop(){
-  if(hero.on)return;hero.on=true;let last=performance.now();
-  const tick=()=>{const S=hero.S,now=performance.now(),dt=Math.min(50,now-last),target=simTarget(S);last=now;
-    hero.animR=Math.min(target,Math.max(S.maxR,Math.min(hero.animR,S.maxR+3))+Math.max(14,Math.min(60,(target-S.maxR)/2))*dt/1000);
-    while(S.maxR<hero.animR&&performance.now()-now<12)simStep(S,2,hero.animR);
-    heroRender();
-    if(S.maxR>=target){if(S.steps+S.idle-S.lastFz<50){S.idle+=2;requestAnimationFrame(tick)}else{hero.on=false;drawOrder()}}
-    else requestAnimationFrame(tick)};
-  tick();
-}
 const FNT='-apple-system,"Segoe UI",Arial,sans-serif';
-function heroRender(){const ctx=$('nameCv').getContext('2d');ctx.clearRect(0,0,CS,CS);heroDraw(ctx,CS)}
-function heroDraw(ctx,size){
-  const S=hero.S,d=nameData(),ring=$('optRing').checked&&d.full,vr=Math.max(S.maxR*(ring?1.42:1.12),NR*0.6);
-  const kw=krWhite;krWhite=kw||$('optPrint').checked;try{simPaint(S,EYE0,EYE0);simBlit(ctx,size,vr,0)}finally{krWhite=kw}ctx.save();ctx.scale(size/CS,size/CS);
-  if(ring){const t=[...d.full.toUpperCase()],R=CS*0.452;let fs=48,w,sum;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e9f5ff';
-    do{fs-=2;ctx.font='600 '+fs+'px '+FNT;w=t.map(ch=>ctx.measureText(ch).width+fs*0.24);sum=w.reduce((a,b)=>a+b,0)}while(sum/R>Math.PI*1.45&&fs>20);
-    let a=-sum/R/2;t.forEach((ch,i)=>{a+=w[i]/2/R;ctx.save();ctx.translate(CS/2+Math.sin(a)*R,CS/2-Math.cos(a)*R);ctx.rotate(a);ctx.fillText(ch,0,0);ctx.restore();a+=w[i]/2/R});ctx.restore()}
-  const ini=((d.na[0]||'')+(d.fa[0]||'')).toUpperCase();
-  if($('optIni').checked&&ini){const r=64;ctx.save();ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.lineTo(CS/2+Math.sin(a)*r,CS/2-Math.cos(a)*r)}ctx.closePath();
-    ctx.fillStyle='#07142b';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#e9f5ff';ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 50px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ini,CS/2,CS/2+3);ctx.restore()}
-  ctx.restore();
-}
-let heroT=0;['fam','nam','otc'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(heroT);heroT=setTimeout(drawName,350)}));   // ждём паузу в наборе, чтобы снежинка не начинала заново на каждой букве
-['optRing','optIni','optPrint'].forEach(i=>$(i).addEventListener('change',drawName));
-/* скачивание: снежинка рисуется заново в большом размере (а не растягивается с экрана), на глубоком фоне с мягким свечением */
-function cardPNG(draw,lines,file,print){
-  const S=2000,T=lines.length?1640:1800,c=document.createElement('canvas'),x=c.getContext('2d'),t=document.createElement('canvas'),tx=t.getContext('2d');c.width=c.height=S;t.width=t.height=T;
-  krWhite=!!print;try{draw(tx,T)}finally{krWhite=false}delete blitCv[T];delete krTmp[T];delete krTmp[T+'b'];delete ledCv[T];delete LEDB[T];
-  if(print){const im=tx.getImageData(0,0,T,T),d=im.data;for(let i=0;i<d.length;i+=4){const k=255-Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);d[i]+=k;d[i+1]+=k;d[i+2]+=k}tx.putImageData(im,0,0);x.fillStyle='#fff';x.fillRect(0,0,S,S)}
-  else{const g=x.createRadialGradient(S/2,S*0.46,0,S/2,S*0.46,S*0.78);g.addColorStop(0,'#112b54');g.addColorStop(0.55,'#081a36');g.addColorStop(1,'#040c1c');x.fillStyle=g;x.fillRect(0,0,S,S);x.shadowColor='rgba(225,238,255,.45)';x.shadowBlur=80}
-  x.drawImage(t,(S-T)/2,lines.length?70:(S-T)/2);x.shadowBlur=0;x.shadowColor='transparent';
-  x.textAlign='center';lines.forEach(([txt,font,col,y])=>{x.font=font;x.fillStyle=col;x.fillText(txt,S/2,y)});
-  c.toBlob(b=>dl(b,fname(file)+'.png'),'image/png')}
-$('dlPng').onclick=()=>gate(()=>cardPNG(heroDraw,[],nameData().full||'snezhinka',$('optPrint').checked));
-
 /* ===== 2. любовь ===== */
 let loveView='flat';
 function drawLove(){
@@ -896,38 +930,15 @@ function simBlit(ctx,size,viewR,rot,op){if(KR&&krS&&krS.key!=null){krBlit(ctx,si
   const m=t.x,sc=size/2/viewR,h=Math.sqrt(3)/2;
   m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,size,size);m.translate(size/2,size/2);if(rot)m.rotate(rot);m.transform(0,sc,sc*h,sc/2,-sc*h*GR,-sc*GR*1.5);
   m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';m.drawImage(growOff,0,0);m.setTransform(1,0,0,1,0,0);
-  const im=m.getImageData(0,0,size,size),d=im.data;for(let q=3;q<d.length;q+=4){const a=d[q];if(a&&a<255)d[q]=EDGE[a]}if(ICE&&!m.noIce)iceShade(d,size);m.putImageData(im,0,0);
+  const im=m.getImageData(0,0,size,size),d=im.data;for(let q=3;q<d.length;q+=4){const a=d[q];if(a&&a<255)d[q]=EDGE[a]}if(ICE&&!m.noIce)ledShade(d,size,7);m.putImageData(im,0,0);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=op||'source-over';ctx.drawImage(t.c,0,0);ctx.globalCompositeOperation='source-over';
 }
 /* подписи: какая часть снежинки из какого поля выросла. Сердцевина — имя, дальше дата и город, край — занятие, место, слова близких.
    Каждое поле получает свой просвет между лучами; пунктирный шестигранник — граница, где одно поле кончилось и началось следующее */
-let lblOn=false;
-function zones(){const tr=t,n=x=>norm(x).replace(/[^\p{L}\p{N}]/gu,'').length,v=i=>$(i).value.trim(),dt=$('codeDate').value,
-  f=[[tr('z_name'),v('codeName'),n(v('codeName'))],[tr('z_date'),dt.split('-').reverse().join('.'),dt.replace(/\D/g,'').length],[tr('z_city'),v('codeCity'),n(v('codeCity'))],
-     [tr('z_job'),v('codeJob'),n(v('codeJob'))],[tr('z_place'),v('codePlace'),n(v('codePlace'))],[tr('z_words'),v('codeWords'),n(v('codeWords'))]];
-  let a=0;const out=[];f.forEach(([title,val,n],k)=>{const b=Math.min(MAXCH,a+n);if(b>a)out.push({title,val,k,r0:a*DR,r1:b*DR});a=b});return out}
 function fitLines(ctx,text,maxW,maxL){const w=text.split(/\s+/),out=[];let cur='';
   for(const x of w){const t=cur?cur+' '+x:x;if(ctx.measureText(t).width<=maxW||!cur)cur=t;else{out.push(cur);cur=x}}
   out.push(cur);if(out.length>maxL){out.length=maxL;out[maxL-1]+='…'}
   return out.map(l=>{while(l.length>2&&ctx.measureText(l).width>maxW)l=l.slice(0,-2)+'…';return l})}
-function simLabels(ctx,size,viewR,S){
-  const sc=size/2/viewR,c=size/2,H=Math.sqrt(3)/2,u=size/1000,F='-apple-system,"Segoe UI",Arial,sans-serif';
-  ctx.save();ctx.lineWidth=1.5*u;
-  for(const o of zones()){if(o.r0>=S.maxR-1)continue;const r1=Math.min(o.r1,S.maxR);
-    if(r1<S.maxR-1){ctx.setLineDash([7*u,9*u]);ctx.lineWidth=2.5*u;ctx.strokeStyle='rgba(6,24,60,.55)';ctx.beginPath();
-      for(let k=0;k<6;k++){const a=k*Math.PI/3,x=c+Math.sin(a)*r1*sc,y=c-Math.cos(a)*r1*sc;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.stroke();ctx.lineWidth=1.5*u;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke()}
-    const a=Math.PI/6+o.k*Math.PI/3,dx=Math.sin(a),dy=-Math.cos(a),rm=(o.r0+r1)/2*H*sc,ro=S.maxR*H*sc+34*u,
-      x0=c+dx*rm,y0=c+dy*rm,x1=c+dx*ro,y1=c+dy*ro,right=o.k<3,tx=x1+(right?10:-10)*u,maxW=(right?size-tx:tx)-14*u;
-    ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x0,y0,5*u,0,7);ctx.fill();ctx.beginPath();ctx.arc(x1,y1,2.5*u,0,7);ctx.fill();
-    ctx.font='600 '+26*u+'px '+F;const ln=fitLines(ctx,o.val,maxW,2),h=(24+30*ln.length)*u,top=o.k===0||o.k===5?y1-h-2*u:o.k===1||o.k===4?y1-h/2:y1+8*u;
-    ctx.textAlign=right?'left':'right';ctx.shadowColor='#061226';ctx.shadowBlur=8*u;
-    ctx.font='700 '+17*u+'px '+F;ctx.fillStyle='rgba(170,215,255,.95)';ctx.fillText(o.title,tx,top+17*u);
-    ctx.font='600 '+26*u+'px '+F;ctx.fillStyle='#fff';ln.forEach((l,j)=>ctx.fillText(l,tx,top+(48+30*j)*u));ctx.shadowBlur=0}
-  ctx.restore();
-}
-function simRender(S){const ctx=$('growCv').getContext('2d');ctx.clearRect(0,0,CS,CS);growDraw(ctx,CS,S)}
-function growDraw(ctx,size,S){const vr=Math.max(S.maxR*(lblOn?1.66:1.12),110);simPaint(S,EYE0,EYE0);simBlit(ctx,size,vr,0);if(lblOn)simLabels(ctx,size,vr,S)}
 /* --- именные снежинки (первый экран, 50 имён, пара, мои): одно правило для всех, чтобы «Нурлан» везде был одним и тем же --- */
 const nameKey=x=>norm(x).replace(/[^\p{L}\p{N}]/gu,'').slice(0,MAXCH);
 function nameStages(seq,empty){if(!seq&&!empty)seq='снежинка';return {st:stagesOf(seq,Math.max(DR,NR/Math.max(1,seq.length))),beta:betaOf(seq)}}
@@ -935,7 +946,7 @@ function nameStages(seq,empty){if(!seq&&!empty)seq='снежинка';return {st
 const ice={cache:new Map(),q:[],busy:false,
   get(k,cb){const c=ice.cache.get(k);if(c)cb(c);else{ice.q.push([k,cb]);ice.run()}},
   run(){if(ice.busy)return;const it=ice.q.shift();if(!it)return;const [k,cb]=it;if(ice.cache.has(k)){cb(ice.cache.get(k));ice.run();return}
-    if(KR){const c=document.createElement('canvas');c.width=c.height=320;ledDraw(c.getContext('2d'),320,k,{rot:Math.PI/6,scale:0.44});ice.cache.set(k,c);cb(c);setTimeout(()=>ice.run(),0);return}
+    if(KR){const c=document.createElement('canvas');c.width=c.height=260;ledDraw(c.getContext('2d'),260,k,{rot:Math.PI/6,scale:0.44/ledGet(k).rho});ice.cache.set(k,c);if(ice.cache.size>60)ice.cache.delete(ice.cache.keys().next().value);cb(c);setTimeout(()=>ice.run(),0);return}
     ice.busy=true;const d=nameStages(k),S=simNew(d.beta),T=d.st[d.st.length-1].until;S.ph=d.st;S.key=k;
     const go=()=>{const t=performance.now();while(S.maxR<T&&performance.now()-t<10)simStep(S,2,T);
       if(S.maxR<T){setTimeout(go,6);return}
@@ -948,9 +959,10 @@ function icePaint(cv,cs){const x=cv.getContext('2d'),w=cv.width;x.clearRect(0,0,
 const iceObs=new IntersectionObserver(en=>en.forEach(e=>{if(!e.isIntersecting)return;const cv=e.target;iceObs.unobserve(cv);
   ice.get(cv.dataset.k,a=>cv.dataset.k2?ice.get(cv.dataset.k2,b=>icePaint(cv,[a,b])):icePaint(cv,[a]))}),{rootMargin:'120px'});
 const iceScan=root=>root.querySelectorAll('canvas.ice:not([data-done])').forEach(c=>iceObs.observe(c));
-const iceTag=(k,k2)=>`<canvas class="ice" width="320" height="320" data-k="${esc(nameKey(k)||'снежинка')}"${k2?` data-k2="${esc(nameKey(k2)||'снежинка')}"`:''}></canvas>`;
+const iceKey=k=>/^[LW]~/.test(k||'')?k:ledName(k);   // ключ желания и живой — как есть, имя — приводим к виду
+const iceTag=(k,k2)=>`<canvas class="ice" width="260" height="260" data-k="${esc(iceKey(k))}"${k2?` data-k2="${esc(iceKey(k2))}"`:''}></canvas>`;
 /* --- данные человека → цепочка этапов роста: условия плавно «гуляют» от буквы к букве, как погода на пути снежинки --- */
-function seqChars(){const t=x=>norm(x).replace(/[^\p{L}\p{N}]/gu,'');return (t($('codeName').value)+$('codeDate').value.replace(/\D/g,'')+t($('codeCity').value)+t($('codeJob').value)+t($('codePlace').value)+t($('codeWords').value)).slice(0,MAXCH)}
+function seqChars(){const t=x=>norm(x).replace(/[^\p{L}\p{N}]/gu,'');return (t($('codeName').value)+$('codeDate').value.replace(/\D/g,'')+t($('codeCity').value)+t($('codeJob').value)+t($('codePlace').value)+t($('codeWords').value))}
 /* два режима, как в настоящем облаке: «ветви» (влаги мало — лучи и перья) и «грани» (намерзает быстро — ровные пластины и лопатки).
    Первые две буквы всегда дают гранёную сердцевину: настоящая снежинка тоже начинается с шестигранной пластинки. */
 function stagesOf(seq,k=DR){const out=[],LO=-3.2,HI=-2.4;   /* 08.12: влаги больше — ветви реже и толще, проще печатать */let lg=0,al=0,plate=false;
@@ -964,41 +976,13 @@ function stagesOf(seq,k=DR){const out=[],LO=-3.2,HI=-2.4;   /* 08.12: влаги
     else out.push({gamma:g,alpha:al,until:r1})}
   return out}
 const betaOf=seq=>seq?0.42+mulberry32(seedOf('b|'+seq[0]))()*0.1:0.46;
-const grow={S:null,on:false,settled:false,animR:0,fast:0,form:''};
-function growUpdate(replay){
-  const seq=seqChars(),st=stagesOf(seq),beta=betaOf(seq),S=grow.S;
-  let keep=!replay&&!!S&&S.beta===beta;
-  if(keep){const used=S.steps?S.pi+1:0;if(st.length<used)keep=false;else for(let i=0;i<used;i++)if(st[i].gamma!==S.ph[i].gamma||st[i].alpha!==S.ph[i].alpha){keep=false;break}}
-  if(keep){S.ph=st;grow.animR=S.maxR}
-  else{const old=S?S.maxR:0;grow.S=simNew(beta);grow.S.ph=st;grow.animR=0;grow.fast=replay?0:Math.min(old,simTarget(grow.S))}
-  {const w=norm($('codeName').value).split(' ').map(x=>x.replace(/[^\p{L}\p{N}]/gu,'')).filter(Boolean);grow.S.key=ledKey('c|',w[0],w.slice(0,2).join(''),seq)}grow.settled=false;drawCode();growLoop();
-}
-function growLoop(){
-  if(grow.on)return;grow.on=true;let last=performance.now();
-  const tick=()=>{
-    const S=grow.S,now=performance.now(),dt=Math.min(50,now-last),target=simTarget(S);last=now;
-    // растёт плавно: 7 клеток в секунду, быстрее — только если ввели много сразу.
-    // После правки в середине кристалл молча перестраивается до прежнего размера, картинка в это время не мелькает
-    const catching=S.maxR<grow.fast,sp=Math.max(7,Math.min(40,(target-S.maxR)/3.5));
-    grow.animR=catching?grow.fast:Math.min(target,Math.max(S.maxR,Math.min(grow.animR,S.maxR+3))+sp*dt/1000);
-    while(S.maxR<grow.animR&&performance.now()-now<12)simStep(S,2,grow.animR);
-    if(S.maxR>=grow.fast)simRender(S);
-    if(S.maxR>=target){
-      if(!grow.settled){grow.settled=true;const fl=simFill(S);
-        grow.form=!S.ph.length?'':KR&&S.key!=null?ledParams(S.key).form:fl<0.3?'g_thin':fl<0.42?'g_dend':'g_wide';
-        grow.stat=!S.ph.length?'g_wait':seqChars().length>=MAXCH?'g_full':'g_more';$('growStat').textContent=t(grow.stat);drawCode()}
-      if(S.steps+S.idle-S.lastFz<50){S.idle+=2;requestAnimationFrame(tick)}else grow.on=false}   // даём вспышке льда погаснуть и замираем
-    else{grow.stat=S.maxR<grow.fast?'g_rebuild':'g_grow';$('growStat').textContent=t(grow.stat);requestAnimationFrame(tick)}
-  };
-  tick();
-}
 function drawCode(){
-  const n=seqChars().length;
+  const n=seqChars().length;forces();
   if(!n){$('codeOut').innerHTML='<div>'+t('c_dot')+'</div>';return}
   const d=codeData(),full=norm($('codeName').value).split(' ').length>=2&&$('codeDate').value;
   $('codeOut').innerHTML=(full?`<div><div class="note">${t('c_code')}</div><div class="code">${d.code}</div></div>`:'')+
-  `<div><div class="note">${t('c_form')}</div><b>${!grow.settled||!grow.form?t('p_growing'):t(grow.form)}</b></div>
-  <div><div class="note">${t('c_from')}</div><div class="note" style="color:var(--txt)">${t('c_from_t',{n,m:MAXCH})}</div></div>`+
+  `<div><div class="note">${t('c_form')}</div><b>${grow.on||!grow.S?t('p_growing'):t(ledGet(grow.S.key).form)}</b></div>
+  <div><div class="note">${t('c_from')}</div><div class="note" style="color:var(--txt)">${t('c_from_t',{n})}</div></div>`+
   (full?`<div><div class="note">${t('c_q')}</div><div class="chips">${d.q.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>
   <div><div class="note">${t('c_t')}</div><div class="chips">${d.t.map(x=>`<span class="chip">✦ ${esc(x)}</span>`).join('')}</div></div>
   <div class="note">${t('c_honest')}</div>`
@@ -1009,7 +993,7 @@ function drawCode(){
 const PR=NR,PA=[EYE0,EYE0],PB=[[232,240,255],[255,255,255]];
 const pair={A:null,B:null,on:false,animR:0,score:null};
 function pairStages(name){return nameStages(nameKey(name).slice(0,33)||'снежинка')}
-function pairStart(){const a=pairStages($('loveA').value),b=pairStages($('loveB').value);pair.A=simNew(a.beta);pair.A.ph=a.st;pair.B=simNew(b.beta);pair.B.ph=b.st;pair.A.key=nameKey($('loveA').value).slice(0,33)||'снежинка';pair.B.key=nameKey($('loveB').value).slice(0,33)||'снежинка';pair.score=null;pair.animR=0;drawPair();pairLoop()}
+function pairStart(){const a=pairStages($('loveA').value),b=pairStages($('loveB').value);pair.A=simNew(a.beta);pair.A.ph=a.st;pair.B=simNew(b.beta);pair.B.ph=b.st;pair.A.key=ledName($('loveA').value);pair.B.key=ledName($('loveB').value);pair.score=null;pair.animR=0;drawPair();pairLoop()}
 function pairRender(){const ctx=$('pairCv').getContext('2d');ctx.clearRect(0,0,CS,CS);pairDraw(ctx,CS)}
 function pairDraw(ctx,size){simPaint(pair.A,PA[0],PA[1]);simBlit(ctx,size,PR*1.14,0);simPaint(pair.B,PB[0],PB[1]);simBlit(ctx,size,PR*1.14,Math.PI/6,'screen')}
 /* совместимость: по кольцам и углам смотрим, где лёд первой и где лёд повёрнутой второй */
@@ -1065,43 +1049,10 @@ $('dlCode').onclick=()=>gate(()=>cardPNG((x,T)=>growDraw(x,T,grow.S),[[codeData(
 
 /* ===== 4. топ-50 ===== */
 // Перепись 2021, БНС РК: топ-3 по полу подтверждён пресс-релизом БНС 30.04.2024; места 4–25 — по Википедии со ссылкой на таблицу БНС [сверить с таблицей]
-const TOP50={m:[['Азамат',63818],['Серик',53780],['Марат',50601],['Руслан',50382],['Нурлан',50068],['Ерасыл',49660],['Ерлан',49623],['Алихан',47826],['Данияр',46390],['Арман',45476],['Бауыржан',43246],['Ержан',42620],['Кайрат',42146],['Талгат',40435],['Диас',38940],['Мирас',34868],['Рамазан',34854],['Канат',34751],['Мурат',34181],['Санжар',33338],['Нұрислам',32272],['Ербол',31455],['Дамир',29525],['Нұрасыл',28648],['Нуржан',28034]],
-  f:[['Аружан',73469],['Динара',59818],['Мадина',59369],['Айгуль',57850],['Айзере',56770],['Айдана',55029],['Алия',54921],['Жанар',52050],['Айша',49944],['Айару',49670],['Айнур',49171],['Айгерим',46484],['Айжан',45543],['Аяулым',45427],['Салтанат',45080],['Сауле',43443],['Арайлым',42917],['Гульмира',42249],['Амина',41644],['Диана',40535],['Кәусар',39658],['Асель',39517],['Жансая',37925],['Роза',35714],['Меруерт',33652]]};
-let sex='all';
-function drawTop(){
-  const q=norm($('q').value);
-  const list=[...(sex!=='f'?TOP50.m.map(([n,c])=>[n,'m',c]):[]),...(sex!=='m'?TOP50.f.map(([n,c])=>[n,'f',c]):[])].sort((a,b)=>b[2]-a[2]).filter(([n])=>!q||norm(n).includes(q));
-  $('grid50').innerHTML=list.map(([n,s,c])=>`<div class="flake" data-n="${esc(n)}">${iceTag(n)}<b>${esc(n)}</b><small>${t('t50_cnt',{n:c.toLocaleString('ru-RU')})}</small></div>`).join('')||`<p class="empty">${t('t50_none')}</p>`;
-  iceScan($('grid50'));
-}
-$('q').addEventListener('input',drawTop);
-$('sexTabs').onclick=e=>{const v=e.target.dataset.v;if(!v)return;sex=v;[...$('sexTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.v===v));drawTop()};
-$('grid50').onclick=e=>{const c=e.target.closest('.flake');if(!c)return;$('nam').value=c.dataset.n;$('fam').value='';$('otc').value='';drawName();$('imya').scrollIntoView()};
-
 const readJSON=k=>{try{const v=JSON.parse(LS.get(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
 /* ===== 3а. тілек: желание растит снежинку; текст остаётся только на устройстве ===== */
-const wish={S:null,on:false,animR:0,frozen:false,date:''};
+const wish={S:null,on:false,frozen:false,date:''};
 const wishSeq=()=>nameKey($('wName').value+' '+$('wText').value);
-function wishUpdate(){
-  const seq=wishSeq();
-  if(!seq){wish.S=null;wish.frozen=false;const x=$('wishCv').getContext('2d');x.clearRect(0,0,CS,CS);wishShow();return}
-  const d=nameStages(seq,true),S=wish.S;let keep=!!S&&S.beta===d.beta;
-  if(keep){const used=S.steps?S.pi+1:0;if(d.st.length<used)keep=false;else for(let i=0;i<used;i++)if(d.st[i].gamma!==S.ph[i].gamma||d.st[i].alpha!==S.ph[i].alpha||d.st[i].until!==S.ph[i].until){keep=false;break}}
-  if(keep){S.ph=d.st;wish.animR=S.maxR}else{wish.S=simNew(d.beta);wish.S.ph=d.st;wish.animR=0}
-  {const n=nameKey($('wName').value),w=$('wText').value.trim().split(/\s+/),a=k=>n+nameKey(w.slice(0,k).join(' '));wish.S.key=ledKey('w|',n||a(3),a(4),seq)}
-  wishShow();wishLoop();
-}
-function wishLoop(){
-  if(wish.on||!wish.S)return;wish.on=true;let last=performance.now();
-  const tick=()=>{const S=wish.S;if(!S){wish.on=false;return}const now=performance.now(),dt=Math.min(50,now-last),target=simTarget(S);last=now;
-    wish.animR=Math.min(target,Math.max(S.maxR,Math.min(wish.animR,S.maxR+3))+Math.max(14,Math.min(60,(target-S.maxR)/2))*dt/1000);
-    while(S.maxR<wish.animR&&performance.now()-now<12)simStep(S,2,wish.animR);
-    const x=$('wishCv').getContext('2d');x.clearRect(0,0,CS,CS);wishDraw(x,CS);
-    if(S.maxR>=target){if(S.steps+S.idle-S.lastFz<50){S.idle+=2;requestAnimationFrame(tick)}else{wish.on=false;wishShow();if(selFmt==='wish')drawOrder()}}
-    else requestAnimationFrame(tick)};
-  tick();
-}
-function wishDraw(ctx,size){const S=wish.S;if(!S)return;simPaint(S,EYE0,EYE0);simBlit(ctx,size,Math.max(S.maxR*1.12,NR*0.6),0)}
 function wishShow(){const seq=wishSeq();$('wOut').innerHTML='<div>'+t(!seq?'w_empty':wish.frozen?'w_done':wish.on?'w_growing':'w_ready')+'</div>'}
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
 let wishT=0;['wName','wText'].forEach(i=>$(i).addEventListener('input',()=>{wish.frozen=false;clearTimeout(wishT);wishT=setTimeout(wishUpdate,350)}));
@@ -1142,7 +1093,7 @@ function engrDraw(x,cx,cy,k,txt){if(!txt)return;const g=engrGeo(x,txt),R=g.F/Mat
   x.fillStyle='#d8e6f5';x.shadowColor='rgba(160,210,255,.55)';x.shadowBlur=1.6*k;x.fill();x.restore();
   x.save();x.font='700 '+(g.h/0.72*k)+'px '+EFNT;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffffff';
   x.shadowColor='rgba(18,45,90,.9)';x.shadowOffsetX=x.shadowOffsetY=Math.max(1.5,0.35*k);x.shadowBlur=Math.max(1,0.3*k);x.fillText(txt,cx,cy+g.h*k/2);x.restore()}
-function drawFormats(){$('formats').innerHTML=FORMATS.map(id=>`<div class="fmt ${id===selFmt?'on':''}" data-id="${id}"><b>${t('fmt_'+id)}</b><span>${t('fmt_'+id+'_d')}</span></div>`).join('');
+function drawFormats(){if(selFmt==='love'&&!pair.A)pairStart();$('formats').innerHTML=FORMATS.map(id=>`<div class="fmt ${id===selFmt?'on':''}" data-id="${id}"><b>${t('fmt_'+id)}</b><span>${t('fmt_'+id+'_d')}</span></div>`).join('');
   const cv=$('oCity').value||'alm';$('oCity').innerHTML=CITIES.map(([k,p])=>`<option value="${k}">${t('city_'+k)} — ${tg(p)}</option>`).join('');$('oCity').value=cv;
   drawSrc();drawPrice();drawOrder()}
 function drawPrice(){const u=units();$('payBox').classList.remove('on');
@@ -1166,9 +1117,10 @@ $('oEngr').addEventListener('change',()=>{$('engrBox').dataset.on=engrOn()?'1':'
 const ordOpen=()=>$('zakaz').classList.contains('open');
 function openOrder(){if(!ordOpen()){$('zakaz').classList.add('open')}drawFormats()}
 document.addEventListener('click',e=>{if(e.target.closest('a[href="#zakaz"]'))openOrder()});
-if(location.hash==='#zakaz')openOrder();
+// сразу при загрузке нельзя: код рисования объявлен ниже. Открываем, когда скрипт прочитан целиком
+addEventListener('DOMContentLoaded',()=>{if(location.hash==='#zakaz'){openOrder();$('zakaz').scrollIntoView()}});
 addEventListener('hashchange',()=>{if(location.hash==='#zakaz')openOrder()});
-let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B:{name:hero.S,code:grow.S,wish:wish.S}[selFmt],r=S?S.maxR+S.steps:0;if(r!==ordR){ordR=r;drawOrder()}},500);
+let ordR=-1;setInterval(()=>{if(!ordOpen())return;const S=selFmt==='love'?pair.B:ordS(),r=!S?0:selFmt==='love'?S.maxR+S.steps:flDone(S).key;if(r!==ordR){ordR=r;drawOrder()}},500);
 ['oQty','oCity'].forEach(i=>$(i).addEventListener('input',drawPrice));$('oCity').addEventListener('change',drawPrice);
 $('oQty').addEventListener('change',()=>{$('oQty').value=qty();drawPrice()});
 /* превью заказа рисуется из того же узора, что выше, без подписей; надпись — в тех же миллиметрах, что на печати (снежинка 120 мм) */
@@ -1177,13 +1129,14 @@ let ordTmp=null;
 function drawOrder(){if(typeof KR==='undefined'||!KR)return drawOrder0();const kw=krWhite;krWhite=true;try{drawOrder0()}finally{krWhite=kw}}
 function drawOrder0(){const st=$('stageOrder');if(!st||!ordOpen())return;let c=st.querySelector('canvas');if(!c){st.innerHTML='<canvas width="1000" height="1000"></canvas>';c=st.firstChild}
   const x=c.getContext('2d'),T=1000,e=engrOn()?engrTexts():[];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
-  const S0=selFmt==='love'?pair.A&&pair.B:{name:hero.S,code:grow.S,wish:wish.S}[selFmt];st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
+  const S0=selFmt==='love'?pair.A&&pair.B:ordS();st.style.display=S0?'':'none';if(!S0)return;   // пустую сцену не показываем (на телефоне она сверху)
   if(selFmt==='love'){
     if(!ordTmp){ordTmp=document.createElement('canvas');ordTmp.width=ordTmp.height=T}const tx=ordTmp.getContext('2d');
-    [[pair.A,PA],[pair.B,PB]].forEach(([S,P],i)=>{const vr=Math.max(S.maxR*1.12,NR*0.6);simPaint(S,P[0],P[1]);tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);simBlit(tx,T,vr,0);
+    [[pair.A,PA],[pair.B,PB]].forEach(([S,P],i)=>{const vr=Math.max(S.maxR*1.12,NR*0.6);krS=S;tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,T,T);simBlit(tx,T,vr,0);
       x.drawImage(ordTmp,i*T/2,T/4,T/2,T/2);engrDraw(x,i*T/2+T/4,T/2,S.maxR*T/4/vr/60,e[i])});return}
-  const S={name:hero.S,code:grow.S,wish:wish.S}[selFmt];if(!S)return;
-  const vr=selFmt==='code'?Math.max(S.maxR*1.12,110):Math.max(S.maxR*1.12,NR*0.6);simPaint(S,EYE0,EYE0);simBlit(x,T,vr,0);engrDraw(x,T/2,T/2,S.maxR*T/2/vr/60,e[0])}
+  flDraw(x,T,flDone(S0),.893,'ord');engrDraw(x,T/2,T/2,.893*T/2/60,e[0])}
+/* заказать можно только то, что человек ввёл сам: показательные имена на первом экране — не заказ */
+function ordS(){return {name:nameData().full?hero.S:null,code:seqChars()?grow.S:null,wish:wish.S}[selFmt]}
 /* ссылка, по которой мастер откроет ту же снежинку и скачает её для печати */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -1227,10 +1180,10 @@ $('sendOrder').onclick=()=>{
 /* ===== 6. мои снежинки (только на этом устройстве) ===== */
 const getMine=()=>readJSON('sn_mine');
 function save(item){const m=getMine();m.unshift(item);LS.set('sn_mine',JSON.stringify(m.slice(0,60)));drawMine();$('moi').scrollIntoView()}
-$('saveName').onclick=()=>{const d=nameData();save({type:'name',title:d.full,key:d.full})};
+$('saveName').onclick=()=>{if(needName())return;const d=nameData();save({type:'name',title:d.full,key:d.full})};
 $('saveLove').onclick=()=>save({type:'love',title:$('loveA').value+' ✦ '+$('loveB').value,a:$('loveA').value,b:$('loveB').value});
-$('saveCode').onclick=()=>{const d=codeData(),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=220;x.fillStyle='#0b1a36';x.fillRect(0,0,220,220);x.imageSmoothingQuality='high';x.drawImage($('growCv'),0,0,220,220);save({type:'code',title:$('codeName').value,key:d.key,code:d.code,img:c.toDataURL('image/jpeg',0.82)})};
-$('saveWish').onclick=()=>{if(!wishSeq())return;save({type:'wish',title:$('wName').value.trim(),key:wishSeq()})};
+$('saveCode').onclick=()=>{const d=codeData(),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=220;x.fillStyle='#0b1a36';x.fillRect(0,0,220,220);if(!seqChars())return;flDraw(x,220,flDone(grow.S),.893);save({type:'code',title:$('codeName').value,key:d.key,code:d.code,img:c.toDataURL('image/jpeg',0.82)})};
+$('saveWish').onclick=()=>{if(!wishSeq())return;save({type:'wish',title:$('wName').value.trim(),key:wishKey()})};
 function drawMine(){
   const m=getMine();
   $('mine').innerHTML=m.length?m.map((x,i)=>{
@@ -1283,9 +1236,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.share .sh');if(
 /* карточка 1080×1920 (сторис и статус): ночное небо над Алатау, снежинка со свечением, имя, приглашение и адрес сайта */
 let fonP=null,logoP=null;
 const imgP=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-const CARD_DRAW={name:(x,T)=>{const S=hero.S;simPaint(S,EYE0,EYE0);simBlit(x,T,Math.max(S.maxR*1.12,NR*0.6),0)},
-  love:(x,T)=>pairDraw(x,T),code:(x,T)=>{const l=lblOn;lblOn=false;try{growDraw(x,T,grow.S)}finally{lblOn=l}},wish:(x,T)=>wishDraw(x,T)};
-const cardReady=s=>!!({name:hero.S,love:pair.A&&pair.B,code:grow.S,wish:wish.S}[s]);
+const CARD_DRAW={name:(x,T)=>flDraw(x,T,flDone(hero.S),.893),
+  love:(x,T)=>pairDraw(x,T),code:(x,T)=>growDraw(x,T),wish:(x,T)=>wishDraw(x,T)};
+const cardReady=s=>!!({name:nameData().full&&hero.S,love:pair.A&&pair.B,code:seqChars()&&grow.S,wish:wish.S}[s]);
 function cardTitle(s){const v=i=>$(i).value.trim();
   return s==='name'?nameData().full:s==='love'?(v('loveA')&&v('loveB')?v('loveA')+'  ✦  '+v('loveB'):''):s==='code'?v('codeName'):v('wName')}
 function spaced(x,txt,cx,y,sp){const ch=[...txt],w=ch.map(c=>x.measureText(c).width+sp),tot=w.reduce((a,b)=>a+b,0)-sp;let p=cx-tot/2;
@@ -1314,7 +1267,8 @@ async function cardCanvas(s){
   x.font='600 36px '+FNT;x.fillStyle='#ffffff';x.fillText(l1,W/2,py+58);x.font='700 34px '+FNT;x.fillStyle='#9fd0ff';x.fillText(l2,W/2,py+108);
   return c}
 let cardBlob=null,cardName='',cardURL='';
-function cardOpen(s){if(!cardReady(s)){alert(t('e_src'));return}
+function cardOpen(s){if(s==='name'&&needName())return;if(s==='name')drawName();if(s==='wish'&&wishSeq())wishUpdate();   // набрал и сразу нажал — берём последнее, не ждём паузу
+  if(!cardReady(s)){alert(t('e_src'));return}
   gate(async()=>{const c=await cardCanvas(s);c.toBlob(b=>{if(!b){alert(t('e_src'));return}cardBlob=b;cardName=fname((cardTitle(s)||'qar')+'-jasa')+'.png';cardMsg=shareMsg(s);
     if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);$('cardImg').src=cardURL;
     const f=new File([b],cardName,{type:'image/png'});$('cardShare').style.display=navigator.canShare&&navigator.canShare({files:[f]})?'':'none';
@@ -1324,7 +1278,7 @@ $('cardShare').onclick=()=>{if(!cardBlob)return;navigator.share({files:[new File
 $('cardDl').onclick=()=>{if(cardBlob)dl(cardBlob,cardName)};
 $('cardClose').onclick=()=>$('cardDlg').close();
 // «Скачать» везде отдаёт красивую карточку; печатный белый вид (галочка) — прежний квадрат для мастера
-$('dlPng').onclick=()=>$('optPrint').checked?gate(()=>cardPNG(heroDraw,[],nameData().full||'snezhinka',true)):cardOpen('name');
+$('dlPng').onclick=()=>needName()?0:$('optPrint').checked?gate(()=>cardPNG(heroDraw,[],nameData().full||'snezhinka',true)):cardOpen('name');
 $('dlLove').onclick=()=>cardOpen('love');
 $('dlCode').onclick=()=>cardOpen('code');
 $('dlWish').onclick=()=>{if(wish.S&&!wish.frozen){wish.frozen=true;wish.date=today();wishShow()}cardOpen('wish')};
@@ -1489,21 +1443,12 @@ function krHex(ctx,cx,cy,r,rot,shade,P,inner,flat){if(r<=0)return;
    а рисуем вместо растянутой сетки векторный кристалл по ключу S.key (имя / пара / данные / желание).
    simPaint запоминает, какой кристалл рисуем; simBlit рисует его кристаллом. Сим без ключа (сравнение с Бентли) — как раньше. */
 let KR=true,krS=null,krWhite=false;const krTmp={};
-function krBlit(ctx,size,viewR,rot,op){const S=krS,m=Math.max(S.maxR,0.001),T=Math.max(simTarget(S),m,1),follow=typeof lblOn!=='undefined'&&lblOn&&S===grow.S;
-  // follow — подписи колец «Живой снежинки»: кристалл ровно по размеру модели; иначе — итоговый размер и проявление по росту g
-  const R=follow?size/2*m/viewR:size/2*T/Math.max(viewR,T*1.12),g=follow?1:Math.min(1,m/T);
-  const ck=size+(S===(typeof pair!=='undefined'&&pair.B)?'b':'');let t=krTmp[ck];if(!t){const c=document.createElement('canvas');c.width=c.height=size;t=krTmp[ck]={c,x:c.getContext('2d')}}
-  // готовый кадр не перерисовываем: после роста модель ещё «досыпает» кадры, а лёд на телефоне рисуется ~0,2 с
-  const sig=[S.key,size,R.toFixed(2),(rot||0).toFixed(3),g>=1?1:g.toFixed(3),krWhite?1:0].join('|');
-  if(t.sig!==sig){t.sig='';t.x.setTransform(1,0,0,1,0,0);t.x.clearRect(0,0,size,size);
-  const o={g,rot:(rot||0)+Math.PI/6,scale:R/size,white:krWhite,flat:krWhite,noGlow:true};
-  if(typeof ledDraw==='function'){   // 09.12 вечер: «лёд» (led.js); пока растёт — вдвое реже, потом во весь размер
-    if(g<1&&size>=500){const h=size>>1;let q=krTmp['h'+h];if(!q){const c=document.createElement('canvas');c.width=c.height=h;q=krTmp['h'+h]={c,x:c.getContext('2d')}}
-      q.x.clearRect(0,0,h,h);ledDraw(q.x,h,S.key,{...o,fast:1});t.x.imageSmoothingQuality='high';t.x.drawImage(q.c,0,0,size,size)}
-    else ledDraw(t.x,size,S.key,o)}
-  else krDraw(t.x,size,S.key,o);t.sig=sig}
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=op||'source-over';
-  if(!krWhite&&typeof ledDraw!=='function'){ctx.shadowColor=KR_PAL.glow;ctx.shadowBlur=size*0.022}ctx.drawImage(t.c,0,0);ctx.restore()}
+function krBlit(ctx,size,viewR,rot,op){const S=krS,m=Math.max(S.maxR,0.001),T=Math.max(simTarget(S),m,1);
+  // пара: форма — из led.js, а насколько выросла — по модели роста (по ней же считается совместимость)
+  const R=size/2*T/Math.max(viewR,T*1.12),g=Math.min(1,m/T),ck=size+(S===pair.B?'b':'');let t=krTmp[ck];if(!t){const c=document.createElement('canvas');c.width=c.height=size;t=krTmp[ck]={c,x:c.getContext('2d')}}
+  const sig=[S.key,size,R.toFixed(2),g.toFixed(3),krWhite?1:0].join('|');
+  if(t.sig!==sig){t.sig='';t.x.setTransform(1,0,0,1,0,0);t.x.clearRect(0,0,size,size);ledDraw(t.x,size,S.key,{F:g,rot:(rot||0)+Math.PI/6,scale:R/size,frost:krWhite||g>=1?0:1,flat:krWhite});t.sig=sig}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=op||'source-over';ctx.drawImage(t.c,0,0);ctx.restore()}
 /* пара: две снежинки рядом, а не наложенные (наложение давало 12 лучей — в природе так не бывает) */
 let krPairC=null;
 pairDraw=function(ctx,size){const h=size/2;if(!krPairC){krPairC=document.createElement('canvas')}if(krPairC.width!==h){krPairC.width=krPairC.height=h}
@@ -1517,131 +1462,170 @@ pairDraw=function(ctx,size){const h=size/2;if(!krPairC){krPairC=document.createE
    • сначала рисуем чёткую маску формы во весь размер холста (никакого растягивания — края резкие),
      затем считаем расстояние до края и по нему — стекло: светлая кромка, прозрачная середина, грани от света, блёстки;
    • лучи — широкие плоские полосы с двумя светлыми рёбрами и тёмной серединой; в центре шестигранник с рамкой. */
-/* 10.12: строение у каждого имени своё (просьба Александра: образец был про лёд, а не про форму).
-   Четыре независимых выбора: центр (11 видов) × ветви (8) × кончик луча (6) × лучики между лучами (3), плюс размеры.
-   Виды взяты у настоящих снежинок: пластины, секторные, звёздные, папоротниковые, с пластинками на концах, двенадцатилучевые.
-   Общие правила природы для всех: шесть лучей, зеркальная симметрия, ветви под 60°. */
-/* Ключ узора. Обычный (имя, пара) — одна строка. Составной «центр~ветви~всё» — для «живой» снежинки и желания:
-   пока человек печатает, центр и ветви не прыгают, а дальше меняется только край (так и написано на сайте). */
-const ledKey=(pre,a,b,c)=>[a||c,b||c,c].map(x=>pre+x).join('~');
-function ledParams(key){const ks=String(key).split('~'),k1=ks[0],k2=ks[1]||k1,k3=ks[2]||k2;let r;
-  const R=(a,b)=>a+(b-a)*r(),pick=o=>{let s=0;for(const k in o)s+=o[k];let v=r()*s;for(const k in o)if((v-=o[k])<0)return k;return Object.keys(o)[0]};
-  r=krRng(krHash('led-c|'+k1));   // 1. центр
-  const ctr=pick({hexS:.8,hexL:1.1,star:1.2,petal:1.2,ring:1.2,wheel:1,sector:1.2,bloom:1.2,lace:1,star12:1,bare:.7});
-  let ray=pick({none:1.5,spike:1,drop:1});if(/petal|wheel|star12/.test(ctr))ray='none';
-  const core={hexS:R(.09,.13),hexL:R(.2,.32),star:R(.26,.4),petal:R(.24,.36),ring:R(.2,.32),wheel:R(.2,.28),sector:R(.3,.44),bloom:R(.28,.42),lace:R(.3,.4),star12:R(.22,.34),bare:R(.05,.07)}[ctr],
-    a=r(),b=r(),c=r(),rayL=core+R(.1,.22);
-  r=krRng(krHash('led-v|'+k2));   // 2. ветви и вид кончика
-  const br=pick({fern:1.7,tree:1.2,crown:1.1,sparse:1.1,blades:1.2,plates:1.2,chevron:1,broad:1.1}),
-    aw=br==='broad'?R(.06,.08):R(.046,.074),A=r(),B=r(),D=r(),inner=R(.3,.95),tip=pick({needle:1.1,diamond:1,hex:.5,fan:1.1,trident:1.1,beads:.6});
-  r=krRng(krHash('led-k|'+k3));   // 3. край: размер кончика, веточки, бугорки
-  const T=r(),U=r();
-  return {ctr,ray,core,a,b,c,rayL,br,aw,A,B,D,inner,tip,T,U,sub:R(.14,.34),subSp:R(.026,.042),bump:R(.3,1.1),
-    form:/fern|tree|crown/.test(br)?'g_dend':/blades|plates|broad/.test(br)?'g_wide':'g_thin',seedV:krHash('lv|'+k2),seed:krHash('lj|'+k3)}}
-/* половина сектора: луч вдоль +x, длины в долях радиуса. S — отрезки (lv 0 луч, 1 ветвь, 2 веточка, 3 бугорок, 5 каркас),
-   P — пластинки (gem — грани), L — светлые рёбра поверх стекла; sym — лежит на оси, зеркалить не надо */
-function ledBuild(p){const S=[],P=[],L=[],r=krRng(p.seed),rv=krRng(p.seedV),c60=.5,s60=Math.sqrt(3)/2,C=p.core,D30=Math.PI/6;
-  const seg=(x0,y0,x1,y1,w0,w1,lv,r0,sym)=>S.push({x0,y0,x1,y1,w0,w1,lv,r0,sym});
+/* ===== 10.12 (утро) «ДНК снежинки» — по замечаниям Александра: «не росла на последних полях», «медленно, как замерзает»,
+   «золотое сечение и натуральность, немного неточно, как делает природа», «чем больше данных, тем больше в ДНК».
+   • Каждая буква — ген: занимает свой поясок радиуса и решает, что на нём вырастет. Уже выросшее от новых букв не меняется.
+   • Каждое слово / поле — новая зона со своим видом ветвей и украшением: больше данных — сложнее и необычнее.
+   • Живая снежинка: имя 0,382 радиуса, дата до 0,472, город до 0,618 (сердцевина), занятие 0,764, место 0,854, слова близких до 1 (живой край).
+   • Шаг ветвей, самая длинная ветвь (на 0,618 луча), ширины, пластинки — в отношении φ.
+   • Форма — функция переднего края F: луч впереди, ветви отстают и догоняют, тонкие со временем толстеют. Так растёт лёд.
+   • Неточность природы: у каждого луча и стороны ветвь чуть другой длины и наклона (печать — без неё, точная).
+   Ключ: имя «нурлан» или «ахметов_нурлан_серикович» (слова — зоны); «L~имя~дата~город~дело~место~слова»; «W~имя~текст». */
+const PHI=1.6180339887,G1=.6180339887,G2=.3819660113,G3=.2360679775,G4=.1458980338;
+const ledClean=x=>norm(x).split(/\s+/).map(w=>w.replace(/[^\p{L}\p{N}]/gu,'')).filter(Boolean).join('_');
+const ledName=x=>ledClean(x).slice(0,80)||'снежинка';
+/* буквы → пояски радиуса [r0,r1] с «геном» h (зависит от всех предыдущих букв) и номером зоны z */
+const VOW=/[аәеёиіоөұүуыэюяaeiouy]/;
+/* январь в городе, °C (средняя, климатические таблицы Википедии, 10.12.2026) → какой снег растёт при таком холоде (диаграмма Накая):
+   от 0 до −4 пластинки, до −10 иглы, до −12 секторы, до −18 перья, до −22 широкие пластины, холоднее — толстые призмы */
+const YANV=(()=>{const o={};('астана,нұрсұлтан,нурсултан,целиноград:-14.5|алматы,алмаата:-4.7|шымкент,чимкент:-0.7|караганда,қарағанды,темиртау,теміртау:-12.9|актобе,ақтөбе,актюбинск:-12.3|тараз,джамбул,жамбыл:-3|павлодар:-15.8|устькаменогорск,өскемен,оскемен:-15|семей,семипалатинск:-14.2|атырау,гурьев:-6.4|костанай,қостанай,кустанай:-14.9|петропавловск,петропавл:-15.9|кызылорда,қызылорда:-6.8|уральск,орал:-10.4|актау,ақтау:-1|туркестан,түркістан:-2.8|кокшетау,көкшетау:-14|жезказган,жезқазған:-13|балхаш,балқаш:-13.3|рудный:-16|риддер:-12.8|'+
+  'москва,мәскеу:-6.2|санктпетербург,петербург,питер,ленинград:-4.8|новосибирск:-17|екатеринбург:-12.6|казань,қазан:-10|нижний_новгород:-8.6|челябинск:-14.1|самара:-9.6|омск,омбы:-16.3|ростовнадону,ростов:-3|уфа:-12.3|красноярск:-15.6|воронеж:-6|пермь:-12.5|волгоград:-6.3|краснодар:0.8|сочи:6.3|владивосток:-11.9|иркутск:-17.6|хабаровск:-19.2|якутск:-36.9|тюмень:-15.1|барнаул:-16.2|томск:-17.1|астрахань:-3.6|калининград:-1.2|мурманск:-9.6|саратов:-7|оренбург,орынбор:-11.8|кемерово:-17|новокузнецк:-15.9|ижевск:-12.4|ульяновск:-9.8|магнитогорск:-14.1|ташкент:2.3|бишкек,бішкек:-1.5|минск:-4.2|киев:-3.2|тбилиси:2.3|баку:4.2|ереван:-3.5|душанбе:1.7|рига:-2.4|берлин:0.7|стамбул,ыстамбұл:5.9|дубай:19|норильск:-26.5|чита:-25.2|сургут:-20|талдыкорган,талдықорған:-8.5|жанаозен,жаңаөзен:-2.9|степногорск:-14.8|аркалык,арқалық:-14.9|кульсары,құлсары:-7.9|экибастуз,екібастұз:-14.7|байконур,байқоңыр:-9.6').split('|').forEach(x=>{const [a,b]=x.split(':');a.split(',').forEach(k=>o[k]=+b)});return o})();
+const ledYanv=x=>{const c=ledClean(x);if(c in YANV)return YANV[c];for(const w of c.split('_'))if(w in YANV)return YANV[w];return null};
+const ledSneg=T=>T>-4?'plate':T>-10?'needle':T>-12?'sector':T>-18?'dend':T>-22?'wide':'prism';
+const SNEG={plate:['plates','broad'],needle:['blades','chevron'],sector:['broad','sparse'],dend:['fern','tree'],wide:['plates','sparse'],prism:['plates','blades']};
+const ledSezon=d=>{const m=+String(d).replace(/\D/g,'').slice(4,6);return !m||m>12?'':m<3||m===12?'winter':m<6?'spring':m<9?'summer':'autumn'};
+const SEZON={winter:['plates','ring'],spring:['fern','none'],summer:['broad','none'],autumn:['chevron','kite']};
+function ledGenes(key){const L=String(key),live=L.startsWith('L~'),wish=L.startsWith('W~'),B=[],bands=[],zh=[],zm=[];let h=2166136261>>>0,r=0,z=-1;
+  const add=(ch,r1,nz)=>{h=Math.imul(h^ch.codePointAt(0),16777619)>>>0;h^=h>>>13;h=h>>>0;if(nz||z<0){z++;zh.push(h);zm.push({...meta,v:VOW.test(ch)?1:/\p{N}/u.test(ch)?2:0})}B.push({r0:r,r1,h,z,v:VOW.test(ch)?1:/\p{N}/u.test(ch)?2:0});r=r1};let meta={};
+  const soft=x=>x<=.8?x:.8+.2*(1-Math.exp(-(x-.8)/.2));   // почти поровну на букву; длинные поля дорастают мягко, но каждая буква что-то прибавляет
+  if(live){const f=L.slice(2).split('~'),sh=[G2,2*G3-G2,G1-2*G3,1-G3-G1,G3-G4,G4],nn=[15,6.4,8,8,7,16];
+    sh.forEach((w,k)=>{const ws=(f[k]||'').split('_').filter(Boolean),b0=r;let j=0;h=Math.imul(h^(k+7),16777619)>>>0;meta={};
+      if(k===1&&ledSezon(f[1]))meta={kind:SEZON[ledSezon(f[1])][0],deco:SEZON[ledSezon(f[1])][1]};
+      if((k===2||k===4)&&f[k]){const T=ledYanv(f[k].replace(/_/g,' '));if(T!=null){meta={snow:ledSneg(T)};h=Math.imul(h^krHash(meta.snow),16777619)>>>0}}   // город узнали — холод меняет весь его пояс
+      ws.forEach(x=>[...x].forEach((ch,i)=>{j++;const q=soft(j/nn[k]);add(ch,b0+w*(k?q:Math.pow(q,G1)),i===0)}));bands.push([b0,r])})}
+  else if(wish){const f=L.slice(2).split('~'),ws=((f[0]||'')+'_'+(f[1]||'')).split('_').filter(Boolean);let j=0,nx=0;const st=[0,G2,G1,1-G4];
+    ws.forEach(x=>[...x].forEach(ch=>{j++;const R=1-G1*Math.exp(-(j-1)/18),nz=nx<4&&r>=st[nx];if(nz)nx++;add(ch,R,nz)}))}
+  else{const ws=L.split('_').filter(Boolean),sh=ws.map((_,i)=>Math.pow(G1,i)),sm=sh.reduce((a,b)=>a+b,0)||1;let b0=0;
+    ws.forEach((x,i)=>{const c=[...x];c.forEach((ch,j)=>{const r1=j===c.length-1&&i===ws.length-1?1:b0+sh[i]/sm*(j+1)/c.length;
+      add(ch,r1,j===0||ws.length===1&&r<G1&&r1>=G1)});b0+=sh[i]/sm})}   // одно слово: за золотым сечением — вторая зона
+  return {B,bands,zh,zm,rho:r,k1:live||wish?L.slice(0,2)+[...(L.slice(2).split(/[~_]/).filter(Boolean)[0]||'')].slice(0,3).join(''):L.split('_')[0]+(L.includes('_')?'_':'')}}
+/* до какого радиуса две снежинки совпадают: после правки в середине лёд «оттаивает» только до этого места */
+function ledCommon(a,b){const A=ledGet(a).B,B=ledGet(b).B;if(ledGet(a).k1!==ledGet(b).k1)return 0;let r=0;for(let i=0;i<A.length&&i<B.length&&A[i].h===B[i].h&&Math.abs(A[i].r1-B[i].r1)<1e-9;i++)r=A[i].r1;return r}
+/* вся постройка. S — отрезки (lv 0 луч, 1 ветвь, 2 веточка, 3 бугорок, 5 каркас), P — пластинки, N — светлые рёбра.
+   b — номер ветви (группы V) или -1 для центра; u — на какой длине ветви (у центра — на каком радиусе) часть начинает расти; y — tip: от переднего края назад */
+const ledMemo=new Map();
+function ledGet(key){let g=ledMemo.get(key);if(g)return g;g=ledBuild(key);ledMemo.set(key,g);if(ledMemo.size>12)ledMemo.delete(ledMemo.keys().next().value);return g}
+function ledBuild(key){const gen=ledGenes(key),S=[],P=[],N=[],V=[],c60=.5,s60=Math.sqrt(3)/2,D30=Math.PI/6;const live=/^[LW]~/.test(key);let r=krRng(krHash('dnk-c|'+gen.k1));
+  const R=(a,b)=>a+(b-a)*r(),pickR=(q,o)=>{let s=0;for(const k in o)s+=o[k];let v=q()*s;for(const k in o)if((v-=o[k])<0)return k;return Object.keys(o)[0]},pick=o=>pickR(r,o);
   const pol=(rr,a)=>[rr*Math.cos(a),rr*Math.sin(a)];
-  const poly=(pts,ax,ay,r0,gem,sym)=>{let m=0;for(const q of pts)m=Math.max(m,Math.hypot(q[0]-ax,q[1]-ay));P.push({pts,ax,ay,r0,len:Math.max(.05,m),gem,sym})};
-  const line=(pts,r0,al,w,sym)=>L.push({pts,r0,al,w:w||1,sym});
-  // пластинка-ромб и шестигранник вдоль направления (dx,dy) от точки (x,y)
-  const kite=(x,y,dx,dy,len,hw,at,r0,gem,sym)=>{const nx=-dy,ny=dx;poly([[x,y],[x+dx*len*at+nx*hw,y+dy*len*at+ny*hw],[x+dx*len,y+dy*len],[x+dx*len*at-nx*hw,y+dy*len*at-ny*hw]],x,y,r0,gem,sym)};
-  const hexp=(x,y,dx,dy,h,r0,gem,sym)=>{const o=[],a0=Math.atan2(dy,dx);for(let k=0;k<6;k++){const a=a0+k*Math.PI/3;o.push([x+Math.cos(a)*h,y+Math.sin(a)*h])}poly(o,x,y,r0,gem,sym)};
-  const twigs=(x0,y0,dx,dy,len,w,lv,r0,density,sideOut,sideIn,maxL)=>{const nx=-dy,ny=dx;
-    for(let u=p.subSp*(.8+r()*.6);u<len*.93;u+=p.subSp*(.75+r()*.6)){
-      const bx=x0+dx*u,by=y0+dy*u,rest=len-u,fall=Math.pow(1-u/len,.8);
-      for(const sd of [1,-1]){if(sd===1&&!sideOut||sd===-1&&!sideIn)continue;
-        let l=Math.min(sd<0?maxL*.42:maxL,rest*.7,(.014+density*len*fall)*(.6+r()*.6)*(sd<0?.55:1));if(l<.016)continue;
-        const ex=dx*c60+sd*nx*s60,ey=dy*c60+sd*ny*s60,ww=w*(.6+.4*Math.min(1,l/.07));
-        seg(bx,by,bx+ex*l,by+ey*l,ww,ww*.3,lv,r0+u);
-        if(lv<3&&l>.028)for(let v=.012+r()*.008;v<l*.85;v+=.012+r()*.01){const b=(.007+.012*p.bump*(1-v/l))*(.5+r());
-          const sx=bx+ex*v,sy=by+ey*v,qx=-ey*sd,qy=ex*sd,fx=ex*c60+qx*s60,fy=ey*c60+qy*s60;
-          if(r()<.85)seg(sx,sy,sx+fx*b,sy+fy*b,ww*.75,ww*.3,3,r0+u)}}}};
+  const seg=(x0,y0,x1,y1,w0,w1,lv,u,b=-1,sym=0)=>S.push({x0,y0,x1,y1,w0,w1,lv,u,b,sym,len:Math.max(.004,Math.hypot(x1-x0,y1-y0))});
+  const poly=(pts,ax,ay,u,gem,b=-1,sym=0,tip=0)=>{let m=0;for(const q of pts)m=Math.max(m,Math.hypot(q[0]-ax,q[1]-ay));P.push({pts,ax,ay,u,len:Math.max(.02,m),gem,b,sym,tip})};
+  const line=(pts,u,al,w=1,b=-1,sym=0)=>N.push({pts,u,al,w,b,sym,len:Math.max(.004,Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]))});
+  const kite=(x,y,dx,dy,len,hw,at,u,gem,b=-1,sym=0,tip=0)=>{const nx=-dy,ny=dx;poly([[x,y],[x+dx*len*at+nx*hw,y+dy*len*at+ny*hw],[x+dx*len,y+dy*len],[x+dx*len*at-nx*hw,y+dy*len*at-ny*hw]],x,y,u,gem,b,sym,tip)};
+  const near=x=>x*R(.94,1.07);   // золотая мера, но чуть неточно
 
-  // ===== 1. луч =====
-  seg(0,0,p.tip==='needle'||p.tip==='trident'?1:.94,0,p.aw,p.aw*.5,0,0,1);
+  // ===== 1. центр — от первого слова =====
+  const ctr=pick({hexS:.8,hexL:1.1,star:1.2,petal:1.2,ring:1.2,wheel:1,sector:1.2,bloom:1.2,lace:1,star12:1,bare:.7});
+  // силуэт: где ветви длиннее — посередине (на 0,618), у края, у сердцевины; пышная или стройная
+  const sil=pick({full:1.2,crown:1,root:1,slim:.9,star:.8});
+  let ray=pick({none:1.5,spike:1,drop:1});if(/petal|wheel|star12/.test(ctr))ray='none';
+  const C=near({hexS:.1,hexL:G3,star:G2*.86,petal:.3,ring:G3,wheel:G3,sector:G2*.95,bloom:G2*.9,lace:G2*.9,star12:.28,bare:.06}[ctr])*(live&&ctr!=='bare'&&ctr!=='hexS'?.56:1),a=r(),b=r(),c=r(),aw=R(.056,.078);   // у живой центр меньше: на поясе имени хватает места и ветвям
+  let from=C*1.15;const ringAt=(Q,w,u)=>{const p=pol(Q,0),q=pol(Q*s60,D30);seg(p[0],p[1],q[0],q[1],w,w,5,u);line([p,q],u,.6)};
+  const hexa=(h,off,gem)=>poly([0,1,2,3,4,5].map(k=>pol(h,(k+off)*Math.PI/3)),0,0,0,gem,-1,1),hub=h=>hexa(h,b<.5?0:.5,G1),d3=pol(1,D30);
+  switch(ctr){
+    case'hexS':hexa(C,.5,G1);from=C*PHI;break;
+    case'hexL':hexa(C,0,.45+.25*a);if(b<.6)line([pol(C*.3,0),pol(C*.3*s60,D30)],0,.6);line([[0,0],pol(C,0)],0,.35,1,-1,1);break;
+    case'star':{const q=C*(G2+.2*a);poly([0,1,2,3,4,5].flatMap(k=>[pol(C,k*Math.PI/3),pol(q,(k+.5)*Math.PI/3)]),0,0,0,c<.5?.55:0,-1,1);line([[0,0],pol(q,D30)],0,.5);from=C*.95;break}
+    case'petal':hub(C*G3);kite(d3[0]*.02,d3[1]*.02,d3[0],d3[1],C,C*(G4+.1*a+.03),b<.5?G2:G1,.02,.55,-1,1);line([pol(.06,D30),pol(C*.95,D30)],.05,.5,1,-1,1);from=C*(.95+.15*b);break;
+    case'ring':ringAt(C,.032+.016*a,C*.8);if(c<.6)hub(C*G3);if(c>.35)ringAt(C*G1,.024,C*.4);from=C*1.2;break;
+    case'wheel':{ringAt(C,.032,C*.8);hub(C*G3);const l=C*(1.25+.35*a);seg(0,0,d3[0]*l,d3[1]*l,.032,.026,5,0,-1,1);kite(d3[0]*l*.82,d3[1]*l*.82,d3[0],d3[1],C*.5,C*.13,.45,l*.82,.5,-1,1);from=C*1.5;break}
+    case'sector':{const h=(15+8*a)*Math.PI/180,q=C*(.78+.1*b);poly([pol(.02,0),pol(q,h),pol(C,0),pol(q,-h)],0,0,0,G1,-1,1);line([[.02,0],pol(q*.97,h*.95)],0,.45);if(c<.5)hub(C*G3*.8);from=C*1.08;break}
+    case'bloom':kite(0,0,1,0,C,C*(.2+.12*a),b<.5?G2:G1,0,G1,-1,1);if(c<.5)seg(0,0,d3[0]*C*G1,d3[1]*C*G1,.028,.016,5,0,-1,1);else hub(C*G3);from=C*1.05;break;
+    case'lace':{ringAt(C,.028,C*.85);ringAt(C*G1,.026,C*.5);const p=pol(C*G1*s60,D30),q=pol(C*s60,D30);seg(p[0],p[1],q[0],q[1],.026,.026,5,C*.55,-1,1);hub(C*(.2+.14*a));break}
+    case'star12':{const q=C*(.5+.1*a),e=C*(.72+.4*b);poly(Array.from({length:12},(_,k)=>k).flatMap(k=>[pol(k%2?e:C,k*D30),pol(q*.8,(k+.5)*D30)]),0,0,0,.5,-1,1);line([[0,0],pol(e*.95,D30)],0,.5,1,-1,1);from=Math.max(C,e)*1.02;break}
+    case'bare':{hub(C);const l=G4+.07*b;kite(0,0,d3[0],d3[1],l,l*(.2+.12*c),G1,.02,.5,-1,1);from=G4*(1+.5*a)}}
+  if(ray!=='none'){const l=Math.max(C+R(.08,.18)*(live?.5:1),live?.13:.2);seg(0,0,d3[0]*l,d3[1]*l,.04,ray==='drop'?.03:.016,5,0,-1,1);
+    if(ray==='drop')kite(d3[0]*l*.8,d3[1]*l*.8,d3[0],d3[1],G4+.05*c,.036+.02*a,G2,l*.8,.5,-1,1);from=Math.max(from,l*.74)}
 
-  // ===== 2. центр ===== (from — откуда могут начинаться ветви)
-  let from=C*1.15;const ringAt=(R,w,r0)=>{const a=pol(R,0),b=pol(R*s60,D30);seg(a[0],a[1],b[0],b[1],w,w,5,r0);line([a,b],r0,.6)};
-  const hub=h=>poly([0,1,2,3,4,5].map(k=>pol(h,k*Math.PI/3+(p.b<.5?0:D30))),0,0,0,.6,1);
-  switch(p.ctr){
-    case'hexS':poly([0,1,2,3,4,5].map(k=>pol(C,(k+.5)*Math.PI/3)),0,0,0,.62,1);from=C*(1.4+.6*p.a);break;
-    case'hexL':poly([0,1,2,3,4,5].map(k=>pol(C,k*Math.PI/3)),0,0,0,.45+.3*p.a,1);if(p.b<.6)line([pol(C*.3,0),pol(C*.3*s60,D30)],0,.6);line([[0,0],pol(C,0)],0,.35,1,1);break;
-    case'star':{const q=C*(.42+.18*p.a);poly([0,1,2,3,4,5].flatMap(k=>[pol(C,k*Math.PI/3),pol(q,(k+.5)*Math.PI/3)]),0,0,0,p.c<.5?.55:0,1);line([[0,0],pol(q,D30)],0,.5);from=C*.95;break}
-    case'petal':hub(.06+.03*p.a);{const d=pol(1,D30);kite(d[0]*.03,d[1]*.03,d[0],d[1],C,C*(.17+.1*p.a),.45+.2*p.b,.03,.55,1);line([pol(.06,D30),pol(C*.95,D30)],.05,.5,1,1)}from=C*(.95+.2*p.b);break;
-    case'ring':ringAt(C,.03+.02*p.a,C*.8);if(p.c<.6)hub(.05+.04*p.b);if(p.c>.35)ringAt(C*.55,.024,C*.4);from=C*1.2;break;
-    case'wheel':ringAt(C,.032,C*.8);hub(.05+.03*p.b);{const d=pol(1,D30),l=C*(1.25+.35*p.a);seg(0,0,d[0]*l,d[1]*l,.032,.026,5,0);kite(d[0]*l*.82,d[1]*l*.82,d[0],d[1],C*.5,C*.13,.45,l*.82,.5,1);from=C*1.5}break;
-    case'sector':{const h=(15+9*p.a)*Math.PI/180,q=C*(.78+.1*p.b);poly([pol(.03,0),pol(q,h),pol(C,0),pol(q,-h)],0,0,0,.6,1);line([[.02,0],pol(q*.97,h*.95)],0,.45);if(p.c<.5)hub(.08);from=C*1.08;break}
-    case'bloom':{const w=C*(.2+.12*p.a);kite(0,0,1,0,C,w,.5+.2*p.b,0,.6,1);if(p.c<.5){const d=pol(1,D30);seg(0,0,d[0]*C*.62,d[1]*C*.62,.028,.016,5,0)}else hub(.07+.03*p.a);from=C*1.05;break}
-    case'lace':ringAt(C,.028,C*.85);ringAt(C*.62,.026,C*.5);{const a=pol(C*.62*s60,D30),b=pol(C*s60,D30);seg(a[0],a[1],b[0],b[1],.026,.026,5,C*.55)}hub(C*(.2+.14*p.a));from=C*1.15;break;
-    case'star12':{const q=C*(.5+.1*p.a),e=C*(.72+.4*p.b);poly(Array.from({length:12},(_,k)=>k).flatMap(k=>[pol(k%2?e:C,k*D30),pol(q*.8,(k+.5)*D30)]),0,0,0,.5,1);line([[0,0],pol(e*.95,D30)],0,.5,1,1);from=Math.max(C,e)*1.02;break}
-    case'bare':hub(C);{const d=pol(1,D30),l=.15+.07*p.b;kite(0,0,d[0],d[1],l,l*(.2+.12*p.c),.55,.02,.5,1)}from=.15+.12*p.a;break}   // маленькая розетка
-  // лучики между главными лучами
-  if(p.ray!=='none'){const d=pol(1,D30),l=Math.max(p.rayL,.26);seg(0,0,d[0]*l,d[1]*l,.042,p.ray==='drop'?.032:.016,5,0);
-    if(p.ray==='drop')kite(d[0]*l*.8,d[1]*l*.8,d[0],d[1],.15+.05*p.c,.04+.02*p.a,.5,l*.8,.5,1);
-    from=Math.max(from,l*.92)}
-
-  // ===== 3. кончик =====
-  let end=.93;const {T,U}=p,M=.6;   // end (где кончаются ветви) — по среднему кончику M: край меняется, ветви стоят
-  switch(p.tip){
-    case'needle':twigs(.88,0,1,0,.12,p.aw*.5,2,.88,.25,true,false,.05);break;
-    case'diamond':{const l=.16+.1*T;kite(1-l,0,1,0,l,l*(.26+.14*U),.45,1-l,.55,1);end=1-(.16+.1*M)*1.05;break}
-    case'hex':{const h=.1+.045*T;hexp(1-h,0,1,0,h,1-2*h,.62,1);end=1-(.1+.045*M)*2.15;break}
-    case'fan':{const l=.2+.12*T,h=l*(.36+.14*U);poly([[1-l,0],[1-l*.28,h],[1,0],[1-l*.28,-h]],1-l,0,1-l,.6,1);line([[1-l,0],[1-l*.3,h*.95]],1-l,.45);end=1-(.2+.12*M)*1.1;break}
-    case'trident':{const t=.8+.04*T,l=.13+.04*U;seg(t,0,t+l*c60,l*s60,p.aw*.8,p.aw*.5,1,t);kite(t+l*c60*.7,l*s60*.7,c60,s60,l*.6,.022,.5,t+.08,0);end=.8+.04*M-.06;break}
-    case'beads':kite(.86,0,1,0,.14,.042,.42,.86,.55,1);kite(.72,0,1,0,.15,.05+.015*T,.5,.72,.55,1);end=.7;break}
-
-  // ===== 4. ветви =====
-  const cap=(t,L)=>Math.min(L,t*.78,1-t*.95),branch=(t,L,w)=>{seg(t,0,t+L*c60,L*s60,w,w*.42,1,t);line([[t,0],[t+L*c60*.6,L*s60*.6]],t,.22,1)};
-  const span=Math.max(.1,end-from),bw=L=>p.aw*(.62+.3*Math.min(1,L/.3));
-  const each=(sp,f)=>{for(let t=from;t<end;t+=sp*(.85+rv()*.3))f(t,(t-from)/span)};
-  const env=(u,pk,pw)=>Math.pow(Math.max(0,u<pk?u/pk:(1-u)/(1-pk)),pw);
-  const jit=()=>.88+rv()*.24;
-  switch(p.br){
-    case'fern':{const sp=.1+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.27+.19*p.B)*(.35+.65*env(u,.2+.5*p.D,.7))*jit());if(L<.04)return;branch(t,L,bw(L));twigs(t,0,c60,s60,L,bw(L)*.72,2,t,p.sub,true,rv()<p.inner,sp*(.5+.1*p.B))});break}
-    case'tree':{const sp=.105+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.38+.12*p.B)*(1-.8*u)*jit());if(L<.04)return;branch(t,L,bw(L));twigs(t,0,c60,s60,L,bw(L)*.72,2,t,p.sub,true,p.D>.5,sp*.55)});break}
-    case'crown':{const sp=.105+.04*p.A;each(sp,(t,u)=>{const L=cap(t,(.09+.34*Math.pow(u,.9+p.B))*jit());if(L<.035)return;branch(t,L,bw(L)*1.1);if(L>.1)twigs(t,0,c60,s60,L,bw(L)*.76,2,t,p.sub*.8,true,p.D>.5,sp*.52)});break}
-    case'sparse':{const n=p.A<.5?2:3;for(let i=0;i<n;i++){const t=from+span*(i+.3+.3*p.B)/n,L=cap(t,(.26+.16*p.D)*(1-.2*i));if(L<.05)continue;branch(t,L,p.aw*.95);twigs(t,0,c60,s60,L*.8,p.aw*.6,2,t,.3,true,true,Math.min(.075,span/n*.4));
-        const x=t+L*c60,y=L*s60;if(p.B<.6)kite(x-c60*.08,y-s60*.08,c60,s60,.15,Math.min(.034+.016*p.D,span/n*.2),.5,t+L*.8,.5)}
-        if(n===2)twigs(from,0,1,0,span,p.aw*.7,2,from,.1,true,false,.05);break}
-    case'blades':{const n=3+Math.floor(p.A*3);for(let i=0;i<n;i++){const t=from+span*(i+.2)/n,L=cap(t,(.24+.16*p.B)*(p.D<.5?1-.6*i/n:.45+.55*i/n));if(L<.05)continue;
-        const w=Math.min(L*.17,span/n*.36);kite(t,0,c60,s60,L,w,.5,t,0);seg(t,0,t+L*c60*.5,L*s60*.5,.026,.02,1,t);line([[t,0],[t+L*c60*.95,L*s60*.95]],t,.55,1)}break}
-    case'plates':{const n=p.A<.55?2:3;for(let i=0;i<n;i++){const t=from+span*(i+.15+.2*p.B)/n,L=cap(t,(.3+.1*p.B)*(p.D<.5?1-.17*i:.72+.14*i));if(L<.08)continue;const h=Math.min(.1,L*.36,span/n*.4);
-        branch(t,L-h,p.aw*.85);const l=h*(2.2+.8*p.D);kite(t+(L-l)*c60,(L-l)*s60,c60,s60,l,h*(.5+.4*p.B),.35+.35*p.D,t+L*.4,.62)}
-      if(n===2)twigs(from,0,1,0,span,p.aw*.7,2,from,.1,true,false,.045);break}
-    case'chevron':each(.062+.03*p.A,(t,u)=>{const L=cap(t,(.14+.2*p.B)*(p.D<.4?1-.7*u:p.D<.7?.35+.65*env(u,.5,.7):.3+.7*u));if(L<.03)return;branch(t,L,Math.max(.03,p.aw*.62))});break;
-    case'broad':{const pk=from+span*(.35+.4*p.A),h=Math.min(pk*.42,.13+.12*p.B);poly([[Math.max(.05,from-.06),0],[pk,h],[Math.min(end+.03,.97),0],[pk,-h]],from-.06,0,from-.06,.62,1);
-        line([[from,0],[pk,h*.95]],from,.4);const n=2+Math.floor(p.D*3);for(let i=0;i<n;i++){const t=from+span*(i+.1)/n,L=cap(t,.13+.1*p.B+h*.55);if(L>.06){branch(t,L,p.aw*.55);if(p.D>.5)twigs(t,0,c60,s60,L,p.aw*.4,2,t,.16,true,false,.035)}}}}
-  return {S,P,L}}
-const LED_PAL={deep:[0,92,118],mid:[34,196,222],lite:[206,252,255]};
-/* доля роста части: r0 — когда начинает расти, len — за какой отрезок радиуса вырастает */
-const ledF=(lim,r0,len)=>{const q=Math.min(r0,.98);return Math.max(0,Math.min(1,(lim-q)/Math.max(.03,Math.min(len,1.015-q))))};   // у края — быстрее, чтобы к g=1 всё доросло
-/* маска: белая форма на прозрачном, g — рост 0..1 */
-function ledMask(x,T,key,opt={}){const p=ledParams(key),G=ledBuild(p),g=opt.g==null?1:opt.g,rot=opt.rot||0,Rr=T*(opt.scale||0.46),c=T/2;
-  const path=new Path2D(),lim=g*1.02;
-  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
-    for(const m of [1,-1]){const X=(x,y)=>c+(x*ca-y*m*sa)*Rr,Y=(x,y)=>c-(x*sa+y*m*ca)*Rr;
-      for(const s of G.S){if(s.sym&&m===-1)continue;
-        // печать (opt.flat): луч, каркас, пластинки и ветви от 7 мм; линии не тоньше 1,7 мм (как режет snezhinka.py)
-        if(opt.flat&&(s.lv===2||s.lv===3||s.lv===1&&Math.hypot(s.x1-s.x0,s.y1-s.y0)<.1))continue;
-        const f=ledF(lim,s.r0,Math.hypot(s.x1-s.x0,s.y1-s.y0));if(!f)continue;
-        const x1=s.x0+(s.x1-s.x0)*f,y1=s.y0+(s.y1-s.y0)*f,ax=X(s.x0,s.y0),ay=Y(s.x0,s.y0),bx=X(x1,y1),by=Y(x1,y1);
-        const dx=bx-ax,dy=by-ay,ln=Math.hypot(dx,dy)||1,ux=dx/ln,uy=dy/ln,fw=s.w0+(s.w1-s.w0)*f,
-          mn=s.lv===0?.05:s.lv===5?.038:.03,w0=(opt.flat?Math.max(s.w0,mn):s.w0)*Rr/2,w1=(opt.flat?Math.max(fw,.03):fw)*Rr/2,tx=bx+ux*w1*1.6,ty=by+uy*w1*1.6;
-        path.moveTo(ax-uy*w0,ay+ux*w0);path.lineTo(bx-uy*w1,by+ux*w1);path.lineTo(tx,ty);path.lineTo(bx+uy*w1,by-ux*w1);path.lineTo(ax+uy*w0,ay-ux*w0);path.closePath()}
-      for(const q of G.P){if(q.sym&&m===-1)continue;const f=ledF(lim,q.r0,q.len);if(!f)continue;
-        // обход всегда в одну сторону (nonzero): зеркальные пластинки разворачиваем
-        const o=q.pts.map(v=>[X(q.ax+(v[0]-q.ax)*f,q.ay+(v[1]-q.ay)*f),Y(q.ax+(v[0]-q.ax)*f,q.ay+(v[1]-q.ay)*f)]);let ar=0;for(let i=0;i<o.length;i++){const u=o[i],w=o[(i+1)%o.length];ar+=u[0]*w[1]-w[0]*u[1]}if(ar>0)o.reverse();
-        o.forEach((v,i)=>path[i?'lineTo':'moveTo'](v[0],v[1]));path.closePath()}}}
-  x.fillStyle='#fff';x.fill(path,'nonzero');return {p,G,Rr,rot}}
+  // ===== 2. ветви — ген за геном =====
+  const twigs=(q,t,L,w,dens,maxL,sideIn,sp)=>{const b=V.length-1;   // веточки на ветви: направление 60° к ней, на них бугорки
+    for(let u=sp*(.9+q()*.6);u<L*.93;u+=sp*(.95+q()*.6))for(const sd of [1,-1]){if(sd<0&&!sideIn)continue;
+      const l=Math.min(sd<0?maxL*.45:maxL,(L-u)*.7,(.014+dens*L*Math.pow(1-u/L,.8))*(.6+q()*.6)*(sd<0?.55:1));if(l<.014)continue;
+      const bx=t+c60*u,by=s60*u,ex=c60*c60-sd*s60*s60,ey=s60*c60+sd*c60*s60,ww=w*(.6+.4*Math.min(1,l/.07));
+      seg(bx,by,bx+ex*l,by+ey*l,ww,ww*.34,2,u,b);
+      if(l>.028)for(let v=.012+q()*.008;v<l*.85;v+=.016+q()*.014){const z=(.007+.009*(1-v/l))*(.5+q()),qx=-ey*sd,qy=ex*sd,fx=ex*c60+qx*s60,fy=ey*c60+qy*s60;
+        if(q()<.6)seg(bx+ex*v,by+ey*v,bx+ex*v+fx*z,by+ey*v+fy*z,ww*.75,ww*.3,3,u+v*.5,b)}}};
+  // вид ветвей: шаг (доля радиуса, не меньше min), размах
+  const KIND={fern:{k:.24,min:.112},tree:{k:.27,min:.124},alt:{k:.21,min:.096},sparse:{k:.44,min:.15},blades:{k:.25,min:.092},plates:{k:.3,min:.115},chevron:{k:.14,min:.062},broad:{k:.2,min:.09}};
+  const zones=gen.zh.map(()=>null);let prev='',main='';
+  const zoneOf=z=>{if(zones[z])return zones[z];const q=krRng(gen.zh[z]^0x5bd1e995),o={fern:1.1,tree:.9,alt:1,sparse:1.4,blades:1.3,plates:1.4,chevron:1,broad:1.2};
+    const me=gen.zm[z]||{};
+    // звук: слово с гласной чаще растит перья, с согласной — грани; у даты вид задаёт время года, у города — его январский холод
+    if(me.v===1){o.fern*=2;o.tree*=2;o.alt*=1.7}else{o.blades*=1.6;o.plates*=1.6;o.sparse*=1.4}delete o[prev];
+    let kind=pickR(q,o);if(me.kind)kind=me.kind;else if(me.snow)kind=SNEG[me.snow][q()<.5?0:1];prev=kind;main=main||kind;return zones[z]={kind,a:q(),b:q(),c:q(),deco:me.deco||pickR(q,{none:1.1,kite:1,ring:.5}),i:0}};
+  // самая длинная ветвь — в точке золотого сечения луча; дальше к концу и к центру короче
+  const cap=t=>Math.min(t*.764,(1-t)*2*G1)*(sil==='crown'?.42+.58*Math.min(1,t/.7):sil==='root'?1.08-.62*t:sil==='slim'?G1:sil==='star'?(t<G1?.5:1):1);const zs=[];for(const g of gen.B)if(zs[g.z]==null)zs[g.z]=g.r0;
+  let t=from,gi=0,li=-1,nn=0;
+  for(let guard=0;t<.95&&t<gen.rho&&guard<60;guard++){
+    while(gi<gen.B.length-1&&gen.B[gi].r1<=t)gi++;const g=gen.B[gi];if(gi!==li){li=gi;nn=0}else nn++;
+    const q=krRng((g.h^Math.imul(nn+1,0x9E3779B1))>>>0),Z=zoneOf(g.z),K=KIND[Z.kind],cp=cap(t),first=Z.i===0,gap=Math.min(.17,Math.max(K.min,t*K.k))*(.88+q()*.24);
+    const put=(L,w)=>{V.push({t,L,h:g.h^nn});seg(t,0,t+L*c60,L*s60,w,w*G2,1,0,V.length-1);line([[t,0],[t+L*c60*G1,L*s60*G1]],0,.22,1,V.length-1)},bw=L=>aw*(G1+.28*Math.min(1,L/.3));
+    // украшение зоны: пластинка на луче или перемычка-соты между лучами
+    if(first&&t>C*1.02){if(Z.deco==='kite'&&Z.kind!=='broad'){const l=G4*(.7+.5*Z.a);kite(t-l*.3,0,1,0,l,l*(G3+.14*Z.b),G2,t-l*.3,G1,-1,1)}
+      else if(Z.deco==='ring'&&t<G1&&g.z>0)ringAt(t,.026,t)}
+    Z.i++;let L;
+    switch(Z.kind){
+      case'fern':L=cp*(.74+.26*q());if(L>.035){put(L,bw(L));twigs(q,t,L,bw(L)*.72,.2+.14*Z.a,gap*.56,Z.b>.45,.028+.012*Z.c)}break;
+      case'tree':L=cp*(.86+.14*q());if(L>.035){put(L,bw(L)*1.05);twigs(q,t,L,bw(L)*.74,.26,gap*.6,Z.b>.6,.034)}break;
+      case'alt':L=cp*(Z.i%2?.95:G2+.1*q());if(L>.03){put(L,bw(L));if(Z.i%2)twigs(q,t,L,bw(L)*.7,.16,gap*.6,false,.03)}break;
+      case'sparse':L=cp*(.9+.1*q());if(L>.05){put(L,aw*.95);twigs(q,t,L*.78,aw*G1,.3,Math.min(.075,gap*.42),true,.032);const l=Math.min(.15,L*.45);kite(t+(L-l)*c60,(L-l)*s60,c60,s60,l,l*(G3+.1*Z.a),G2,L-l,.55,V.length-1)}break;
+      case'blades':L=cp*(.78+.22*q());if(L>.04){V.push({t,L,h:g.h^nn});const w=Math.min(L*(G4+.06*Z.a),gap*.36);kite(t,0,c60,s60,L,w,Z.b<.5?G2:G1,0,0,V.length-1);seg(t,0,t+L*c60*.5,L*s60*.5,.026,.02,1,0,V.length-1);line([[t,0],[t+L*c60*.95,L*s60*.95]],0,.55,1,V.length-1)}break;
+      case'plates':L=cp*(.8+.2*q());if(L>.05){const h=Math.min(.1,L*G2,gap*.42),l=h*(2.1+.7*Z.c);put(L-l*.6,aw*.82);V[V.length-1].L=L;kite(t+(L-l)*c60,(L-l)*s60,c60,s60,l,h*(.52+.3*Z.b),Z.a<.5?G2:G1,L-l,G1,V.length-1)}break;
+      case'chevron':L=cp*(.62+.2*q()+.18*Z.a);if(L>.025)put(L,Math.max(.028,aw*.58));break;
+      case'broad':if(first){const l=Math.min(G3+.06*Z.a,(.97-t)*.9);if(l>.06){const h=Math.min(t*G2,l*(G2+.2*Z.b));kite(Math.max(.04,t-.04),0,1,0,l+.04,h,Z.c<.5?G2:G1,t-.04,G1,-1,1);line([[t,0],[t+l*(Z.c<.5?G2:G1),h*.94]],t,.4)}}
+        L=cp*(.6+.2*q());if(L>.05){put(L,aw*.6);if(Z.c>.4)twigs(q,t,L,aw*.42,.16,.034,false,.032)}}
+    if(V.length&&V[V.length-1].t===t&&V[V.length-1].L>.07){const b=V.length-1,v=V[b];
+      if(g.v!==1&&/fern|tree|alt|chevron|broad/.test(Z.kind)){const l=Math.min(.085,v.L*G2);kite(t+(v.L-l*.8)*c60,(v.L-l*.8)*s60,c60,s60,l,l*(G3+.06*q()),G2,v.L-l,.55,b)}
+      else if(g.v===1&&/blades|plates|chevron/.test(Z.kind))twigs(q,t,v.L*.7,aw*.5,.2,Math.min(.06,gap*.45),true,.036)}
+    // каждая новая зона (слово, поле) обязательно начинает свою ветвь
+    let nt=t+gap;for(let z=g.z+1;z<zs.length;z++)if(zs[z]>t&&zs[z]+.015<nt){nt=Math.max(t+.1,zs[z]+.015);break}t=nt}
+  // ===== 3. кончик — от последней зоны, всегда едет на переднем крае =====
+  const zl=gen.zh.length-1;r=krRng((gen.zh[zl]||1)^0x1b873593);const tip=pick({needle:1.2,diamond:1.1,hex:.4,fan:1.1,spear:1,beads:.7}),T=r(),U=r();let tl=0;
+  switch(tip){   // x — от переднего края назад: 0 — самый кончик
+    case'diamond':tl=G4*(1+.5*T);kite(-tl,0,1,0,tl,tl*(G3+.12*U),G2,0,.55,-1,1,1);break;
+    case'hex':{const h=.075+.025*T;tl=2*h;poly([0,1,2,3,4,5].map(k=>[-h+Math.cos(k*Math.PI/3)*h,Math.sin(k*Math.PI/3)*h]),-tl,0,0,G1,-1,1,1);break}
+    case'fan':{tl=G3*(.8+.35*T);const h=tl*(.34+.12*U);poly([[-tl,0],[-tl*.28,h],[0,0],[-tl*.28,-h]],-tl,0,0,G1,-1,1,1);break}
+    case'spear':tl=G3*(.9+.3*T);kite(-tl,0,1,0,tl,tl*(.11+.06*U),G2,0,.5,-1,1,1);break;
+    case'beads':tl=G3*1.15;kite(-G4*.9,0,1,0,G4*.9,.04+.01*T,G2,0,.55,-1,1,1);kite(-tl,0,1,0,G4,.046+.016*U,G2,0,.55,-1,1,1)}
+  if(live&&tl>.17){const z=.17/tl;for(const e of P)if(e.tip){e.pts=e.pts.map(q=>[q[0]*z,q[1]*z]);e.ax*=z;e.len*=z}tl=.17}
+  return {S,P,N,V,rho:gen.rho,k1:gen.k1,live,B:gen.B,bands:gen.bands,core:C,aw,ctr,ray,sil,tip,tl,kinds:zones.filter(Boolean).map(z=>z.kind),
+    form:/fern|tree|alt/.test(main)?'g_dend':/blades|plates|broad/.test(main)?'g_wide':'g_thin',seed:krHash('dnk-n|'+key.slice(0,2)+gen.k1)}}
+const ledParams=key=>ledGet(key);
+const LED_PAL={deep:[92,148,184],mid:[198,231,248],lite:[255,255,255]};   // 10.12: стекло, а не бирюза (просьба Александра: «как лёд», как у Бентли)
+const cl01=v=>v<0?0:v>1?1:v;
+/* где какая часть стоит при переднем крае F: общее для маски и для жилок.
+   Возвращает для луча k и стороны m: f(el) — выросшая доля 0..1, at(el,x,y) — точка на холсте, w(el) — толщина */
+function ledPose(G,T,opt){const F=Math.min(opt.F==null?G.rho:opt.F,G.rho),rot=opt.rot||0,Rr=T*(opt.scale||.46),c=T/2,flat=!!opt.flat,
+  ts=cl01((F-G.core*.9)/.22)*(.45+.55*F),lag=(G.live?.085:G.tl*.75)*ts,   // у живой кончик меняется от поля к полю — отставание ветвей постоянное, иначе выросшее укорачивалось бы
+  nat=flat?0:1,
+  ell=G.V.map(v=>Math.max(0,Math.min(v.L,(F-lag-v.t)*1.35))),th=G.V.map(v=>.5+.5*cl01((F-v.t)/G3));
+  const side=(k,m)=>{const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a),q=krRng(G.seed^Math.imul(k+1,0x85ebca6b)),ak=1+nat*(q()-.5)*.026,mi=m>0?0:1,
+      J=G.V.map((v,i)=>{const z=krRng((G.seed^v.h^Math.imul(k*2+mi+1+i*16,0xc2b2ae35))>>>0),d=nat*(z()-.5)*.075,s=1-nat*z()*.11;return {c:Math.cos(d)*s,s:Math.sin(d)*s,dt:nat*(z()-.5)*.01}});
+    const px=(x,y)=>[c+(x*ca-y*m*sa)*Rr,c-(x*sa+y*m*ca)*Rr];
+    return {px,at:(e,x,y)=>{if(e.tip)return px((F+x*ts)*ak,y*ts*ak);if(e.b<0)return px(x,y);const v=G.V[e.b],j=J[e.b],dx=x-v.t;return px((v.t+j.dt+dx*j.c-y*j.s)*ak,(dx*j.s+y*j.c)*ak)},ak}};
+  const f=e=>e.tip?(ts>0?1:0):e.b<0?cl01((F-e.u)/e.len):cl01((ell[e.b]-e.u)*1.1/e.len);
+  return {F,Rr,c,rot,ts,side,f,ell,w:e=>e.b<0?1:th[e.b],arm:F-G.tl*ts*.35,armW:G.aw*(.6+.4*F)}}
+/* маска: белая форма на прозрачном */
+function ledMask(x,T,key,opt={}){const G=ledGet(key),O=ledPose(G,T,opt),{Rr,side,f,ell}=O,LP=[0,1,2,3].map(()=>new Path2D()),flat=!!opt.flat,K=flat?G.rho:1;   // K — печать: готовая снежинка всегда 12 см, мм пересчитываем
+  // слои порознь (луч, ветви, веточки, пластинки): в одном контуре браузер оставлял щель в пиксель там, где ветвь выходит из луча
+  let path=LP[0];const bar=(A,B,w0,w1)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+    path.moveTo(A[0]-uy*w0,A[1]+ux*w0);path.lineTo(B[0]-uy*w1,B[1]+ux*w1);path.lineTo(B[0]+ux*w1*1.6,B[1]+uy*w1*1.6);path.lineTo(B[0]+uy*w1,B[1]-ux*w1);path.lineTo(A[0]+uy*w0,A[1]-ux*w0);path.closePath()};
+  for(let k=0;k<6;k++)for(const m of [1,-1]){const s=side(k,m);
+    path=LP[0];if(m===1&&O.arm>0){const w=flat?Math.max(O.armW,.05*K):O.armW;bar(s.px(0,0),s.px(O.arm*s.ak,0),w*Rr/2,Math.max(O.armW*.42,flat?.03*K:0)*Rr/2)}
+    for(const e of G.S){if(e.sym&&m===-1)continue;if(flat&&(e.lv===2||e.lv===3||e.lv===1&&ell[e.b]<.1*K))continue;const g=f(e);if(g<=0)continue;
+      path=LP[e.lv===1?1:2];const t=O.w(e),mn=flat?(e.lv===5?.038:.03)*K:0;bar(s.at(e,e.x0,e.y0),s.at(e,e.x0+(e.x1-e.x0)*g,e.y0+(e.y1-e.y0)*g),Math.max(e.w0*t,mn)*Rr/2,Math.max((e.w0+(e.w1-e.w0)*g)*t,mn)*Rr/2)}
+    path=LP[3];for(const e of G.P){if(e.sym&&m===-1)continue;const g=f(e);if(g<=0||flat&&e.b>=0&&ell[e.b]<.1*K)continue;
+      const o=e.pts.map(v=>s.at(e,e.ax+(v[0]-e.ax)*g,e.ay+(v[1]-e.ay)*g));let ar=0;for(let i=0;i<o.length;i++){const u=o[i],w=o[(i+1)%o.length];ar+=u[0]*w[1]-w[0]*u[1]}if(ar>0)o.reverse();   // обход в одну сторону (nonzero)
+      o.forEach((v,i)=>path[i?'lineTo':'moveTo'](v[0],v[1]));path.closePath()}}
+  x.fillStyle='#fff';for(const p of LP)x.fill(p,'nonzero');return {G,O}}
 /* стекло по маске. d — RGBA во весь холст S×S (альфа = форма). Считаем на сетке f×реже, край — из полной маски */
 const LEDB={};
 /* гладкий шум 0..1 (значения в узлах сетки 5 px, билинейно) — неровности льда */
 function ledNoise(x,y,seed){const G=5,gx=x/G,gy=y/G,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy,
   h=(a,b)=>{let v=Math.imul(a*374761393+b*668265263^seed,1274126177);v^=v>>>13;v=Math.imul(v,1103515245);return((v^v>>>16)>>>0)/4294967296},
   sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return (h(ix,iy)*(1-sx)+h(ix+1,iy)*sx)*(1-sy)+(h(ix,iy+1)*(1-sx)+h(ix+1,iy+1)*sx)*sy}
-function ledShade(d,S,seed){
+/* fr={r,b,k}: иней у переднего края — свежий лёд матовый и белый, дальше от края он уже прозрачный */
+function ledShade(d,S,seed,fr){
   const f=S>=700?2:1,s=(S/f)|0,n=s*s;let B=LEDB[S];if(!B)B=LEDB[S]={A:new Float32Array(n),D:new Float32Array(n),H:new Float32Array(n),C:new Uint8ClampedArray(n*4)};
   const A=B.A,D=B.D,H=B.H,C=B.C,INF=1e9,sq=Math.SQRT2,ff=f*f;let x0=s,x1=-1,y0=s,y1=-1;
   for(let y=0;y<s;y++)for(let x=0;x<s;x++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=d[((y*f+v)*S+x*f+u)*4+3];
@@ -1665,7 +1649,9 @@ function ledShade(d,S,seed){
     const nz2=ledNoise(x,y,seed);
     let t=0.52+0.38*edge+0.7*(dif-0.62)-0.2*inn+0.16*(nz2-0.5)*inn;t=Math.max(0,Math.min(1,t));
     for(let c=0;c<3;c++){let v=t<0.5?mix(P.deep,P.mid,t/0.5,c):mix(P.mid,P.lite,(t-0.5)/0.5,c);v+=(255-v)*Math.min(1,sp*1.3+edge*edge*0.3+(nz2>0.86?(nz2-0.86)*5*inn:0));C[o+c]=v}
-    C[o+3]=255*Math.min(1,0.8+0.2*edge+0.3*sp)}
+    let al=Math.min(1,0.4+0.6*edge+0.5*sp+0.22*Math.max(0,dif-0.6)+0.12*(nz2-0.5)*inn+0.25*(1-inn));   // середина прозрачная: сквозь лёд видно небо
+    if(fr&&fr.k>0){const q=Math.max(0,Math.min(1,(Math.hypot(x*f-S/2,y*f-S/2)-fr.r+fr.b)/fr.b))*fr.k;if(q>0){const w=q*(0.45+0.45*nz2);for(let c=0;c<3;c++)C[o+c]+=(245-C[o+c])*w;al*=1-q*0.45*(1-nz2*0.6)}}
+    C[o+3]=255*al}
   // обратно во весь размер: цвет билинейно, форма — из полной маски (резкий край)
   for(let Y=y0*f;Y<Math.min(S,(y1+1)*f);Y++){const fy=(Y+0.5)/f-0.5,yi=Math.max(0,Math.floor(fy)),ty=fy-yi;
     for(let X=x0*f;X<Math.min(S,(x1+1)*f);X++){const o=(Y*S+X)*4,a=d[o+3];if(!a)continue;const fx=(X+0.5)/f-0.5,xi=Math.max(0,Math.floor(fx)),tx=fx-xi,
@@ -1675,24 +1661,21 @@ function ledShade(d,S,seed){
         if(c<3){const e=a<250?(1-a/255)*0.8:0;d[o+c]=v+(P.lite[c]-v)*e}else d[o+3]=a*v/255}}}
 }
 /* жилки и грани поверх стекла */
-function ledLines(x,T,M,g){const {p,G,Rr,rot}=M,c=T/2,lim=g*1.02,w=p.aw*Rr/2;x.save();x.lineCap='round';x.lineJoin='round';
-  // грани пластинок: каждая сторона ловит свет по-своему, внутри — рамка
-  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
-    for(const m of [1,-1]){const X=(u,v)=>c+(u*ca-v*m*sa)*Rr,Y=(u,v)=>c-(u*sa+v*m*ca)*Rr;
-      for(const q of G.P){if(q.sym&&m===-1||k&&!q.ax&&!q.ay&&q.pts.length>4)continue;const f=ledF(lim,q.r0,q.len);if(!f||!q.gem)continue;
-        let mx=0,my=0;for(const v of q.pts){mx+=v[0];my+=v[1]}mx/=q.pts.length;my/=q.pts.length;
-        const at=(v,z)=>{const u=mx+(v[0]-mx)*z,t=my+(v[1]-my)*z,U=q.ax+(u-q.ax)*f,V=q.ay+(t-q.ay)*f;return [X(U,V),Y(U,V)]},n=q.pts.length,o=at([mx,my],1),size=q.len*Rr*f;
-        for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem),B=at(q.pts[(i+1)%n],q.gem),an=Math.atan2((A[1]+B[1])/2-o[1],(A[0]+B[0])/2-o[0]),lt=.5+.5*Math.cos(an+2.2);
-          x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.closePath();x.fillStyle=`rgba(${Math.round(10+110*lt)},${Math.round(120+115*lt)},${Math.round(145+95*lt)},.42)`;x.fill()}
-        x.strokeStyle='rgba(225,252,255,.7)';x.lineWidth=Math.max(.6,Math.min(T*.003,size*.04));x.beginPath();for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem);x[i?'lineTo':'moveTo'](A[0],A[1])}x.closePath();x.stroke()}}}
-  for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,ca=Math.cos(a),sa=Math.sin(a);
-    for(const m of [1,-1]){const X=(u,v)=>c+(u*ca-v*m*sa)*Rr,Y=(u,v)=>c-(u*sa+v*m*ca)*Rr;
-      if(m===1){const L=Math.min(1,lim),s=/hexS|hexL|star/.test(p.ctr)?p.core*.9:.08;if(L*.96>s){
-        x.strokeStyle='rgba(4,60,78,.28)';x.lineWidth=w*.8;x.beginPath();x.moveTo(X(s,0),Y(s,0));x.lineTo(X(L*.95,0),Y(L*.95,0));x.stroke();
-        x.strokeStyle='rgba(225,252,255,.55)';x.lineWidth=Math.max(.7,w*.2);
-        for(const sd of [1,-1]){x.beginPath();x.moveTo(X(s,sd*p.aw*.3),Y(s,sd*p.aw*.3));x.lineTo(X(L*.94,sd*p.aw*.12),Y(L*.94,sd*p.aw*.12));x.stroke()}}}
-      for(const q of G.L){if(q.sym&&m===-1)continue;const [A,B]=q.pts,f=ledF(lim,q.r0,Math.hypot(B[0]-A[0],B[1]-A[1]));if(!f)continue;
-        x.strokeStyle=`rgba(222,251,255,${q.al})`;x.lineWidth=Math.max(.6,T*.0017*q.w);x.beginPath();x.moveTo(X(A[0],A[1]),Y(A[0],A[1]));x.lineTo(X(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f),Y(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f));x.stroke()}}}
+function ledLines(x,T,M){const {G,O}=M,{Rr,side,f}=O;x.save();x.lineCap='round';x.lineJoin='round';
+  for(let k=0;k<6;k++)for(const m of [1,-1]){const s=side(k,m);
+    for(const q of G.P){if(q.sym&&m===-1||k&&q.b<0&&!q.tip&&!q.ax&&!q.ay&&q.pts.length>4)continue;const g=f(q);if(!g||!q.gem)continue;
+      let mx=0,my=0;for(const v of q.pts){mx+=v[0];my+=v[1]}mx/=q.pts.length;my/=q.pts.length;
+      const at=(v,z)=>{const u=mx+(v[0]-mx)*z,t=my+(v[1]-my)*z;return s.at(q,q.ax+(u-q.ax)*g,q.ay+(t-q.ay)*g)},n=q.pts.length,o=at([mx,my],1),size=q.len*Rr*g*(q.tip?O.ts:1);if(size<3)continue;
+      for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem),B=at(q.pts[(i+1)%n],q.gem),an=Math.atan2((A[1]+B[1])/2-o[1],(A[0]+B[0])/2-o[0]),lt=.5+.5*Math.cos(an+2.2);
+        x.beginPath();x.moveTo(o[0],o[1]);x.lineTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.closePath();x.fillStyle=`rgba(255,255,255,${(.04+.2*lt*lt).toFixed(3)})`;x.fill()}
+      x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=Math.max(.5,Math.min(T*.0022,size*.03));x.beginPath();for(let i=0;i<n;i++){const A=at(q.pts[i],q.gem);x[i?'lineTo':'moveTo'](A[0],A[1])}x.closePath();x.stroke()}}
+  x.restore()}
+/* дыхание холода: туман вокруг переднего края и редкие искры на кончиках — только пока растёт */
+function ledMist(x,T,M,k){const {G,O}=M,R=O.F*O.Rr,c=T/2;x.save();x.globalCompositeOperation='destination-over';
+  const g=x.createRadialGradient(c,c,R*.3,c,c,R*1.5+T*.03);g.addColorStop(0,'rgba(120,195,240,0)');g.addColorStop(.5,`rgba(120,195,240,${.055*k})`);g.addColorStop(.75,`rgba(120,195,240,${.02*k})`);g.addColorStop(1,'rgba(120,195,240,0)');x.fillStyle=g;x.fillRect(0,0,T,T);
+  x.globalCompositeOperation='lighter';const r=krRng(Math.floor(O.F*90)*7919+G.seed);
+  for(let i=0;i<7;i++){const a=O.rot+Math.floor(r()*6)*Math.PI/3+(r()-.5)*.5,d=R*(.8+.2*r()),px=c+Math.cos(a)*d,py=c-Math.sin(a)*d,s=T*(.003+r()*.006);
+    const q=x.createRadialGradient(px,py,0,px,py,s*2.4);q.addColorStop(0,`rgba(255,255,255,${.75*k})`);q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(px-s*3,py-s*3,s*6,s*6)}
   x.restore()}
 /* мелкие замкнутые дырки внутри льда заливаем: у настоящего кристалла между ветвями у луча сплошная пластина */
 function ledHoles(d,T,maxA){const n=T*T,m=new Uint8Array(n),q=new Int32Array(n);let h=0,t=0;
@@ -1701,20 +1684,197 @@ function ledHoles(d,T,maxA){const n=T*T,m=new Uint8Array(n),q=new Int32Array(n);
   for(let x=0;x<T;x++){push(x);push(n-T+x)}for(let y=0;y<T;y++){push(y*T);push(y*T+T-1)}
   while(h<t){const i=q[h++],x=i%T;if(x>0)push(i-1);if(x<T-1)push(i+1);if(i>=T)push(i-T);if(i<n-T)push(i+T)}
   for(let i=0;i<n;i++)if(!m[i]){h=t=0;m[i]=3;q[t++]=i;while(h<t){const j=q[h++],x=j%T;for(const k of [x>0?j-1:-1,x<T-1?j+1:-1,j>=T?j-T:-1,j<n-T?j+T:-1])if(k>=0&&!m[k]){m[k]=3;q[t++]=k}}
-    if(t<=maxA)for(let z=0;z<t;z++){const o=q[z]*4;d[o]=d[o+1]=d[o+2]=255;d[o+3]=255}}}
+    if(t<=maxA)for(let z=0;z<t;z++)for(let y=-2;y<3;y++)for(let x=-2;x<3;x++){const j=q[z]+y*T+x;if(j>=0&&j<n){const o=j*4;d[o]=d[o+1]=d[o+2]=d[o+3]=255}}}}
 const ledCv={};
-/* полный рисунок «лёд»: в ctx размером T */
+/* полный рисунок «лёд» в ctx размером T. opt: F — передний край (по умолчанию вся снежинка), scale — пикселей на единицу радиуса / T,
+   frost 0..1 — иней и туман, flat — печать, fast — без заливки дырок */
 function ledDraw(ctx,T,key,opt={}){let b=ledCv[T];if(!b){const c=document.createElement('canvas');c.width=c.height=T;b=ledCv[T]={c,x:c.getContext('2d',{willReadFrequently:true})}}
-  const x=b.x,g=opt.g==null?1:opt.g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);
-  const M=ledMask(x,T,key,opt);
+  const x=b.x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,T,T);const M=ledMask(x,T,key,opt),k=opt.flat?0:opt.frost||0,R=M.O.F*M.O.Rr;
   // сгладить мелкие ступеньки: размытие и порог (края остаются резкими, бугорки становятся лопастями)
   const bl=T*0.0032;if(bl>0.4){x.filter='blur('+bl.toFixed(2)+'px)';x.globalCompositeOperation='copy';x.drawImage(b.c,0,0);x.filter='none';x.globalCompositeOperation='source-over'}
   const im=x.getImageData(0,0,T,T),d=im.data;for(let i=3;i<d.length;i+=4){const a=d[i];if(a){const v=(a-110)*3+128;d[i]=v<0?0:v>255?255:v;d[i-3]=d[i-2]=d[i-1]=255}}
-  if(!opt.fast&&!opt.flat)ledHoles(d,T,(M.Rr*0.022)**2);
-  if(!opt.flat)ledShade(d,T,krHash('lh|'+key));x.putImageData(im,0,0);
-  if(!opt.flat)ledLines(x,T,M,g);
-  ctx.drawImage(b.c,0,0);return M.p}
+  if(!opt.flat)ledHoles(d,T,(M.O.Rr*0.022)**2);
+  if(!opt.flat)ledShade(d,T,krHash('lh|'+M.G.seed),k>0?{r:R,b:Math.max(8,R*G2),k}:null);x.putImageData(im,0,0);
+  if(!opt.flat)ledLines(x,T,M);if(k>0)ledMist(x,T,M,k);
+  ctx.drawImage(b.c,0,0);return M.G}
 
+/* ===== 10.12 рост: снежинка замерзает от центра к краю =====
+   S = {key — что растёт, next — на что сменить, F — передний край 0..rho, fr — иней 1..0}.
+   Скорость: сначала идёт уверенно, к концу всё тише — как вода, которой остаётся всё меньше влаги.
+   Правка в середине не начинает всё заново: лёд оттаивает до изменённого места и замерзает уже новым. */
+const flNew=key=>({key,next:null,F:0,rho:ledGet(key).rho,fr:1,spd:1,steps:0,get maxR(){return this.F*90}});
+const flSet=(S,key)=>{if(S.key===key&&!S.next)return;S.next=S.key===key?null:key};
+function flStep(S,dt){S.steps++;
+  if(S.next!=null){const r=Math.min(ledCommon(S.key,S.next),ledGet(S.next).rho);S.fr=1;
+    if(S.F>r+1e-6){S.F=Math.max(r,S.F-dt*Math.max(.5,(S.F-r)*3));return true}
+    S.key=S.next;S.next=null;S.rho=ledGet(S.key).rho}
+  if(S.F<S.rho-1e-6){S.F=Math.min(S.rho,S.F+dt*S.spd*Math.min(.13,.028+.2*(S.rho-S.F)));S.fr=1;return true}
+  if(S.F>0&&S.fr>0){S.fr=Math.max(0,S.fr-dt/1.6);return true}
+  return false}
+/* готовый вид той же снежинки — для карточек, заказа и печати */
+const flDone=S=>S&&{key:S.next!=null?S.next:S.key,next:null,F:9,rho:9,fr:0};
+/* k — доля холста, которую займёт снежинка. Готовый кадр запоминается; пока растёт — вдвое реже, потом во весь размер */
+const flCache={};
+function flDraw(ctx,size,S,k,tag){const G=ledGet(S.key),F=Math.min(S.F,G.rho),mv=S.next!=null||F<G.rho-1e-6||S.fr>0,c=size/2;
+  if(F<.004){const g=ctx.createRadialGradient(c,c,0,c,c,size*.02);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(200,238,255,.6)');g.addColorStop(1,'rgba(200,238,255,0)');ctx.fillStyle=g;ctx.fillRect(c-size*.02,c-size*.02,size*.04,size*.04);return}
+  const o={F,rot:Math.PI/6,scale:k/2/F,frost:krWhite?0:S.fr,flat:krWhite};
+  if(mv&&size>=500){const h=size>>1;let q=flCache.h;if(!q||q.width!==h){q=flCache.h=document.createElement('canvas');q.width=q.height=h}
+    const x=q.getContext('2d');x.clearRect(0,0,h,h);ledDraw(x,h,S.key,o);ctx.imageSmoothingQuality='high';ctx.drawImage(q,0,0,size,size);return}
+  const id=(tag||'')+size,sig=[S.key,F.toFixed(5),k.toFixed(4),krWhite?1:0].join('|');let t=flCache[id];
+  if(!tag){ledDraw(ctx,size,S.key,o);return}
+  if(!t||t.sig!==sig){if(!t){t=flCache[id]={c:document.createElement('canvas')};t.c.width=t.c.height=size}const x=t.c.getContext('2d');x.clearRect(0,0,size,size);ledDraw(x,size,S.key,o);t.sig=sig}
+  ctx.drawImage(t.c,0,0)}
+/* размер на экране растёт вместе с кристаллом: показатель 0,618 — начало видно сразу, а последний луч всё ещё заметно прибавляет */
+const flGrowK=(S,full,rho)=>full*Math.pow(Math.min(1,S.F/(rho||1)),.618);
+/* общий ход: один цикл кадров на сцену, тише 30 кадров в секунду — лёд не спешит */
+function flLoop(o,draw,done){if(o.on||!o.S)return;o.on=true;let last=performance.now();
+  const tick=now=>{if(!o.S){o.on=false;return}now=performance.now();if(now-last<30){requestAnimationFrame(tick);return}
+    const dt=Math.min(.08,(now-last)/1000);last=now;const mv=flStep(o.S,dt);draw();
+    if(mv)requestAnimationFrame(tick);else{o.on=false;done&&done()}};
+  requestAnimationFrame(tick)}
+
+/* ===== именная: одно поле, вокруг — имена ===== */
+const hero={S:null,on:false,demo:''};
+const heroTitle=()=>nameData().full||hero.demo;
+function drawName(){if(!heroUsed&&!hero.demo&&!nameData().full)hero.demo=DEMO[0];const key=ledName(heroTitle());$('stageName').classList.toggle('print',$('optPrint').checked);
+  if(!hero.S)hero.S=flNew(key);else flSet(hero.S,key);hero.S.spd=1.25;heroCap();heroRender();heroLoop()}
+function heroCap(){const d=nameData(),x=$('heroCap');if(x)x.textContent=!d.full&&hero.demo?t('i_now',{x:hero.demo}):''}
+function heroLoop(){flLoop(hero,heroRender,()=>{drawOrder();demoNext()})}
+function heroRender(){const ctx=$('nameCv').getContext('2d');ctx.clearRect(0,0,CS,CS);heroDraw(ctx,CS,hero.S)}
+function heroDraw(ctx,size,S){const live=!!S,d={...nameData(),full:heroTitle()},ring=$('optRing').checked&&d.full,kw=krWhite;S=S||flDone(hero.S);
+  krWhite=kw||$('optPrint').checked;try{const k=ring?.704:.893;flDraw(ctx,size,S,live?flGrowK(S,k):k,live?'hero':'')}finally{krWhite=kw}
+  ctx.save();ctx.scale(size/CS,size/CS);
+  if(ring){const t=[...d.full.toUpperCase()],R=CS*0.452;let fs=48,w,sum;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e9f5ff';
+    do{fs-=2;ctx.font='600 '+fs+'px '+FNT;w=t.map(ch=>ctx.measureText(ch).width+fs*0.24);sum=w.reduce((a,b)=>a+b,0)}while(sum/R>Math.PI*1.45&&fs>20);
+    let a=-sum/R/2;t.forEach((ch,i)=>{a+=w[i]/2/R;ctx.save();ctx.translate(CS/2+Math.sin(a)*R,CS/2-Math.cos(a)*R);ctx.rotate(a);ctx.fillText(ch,0,0);ctx.restore();a+=w[i]/2/R});ctx.restore()}
+  const ini=(((d.na||(d.fa?'':hero.demo))[0]||'')+(d.fa[0]||'')).toUpperCase();
+  if($('optIni').checked&&ini){const r=64;ctx.save();ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.lineTo(CS/2+Math.sin(a)*r,CS/2-Math.cos(a)*r)}ctx.closePath();
+    ctx.fillStyle='#07142b';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#e9f5ff';ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 50px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ini,CS/2,CS/2+3);ctx.restore()}
+  ctx.restore();
+}
+let heroT=0;['fam','nam','otc'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(heroT);heroT=setTimeout(drawName,260)}));
+['optRing','optIni','optPrint'].forEach(i=>$(i).addEventListener('change',drawName));
+function cardPNG(draw,lines,file,print){
+  const S=2000,T=lines.length?1640:1800,c=document.createElement('canvas'),x=c.getContext('2d'),t=document.createElement('canvas'),tx=t.getContext('2d');c.width=c.height=S;t.width=t.height=T;
+  krWhite=!!print;try{draw(tx,T)}finally{krWhite=false}delete blitCv[T];delete krTmp[T];delete krTmp[T+'b'];delete ledCv[T];delete LEDB[T];
+  if(print){const im=tx.getImageData(0,0,T,T),d=im.data;for(let i=0;i<d.length;i+=4){const k=255-Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);d[i]+=k;d[i+1]+=k;d[i+2]+=k}tx.putImageData(im,0,0);x.fillStyle='#fff';x.fillRect(0,0,S,S)}
+  else{const g=x.createRadialGradient(S/2,S*0.46,0,S/2,S*0.46,S*0.78);g.addColorStop(0,'#112b54');g.addColorStop(0.55,'#081a36');g.addColorStop(1,'#040c1c');x.fillStyle=g;x.fillRect(0,0,S,S);x.shadowColor='rgba(225,238,255,.45)';x.shadowBlur=80}
+  x.drawImage(t,(S-T)/2,lines.length?70:(S-T)/2);x.shadowBlur=0;x.shadowColor='transparent';
+  x.textAlign='center';lines.forEach(([txt,font,col,y])=>{x.font=font;x.fillStyle=col;x.fillText(txt,S/2,y)});
+  c.toBlob(b=>dl(b,fname(file)+'.png'),'image/png')}
+
+
+/* ===== живая: что тебя формирует ===== */
+const grow={S:null,on:false,form:'',stat:'g_wait'};
+const LIVE=['codeName','codeDate','codeCity','codeJob','codePlace','codeWords'];
+const growKey=()=>'L~'+LIVE.map(i=>i==='codeDate'?$(i).value.replace(/\D/g,''):ledClean($(i).value)).join('~');
+function growUpdate(replay){const key=growKey();if(!grow.S)grow.S=flNew(key);else if(replay){grow.S.key=key;grow.S.next=null;grow.S.rho=ledGet(key).rho;grow.S.F=0}else flSet(grow.S,key);
+  drawCode();growLoop()}
+function growStat(){const S=grow.S,G=ledGet(S.key);return !seqChars()&&S.next==null?'g_wait':S.next!=null&&S.F>ledCommon(S.key,S.next)+1e-6?'g_rebuild':S.F<G.rho-1e-6||S.next!=null?'g_grow':LIVE.every(i=>$(i).value.trim())?'g_full':'g_more'}
+function growTick(){simRender(grow.S);dnkDraw();const s=growStat();if(s!==grow.stat||!$('growStat').textContent){grow.stat=s;$('growStat').textContent=t(s)}}
+function growLoop(){flLoop(grow,growTick,()=>{growTick();drawCode()})}
+function simRender(S){const ctx=$('growCv').getContext('2d');ctx.clearRect(0,0,CS,CS);growDraw(ctx,CS,S)}
+/* S — растущая (на сцене) или без неё — готовая, во весь холст */
+function growDraw(ctx,size,S){if(!S){flDraw(ctx,size,flDone(grow.S),.893);return}
+  const k=flGrowK(S,lblOn?.6:.9);flDraw(ctx,size,S,k,'grow');if(lblOn&&S.F>.02)simLabels(ctx,size,k/2*size/S.F,S)}
+/* подписи: какой пояс из какого поля вырос; пунктир — где кончилось одно и началось следующее */
+let lblOn=false;
+function zones(S){const v=i=>$(i).value.trim(),n=['z_name','z_date','z_city','z_job','z_place','z_words'],G=ledGet(S.key),F=S.F;
+  return LIVE.map((i,k)=>({k,title:t(n[k]),val:i==='codeDate'?v(i).split('-').reverse().join('.'):v(i),r0:(G.bands[k]||[0,0])[0],r1:(G.bands[k]||[0,0])[1]})).filter(o=>o.val&&o.r1>o.r0&&o.r0<F-.004)}
+function simLabels(ctx,size,px,S){const c=size/2,H=Math.sqrt(3)/2,u=size/1000,F=S.F;ctx.save();ctx.lineWidth=1.5*u;
+  for(const o of zones(S)){const r1=Math.min(o.r1,F);
+    if(r1<F-.01){ctx.setLineDash([7*u,9*u]);ctx.lineWidth=2.5*u;ctx.strokeStyle='rgba(6,24,60,.55)';ctx.beginPath();
+      for(let k=0;k<6;k++){const a=k*Math.PI/3,x=c+Math.sin(a)*r1*px,y=c-Math.cos(a)*r1*px;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.stroke();ctx.lineWidth=1.5*u;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke()}
+    const a=Math.PI/6+o.k*Math.PI/3,dx=Math.sin(a),dy=-Math.cos(a),rm=(o.r0+r1)/2*H*px,ro=F*H*px+34*u,
+      x0=c+dx*rm,y0=c+dy*rm,x1=c+dx*ro,y1=c+dy*ro,right=o.k<3,tx=x1+(right?10:-10)*u,maxW=(right?size-tx:tx)-14*u;
+    ctx.setLineDash([]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x0,y0,5*u,0,7);ctx.fill();ctx.beginPath();ctx.arc(x1,y1,2.5*u,0,7);ctx.fill();
+    ctx.font='600 '+26*u+'px '+FNT;const ln=fitLines(ctx,o.val,maxW,2),h=(24+30*ln.length)*u,top=o.k===0||o.k===5?y1-h-2*u:o.k===1||o.k===4?y1-h/2:y1+8*u;
+    ctx.textAlign=right?'left':'right';ctx.shadowColor='#061226';ctx.shadowBlur=8*u;
+    ctx.font='700 '+17*u+'px '+FNT;ctx.fillStyle='rgba(170,215,255,.95)';ctx.fillText(o.title,tx,top+17*u);
+    ctx.font='600 '+26*u+'px '+FNT;ctx.fillStyle='#fff';ln.forEach((l,j)=>ctx.fillText(l,tx,top+(48+30*j)*u));ctx.shadowBlur=0}
+  ctx.restore()}
+/* ДНК снежинки: каждая буква — перекладина спирали. Загорается, когда до неё дошёл лёд.
+   Золотые — гласные (перья), голубые — согласные (грани), белые — цифры */
+function dnkDraw(){const cv=$('dnkCv');if(!cv||!grow.S)return;const S=grow.S,B=ledGet(S.key).B,per=innerWidth<600?15:24,n=Math.max(per,B.length),rows=Math.ceil(n/per),RH=innerWidth<600?170:120,W=cv.width,H=rows*RH;
+  if(cv.height!==H)cv.height=H;const x=cv.getContext('2d'),txt=[...S.key.slice(2).replace(/[~_]/g,'')],st=(W-50)/per,ph=S.F*12,A=RH*.34,tw=Math.PI*2/12;x.clearRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';x.font='700 '+st*.62+'px '+FNT;
+  for(let w=0;w<rows;w++){const c=w*RH+RH/2,m=Math.min(per,n-w*per),py=(i,s)=>c+Math.sin((w*per+i)*tw+ph)*A*s;
+    for(const s of [1,-1]){x.beginPath();for(let q=0;q<=m*6;q++){const i=q/6,X=25+i*st,Y=py(i,s);q?x.lineTo(X,Y):x.moveTo(X,Y)}x.strokeStyle=s>0?'rgba(190,232,255,.5)':'rgba(150,200,240,.3)';x.lineWidth=3;x.stroke()}
+    for(let i=0;i<m;i++){const X=25+(i+.5)*st,y0=py(i+.5,1),y1=py(i+.5,-1),g=B[w*per+i],on=g&&S.F>=g.r1-1e-6,col=!g?'150,190,230':g.v===1?'255,216,138':g.v===2?'255,255,255':'140,222,255';
+      x.strokeStyle=`rgba(${col},${on?.6:g?.25:.12})`;x.lineWidth=on?3:2;x.beginPath();x.moveTo(X,y0);x.lineTo(X,y1);x.stroke();
+      for(const y of [y0,y1]){x.beginPath();x.arc(X,y,on?5:3.5,0,7);x.fillStyle=`rgba(${col},${on?.95:g?.4:.18})`;x.fill()}
+      if(g){x.fillStyle='rgba(8,22,48,.9)';x.beginPath();x.arc(X,c,st*.4,0,7);x.fill();x.fillStyle=`rgba(${col},${on?1:.4})`;x.fillText((txt[w*per+i]||'').toUpperCase(),X,c+1)}}}}
+/* под каждым полем — что именно оно сделало с узором (это правда: те же правила стоят в led.js) */
+function forces(){const v=i=>$(i).value.trim(),ch=[...ledClean(v('codeName')).replace(/_/g,'')],vw=ch.filter(c=>VOW.test(c)).length;
+  const city=(x,e)=>{if(!x)return t(e);const T=ledYanv(x);if(T==null)return t('fx_no');return t('fx_city',{t:(T>0?'+':T<0?'−':'')+String(Math.abs(T)).replace('.',',')})+' '+t(T>0?'sn_warm':'sn_'+ledSneg(T))};
+  const L=[ch.length?t('fx1f',{v:vw,c:ch.length-vw}):t('fx1'),ledSezon(v('codeDate'))?t('fx_'+ledSezon(v('codeDate'))):t('fx2'),city(v('codeCity'),'fx3'),t(v('codeJob')?'fx4f':'fx4'),city(v('codePlace'),'fx5'),t(v('codeWords')?'fx6f':'fx6')];
+  LIVE.forEach((i,k)=>{const e=$('fx'+(k+1));if(!e)return;if(e.textContent!==L[k])e.textContent=L[k];e.closest('.force').classList.toggle('on',!!v(i))})}
+
+/* ===== желание ===== */
+const wishKey=()=>'W~'+ledClean($('wName').value)+'~'+ledClean($('wText').value);
+function wishUpdate(){if(!wishSeq()){wish.S=null;wish.frozen=false;const x=$('wishCv').getContext('2d');x.clearRect(0,0,CS,CS);wishShow();return}
+  const key=wishKey();if(!wish.S)wish.S=flNew(key);else flSet(wish.S,key);wishLoop();wishShow()}
+function wishLoop(){flLoop(wish,()=>{const x=$('wishCv').getContext('2d');x.clearRect(0,0,CS,CS);wishDraw(x,CS,wish.S)},()=>{wishShow();if(selFmt==='wish')drawOrder()})}
+function wishDraw(ctx,size,S){if(S)flDraw(ctx,size,S,flGrowK(S,.893),'wish');else if(wish.S)flDraw(ctx,size,flDone(wish.S),.893)}
+
+/* ===== звук имени: каждая буква — нота, гласные звучат дольше. Только по кнопке ===== */
+let zvAC=null,zvT=[];
+function zvuk(name){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;zvAC=zvAC||new A();zvAC.resume();zvT.forEach(clearTimeout);zvT=[];
+  const ac=zvAC,out=ac.createGain(),dl=ac.createDelay(1),fb=ac.createGain();out.gain.value=.5;dl.delayTime.value=.31;fb.gain.value=.28;out.connect(ac.destination);out.connect(dl);dl.connect(fb);fb.connect(dl);fb.connect(ac.destination);
+  const SC=[0,2,4,7,9,12,14,16,19,21],ch=[...ledClean(name).replace(/_/g,' ')].slice(0,28);let at=ac.currentTime+.08,el=0;const r=krRng(krHash('zv|'+ledClean(name)));
+  ch.forEach((c,i)=>{if(c===' '){at+=.28;el+=.28;return}const v=VOW.test(c),f=523.25*Math.pow(2,SC[(c.codePointAt(0)+Math.floor(r()*3))%SC.length]/12)*(v?.5:1),L=v?1.7:.8;
+    for(const [m,g] of [[1,.32],[2.76,.09],[5.4,.035]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(g*(v?1:.75),at+.008);e.gain.exponentialRampToValueAtTime(.0004,at+L/(m>1?1.8:1));o.connect(e);e.connect(out);o.start(at);o.stop(at+L+.05)}
+    const d=v?.34:.22;at+=d;el+=d});
+  setTimeout(()=>{out.disconnect();fb.disconnect();dl.disconnect()},(el+4)*1000);return el}
+
+/* ===== 200 имён: 100 казахских и 100 русских ===== */
+const IMENA={kk:{
+m:'Азамат,Серік,Марат,Руслан,Нұрлан,Ерасыл,Ерлан,Әлихан,Данияр,Арман,Бауыржан,Ержан,Қайрат,Талғат,Диас,Мирас,Рамазан,Қанат,Мұрат,Санжар,Нұрислам,Ербол,Дамир,Нұрасыл,Нұржан,Әлішер,Асқар,Абай,Айдос,Алмас,Айбек,Бекзат,Болат,Дәулет,Дархан,Ернар,Еркебұлан,Жандос,Жасұлан,Қуаныш,Мәди,Олжас,Сұлтан,Тимур,Шыңғыс,Ислам,Нұрсұлтан,Самат,Асылбек,Мейірбек',
+f:'Анара,Аружан,Динара,Мәдина,Айгүл,Айзере,Айдана,Әлия,Жанар,Айша,Айару,Айнұр,Айгерім,Айжан,Аяулым,Салтанат,Сәуле,Арайлым,Гүлмира,Әмина,Диана,Кәусар,Әсел,Жансая,Роза,Меруерт,Ақерке,Ақмарал,Алтынай,Ақбота,Анель,Балжан,Ботагөз,Гүлназ,Гүлнұр,Дана,Еңлік,Жұлдыз,Зере,Інжу,Қарлығаш,Қымбат,Ләйла,Мөлдір,Назерке,Раушан,Томирис,Тоғжан,Айсұлу,Шолпан'},ru:{
+m:'Александр,Сергей,Дмитрий,Андрей,Алексей,Максим,Евгений,Иван,Михаил,Артём,Владимир,Николай,Никита,Павел,Роман,Илья,Кирилл,Егор,Денис,Антон,Игорь,Юрий,Олег,Виктор,Виталий,Константин,Даниил,Матвей,Тимофей,Вадим,Станислав,Анатолий,Арсений,Глеб,Григорий,Пётр,Степан,Фёдор,Валерий,Вячеслав,Борис,Лев,Марк,Георгий,Василий,Ярослав,Богдан,Захар,Мирон,Семён',
+f:'Анна,Мария,Елена,Ольга,Наталья,Екатерина,Анастасия,Татьяна,Ирина,Светлана,Юлия,Дарья,Ксения,София,Полина,Алиса,Виктория,Елизавета,Александра,Вероника,Варвара,Валерия,Кристина,Марина,Людмила,Галина,Надежда,Вера,Любовь,Лариса,Оксана,Алёна,Евгения,Алина,Маргарита,Арина,Василиса,Ева,Милана,Нина,Тамара,Валентина,Инна,Жанна,Яна,Злата,Ульяна,Таисия,Кира,Лидия'}};
+const NAMES=['kk','ru'].flatMap(l=>['m','f'].flatMap(s=>IMENA[l][s].split(',').map(n=>({n,l,s}))));
+/* ищем по-людски: «Кайрат» находит «Қайрат», «Асель» — «Әсел» */
+const svod=x=>norm(x).replace(/[әӘ]/g,'а').replace(/[қҚ]/g,'к').replace(/ғ/g,'г').replace(/ң/g,'н').replace(/ө/g,'о').replace(/[ұү]/g,'у').replace(/һ/g,'х').replace(/і/g,'и').replace(/[ьъ]/g,'').replace(/э/g,'е').replace(/ы/g,'и');
+NAMES.forEach(o=>o.f=svod(o.n));
+const findNames=q=>{const f=svod(q);return f?[...NAMES.filter(o=>o.f.startsWith(f)),...NAMES.filter(o=>!o.f.startsWith(f)&&o.f.includes(f)&&f.length>1)]:[]};
+let t5={l:'kk',s:'all',all:false};
+function drawTop(){const q=$('q').value.trim(),list=q?findNames(q):NAMES.filter(o=>o.l===t5.l&&(t5.s==='all'||o.s===t5.s)),mix=[];
+  if(!q&&t5.s==='all'){const m=list.filter(o=>o.s==='m'),f=list.filter(o=>o.s==='f');for(let i=0;i<50;i++)mix.push(f[i],m[i])}else mix.push(...list);
+  const cut=!t5.all&&mix.length>30?mix.slice(0,24):mix;
+  $('grid50').innerHTML=cut.map(o=>`<button class="flake" data-n="${esc(o.n)}">${iceTag(o.n)}<b>${esc(o.n)}</b></button>`).join('')||`<p class="empty">${t('t50_none')}</p>`;
+  const b=$('t50All');b.style.display=cut.length<mix.length?'':'none';b.textContent=t('t50_all',{n:mix.length});iceScan($('grid50'))}
+$('q').addEventListener('input',drawTop);
+$('langTabs').onclick=e=>{const v=e.target.dataset.v;if(!v)return;t5={...t5,l:v,all:false};[...$('langTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.v===v));$('q').value='';drawTop()};
+$('sexTabs').onclick=e=>{const v=e.target.dataset.v;if(!v)return;t5={...t5,s:v,all:false};[...$('sexTabs').children].forEach(x=>x.classList.toggle('on',x.dataset.v===v));drawTop()};
+$('t50All').onclick=()=>{t5.all=true;drawTop()};
+function pickName(n){hero.demo='';heroUsed=true;$('nam').value=n;$('fam').value='';$('otc').value='';drawName();reka()}
+$('grid50').onclick=e=>{const c=e.target.closest('.flake');if(!c)return;pickName(c.dataset.n);$('imya').scrollIntoView()};
+
+/* ===== имена вокруг поля: пусто — плывут, печатаешь — всплывают похожие ===== */
+let heroUsed=false,rekaQ=null;
+const rekaMix=l=>{const r=krRng(krHash('reka|'+l)),a=NAMES.filter(o=>o.l===l).map(o=>o.n);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const top=l==='kk'?['Анара','Айгерім','Нұрлан','Аружан','Арман']:['Анна','Александр','Татьяна','Владимир','Мария'];return [...top,...a.filter(n=>!top.includes(n))]};
+const nmBtn=n=>`<button type="button" class="nm" data-n="${esc(n)}">${esc(n)}</button>`;
+function reka(){const q=$('nam').value.trim();if(q===rekaQ)return;rekaQ=q;const up=$('rekaUp'),dn=$('rekaDn'),note=$('rekaNote');
+  if(!q){for(const [el,l] of [[up,'kk'],[dn,'ru']]){const a=rekaMix(l);el.className='reka';el.innerHTML=[0,1].map(k=>{const h=a.slice(k*50,k*50+50).map(nmBtn).join('');return `<div class="rk${k?' back':''}"><div class="rk-in">${h}</div><div class="rk-in" aria-hidden="true">${h.replace(/<button /g,'<button tabindex="-1" ')}</div></div>`}).join('')}note.textContent='';return}
+  let f=findNames(q);if(!svod(q)){up.innerHTML=dn.innerHTML='';note.textContent='';return}for(let z=q.length-1;!f.length&&z>0;z--)f=findNames(q.slice(0,z)).filter(o=>o.f.startsWith(svod(q.slice(0,z))));   // точного нет — показываем ближайшие
+  const ex=f.some(o=>norm(o.n)===norm(q)),fq=svod(q),near=f.length<10?[2,1].flatMap(z=>NAMES.filter(o=>o.f.startsWith(fq.slice(0,z)))).filter(o=>!f.includes(o)):[],rest=[...new Set([...f,...near])].filter(o=>norm(o.n)!==norm(q)),A=rest.filter((_,i)=>i%2===0).slice(0,8),B=rest.filter((_,i)=>i%2===1).slice(0,8);
+  up.className=dn.className='reka hit';const put=(el,a)=>{el.innerHTML='<div class="rk-hit">'+a.map((o,i)=>nmBtn(o.n).replace('class="nm"',`class="nm" style="animation-delay:${i*45}ms"`)).join('')+'</div>'};put(up,A);put(dn,B);
+  note.textContent=q.length<3||ex||f.some(o=>o.f.startsWith(svod(q)))?'':t('i_new',{x:q})}
+for(const id of ['rekaUp','rekaDn'])$(id).addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)pickName(b.dataset.n)});
+$('nam').addEventListener('input',()=>{heroUsed=true;hero.demo='';reka()});
+$('nam').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+/* пока человек не написал имя, сцена сама показывает два-три имени */
+const DEMO=['Анара','Анна','Александр'];let demoI=0,demoT=0;
+function demoNext(){if(heroUsed||nameData().full||demoI>=DEMO.length-1||matchMedia('(prefers-reduced-motion:reduce)').matches)return;clearTimeout(demoT);
+  demoT=setTimeout(()=>{if(heroUsed||nameData().full)return;if(document.hidden||scrollY>innerHeight){demoNext();return}hero.demo=DEMO[++demoI];drawName()},4200)}
+const needName=()=>{if(nameData().full)return false;const n=$('nam');n.scrollIntoView({block:'center'});n.focus();n.classList.remove('zov');void n.offsetWidth;n.classList.add('zov');return true};
+$('zvName').onclick=()=>{const n=heroTitle();if(!n)return;zvuk(n);const S=hero.S;S.key=ledName(n);S.next=null;S.rho=ledGet(S.key).rho;S.F=0;heroLoop()};
+/* наклон за курсором: лёд ловит свет */
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)for(const id of ['stageName','stageCode'])$(id).addEventListener('pointermove',e=>{const b=e.currentTarget.getBoundingClientRect(),c=e.currentTarget.firstElementChild;
+  c.style.transform=`perspective(900px) rotateY(${((e.clientX-b.left)/b.width-.5)*16}deg) rotateX(${(.5-(e.clientY-b.top)/b.height)*16}deg)`}),$(id).addEventListener('pointerleave',e=>{e.currentTarget.firstElementChild.style.transform=''});
+const applyLang1=applyLang;applyLang=function(){applyLang1();heroCap();rekaQ=null;reka();if(grow.S){$('growStat').textContent=t(grow.stat);if(lblOn&&!grow.on)simRender(grow.S)}};
 /* ===== фон: падающий снег ===== */
 (function(){const c=$('snowbg'),x=c.getContext('2d');let W,H,fl=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
 for(let i=0;i<90;i++)fl.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.4+.15,d:Math.random()*6});
