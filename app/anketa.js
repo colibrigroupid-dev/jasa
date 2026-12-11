@@ -55,7 +55,10 @@
   const busy = () => !!P && (busyGeroi() || arr(P.sceny).some((s) => idet(s.kadr) || idetRes('480p') || idetRes('720p')) || ['480p', '720p'].some((r) => idet(P.sborka[r])));
   const cenaRes = (r) => arr(P && P.sceny).filter((s) => !ready(s.video[r])).reduce((a, s) => a + (s.cena[r] || 0), 0);
   const cenaGeroj = (n) => (L && L.geroj_kr ? L.geroj_kr : 12) * n;
-  const cenaKonveyer = () => (P.ceny.plan || 0) + (Array.isArray(P.mesta) ? (P.ceny.mesto || P.ceny.kadr || 0) : 0) + ((P.ceny.kadry && P.ceny.kadry[String(DLIT)]) || 0);
+  // место рисуем, только если его описали (или приложили фото) и оно ещё не нарисовано; цена считается по тому же правилу
+  const mestoNado = () => Array.isArray(P.mesta) && !P.mesta.some((m) => m.status === 'gotovo' || m.status === 'idet')
+    && (((polya(P.brif.ideya)['Место'] || '').trim().length >= 5) || !!fotoMem.mesto);
+  const cenaKonveyer = () => (P.plan ? 0 : (P.ceny.plan || 0)) + (mestoNado() ? (P.ceny.mesto || P.ceny.kadr || 0) : 0) + ((P.ceny.kadry && P.ceny.kadry[String(DLIT)]) || 0);
 
   // ---------- шаг из состояния проекта ----------
   function etap() {
@@ -280,9 +283,13 @@
   async function konveyer() {
     try {
       if (!P.plan) { zanyat = T('Пишу сценарий и подпись…'); draw(); const r = await api('/api/reels/plan', { pid: P.id }); if (r.kredity) spend(r.kredity, r.ostatok); P = r.proekt; }
-      if (Array.isArray(P.mesta) && !P.mesta.some((m) => m.status === 'gotovo' || m.status === 'idet')) {
-        zanyat = T('Рисую место, где всё происходит…'); draw();
-        P = (await api('/api/reels/mesto_risovat', { pid: P.id, tekst: polya(P.brif.ideya)['Место'] || '', foto: fotoMem.mesto ? { fajl: { b64: fotoMem.mesto.b64, mime: 'image/jpeg' }, soglasie: true } : undefined })).proekt;
+      const tekstMesta = (polya(P.brif.ideya)['Место'] || '').trim();
+      if (mestoNado()) {
+        // место рисуем только если человек его описал или приложил фото; сбой места не мешает картинкам к сценам
+        try {
+          zanyat = T('Рисую место, где всё происходит…'); draw();
+          P = (await api('/api/reels/mesto_risovat', { pid: P.id, tekst: tekstMesta, foto: fotoMem.mesto ? { fajl: { b64: fotoMem.mesto.b64, mime: 'image/jpeg' }, soglasie: true } : undefined })).proekt;
+        } catch (e) { toast(e.message); }
       }
       if (!P.kadry_gotovy && !arr(P.sceny).some((s) => idet(s.kadr))) { zanyat = T('Рисую картинки к сценам…'); draw(); P = (await api('/api/reels/kadr', { pid: P.id, n: 'vse' })).proekt; }
     } catch (e) { toast(e.message); }
