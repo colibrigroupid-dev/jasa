@@ -581,6 +581,8 @@ svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;str
 .mob .tabbar svg{width:22px;height:22px}
 .mob .tabbar a.on{color:var(--ink)}.mob .tabbar a.on .pl{background:var(--accent-soft);color:var(--accent-text)}
 .mob .tabbar span.lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+/* 12.12: вкладки делят ширину по длине подписи — длинное казахское слово («Мультфильм») не обрезается; подпись 13 px */
+.mob .tabbar{display:flex}.mob .tabbar a,.mob .tabbar button{flex:1 1 auto;font-size:13px}
 .mob .composer{left:0;right:0;max-width:none;bottom:calc(var(--nav-h) + var(--sab));padding:0 12px 8px}
 .mob .cmp-mode{display:inline-flex}.mob .composer #tips{display:none}
 .mob.kb-open .tabbar{display:none}
@@ -993,8 +995,10 @@ details.more summary{color:var(--muted);font-weight:500}
 .bs-tiles.kart .bs-tile small{white-space:normal}
 @media (max-width:600px){.final-body{grid-template-columns:1fr}.final-body img{max-width:200px}}
 .img.dor{justify-content:flex-end;padding:8px;gap:6px}
-.img.dor .draw{position:static;width:100%;white-space:nowrap}
-.img.dor .cap{position:static;background:none;padding:0 2px;font-size:12px;color:var(--muted)}
+.img.dor .ph{pointer-events:none}
+.img.dor .draw{position:relative;z-index:1;width:100%;white-space:nowrap}
+.mob .img.dor .draw{white-space:normal;line-height:1.15;font-size:13px;padding:6px 4px;min-height:44px}
+.img.dor .cap{position:relative;z-index:1;background:none;padding:0 2px;font-size:12px;color:var(--muted)}
 .ed-ta.opis{min-height:84px;margin-top:4px}
 .btn .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .btn.zapis{background:var(--accent);color:var(--accent-ink)}
@@ -1273,7 +1277,7 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .cn-pm b{min-width:34px;text-align:center;font:600 16px var(--mono);color:var(--ink)}
 .cn-mes .cn-st+ul{margin-top:10px}
 .cn-h2{font:700 1.5rem/1.2 var(--disp);letter-spacing:-.02em;margin:36px 0 14px;color:var(--ink)}
-.cn-pak{margin-top:16px;font-size:var(--fs-small)}
+.cn-pak{margin-top:16px;font-size:var(--fs-small)}.cn-pak .lnk{padding:11px 8px;margin:-11px 0}
 .cn-det{margin-top:18px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:4px 0;max-width:720px}
 .cn-det summary{cursor:pointer;font-weight:600;color:var(--ink);padding:12px 0}
 .cn-det ul{list-style:none;margin:2px 0 10px;padding:0}

@@ -15,6 +15,8 @@
   let zanyat = '';         // идёт шаг сервера: текст над спиннером
   let fotoMem = {};        // фото из этого открытия страницы: ya, dvoe, tovar, mesto → {b64, src}. Сервер фото не хранит
   let sig = '';            // отпечаток проекта: опрос перерисовывает только при изменениях
+  let snyatErr = null;     // съёмка не началась: {tekst, popolnit} — показываем на экране, пока человек не нажмёт снова
+  let ostZanovo = null;    // пересъёмка пробы оборвалась посреди: {pid, n: [номера сцен, которые ещё не ушли]} — до перезагрузки страницы
   let sobirayu = {};       // ролик → ключ, для которого сборка уже просилась (не просить дважды)
   const vybor = {};        // выбор варианта на текущем экране (до «Дальше»): pov, mesto, konec
   const ORDER = ['istoriya', 'kto', 'foto', 'pohozh', 'itog'];   // шаги по порядку (для «Назад»)
@@ -54,6 +56,9 @@
   const idetRes = (r) => arr(P && P.sceny).some((s) => idet(s.video[r]));
   const busy = () => !!P && (busyGeroi() || arr(P.sceny).some((s) => idet(s.kadr) || idetRes('480p') || idetRes('720p')) || ['480p', '720p'].some((r) => idet(P.sborka[r])));
   const cenaRes = (r) => arr(P && P.sceny).filter((s) => !ready(s.video[r])).reduce((a, s) => a + (s.cena[r] || 0), 0);
+  // пересъёмка: все сцены заново; после обрыва посреди — только те, что не ушли (второй раз за снятую сцену не берём)
+  const scenyZanovo = () => { const vse = arr(P && P.sceny); const ost = ostZanovo && P && ostZanovo.pid === P.id ? vse.filter((s) => ostZanovo.n.includes(s.n)) : []; return ost.length ? ost : vse; };
+  const cenaVse = (r) => scenyZanovo().reduce((a, s) => a + (s.cena[r] || 0), 0);
   const cenaGeroj = (n) => (L && L.geroj_kr ? L.geroj_kr : 12) * n;
   // место рисуем, только если его описали (или приложили фото) и оно ещё не нарисовано; цена считается по тому же правилу
   const mestoNado = () => Array.isArray(P.mesta) && !P.mesta.some((m) => m.status === 'gotovo' || m.status === 'idet')
@@ -113,11 +118,10 @@
     const v = zanyat ? 'zanyat' : (vid || etap());
     const shag = PROG[v] || 0;
     const view = (VIEWS[v] || VIEWS.istoriya)();
-    const nazadHtml = (ORDER.indexOf(v) > 0 || v === 'popravka' || v === 'detali') && !zanyat ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
+    const nazadHtml = !zanyat && prevOf(v) ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
     box.innerHTML = (shag ? `<div class="anq-hod"><span><span>${T('Шаг')}</span> <span data-no-i18n>${shag}</span> <span>${T('из')}</span> <span data-no-i18n>3</span></span><div><i style="width:${Math.round(shag / 3 * 100)}%"></i></div></div>` : '') +
       nazadHtml + (ocherk ? `<div class="anq-conf" role="alertdialog" aria-live="assertive"><p class="anq-big">${ocherk.tekst}</p><button type="button" class="anq-btn gl" data-act="da">${ocherk.daHtml}</button><button type="button" class="anq-btn" data-act="net">${T('Нет, вернуться')}</button></div>` : '') +
       view.html;
-    box.dataset.view = v;
     box.dataset.view = v;
     restore(box, chern);
     bind(box);
@@ -150,7 +154,9 @@
       if (act === 'da-kartinki') { b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; return utverdit(); }
       if (act === 'proba') return platno('proba', () => snyat('480p'));
       if (act === 'chistovoj') return platno('chistovoj', () => snyat('720p'));
-      if (act === 'proba-eshche') { vid = 'proba'; return draw(); }
+      if (act === 'proba-eshche') return platno('proba-eshche', () => snyatZanovo());
+      if (act === 'vpered') { vid = null; return draw(); }
+      if (act === 'popolnit') { if (J.kupitList) J.kupitList(); else location.hash = '#/kabinet'; return; }
       if (act === 'kadr-ret') return konveyer();
       if (act === 'v-ochered') return vOchered(b);
       if (act === 'novyj') { location.hash = '#/multik'; return; }
@@ -169,11 +175,17 @@
     $$('img[data-lb]', box).forEach((im) => { im.onclick = () => lightbox(im.src, im.alt); });
   }
   function hint(t) { const h = $('#anqhint'); if (h) { h.textContent = T(t); h.hidden = false; } else toast(T(t)); }
-  // «Назад»: на шаге «Всё верно?» — к подбору героя или фото товара; у деталей — к итогу
+  // «Назад»: на шаге «Всё верно?» — к подбору героя или фото товара; у деталей — к итогу.
+  // Когда сценарий написан, шаг назад только показывает прошлый экран: ответы уже не меняются и ничего не списывается,
+  // поэтому раньше «Всё верно?» вернуться нельзя (перерисованный герой заставил бы заново платить за картинки).
   function prevOf(v) {
     if (v === 'popravka') return 'pohozh';
+    if (v === 'pohozh' && arr(P && P.geroi_foto).length) return 'kto';   // герой уже есть: на «Ваше фото» снова стояла бы платная кнопка
     if (v === 'detali') return 'itog';
-    if (v === 'itog') return kto() === 'tovar' ? 'foto' : 'pohozh';
+    if (v === 'gotovo') return 'proba_gotova';
+    if (v === 'proba_gotova' || v === 'proba') return 'kartinki';
+    if (v === 'kartinki') return 'itog';
+    if (v === 'itog') return P && P.plan ? null : kto() === 'tovar' ? 'foto' : 'pohozh';
     if (v === 'foto' && kto() === 'tovar') return 'kto';
     const i = ORDER.indexOf(v); return i > 0 ? ORDER[i - 1] : null;
   }
@@ -250,8 +262,9 @@
       return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
     }
     if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
-    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}.`, `${T('Да, снимать')} · ${cena(c)}`, da); }
-    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}.`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'proba-eshche') { const c = cenaVse('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
   }
   function confirm_(tekst, daHtml, da) { ocherk = { tekst, daHtml, da }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
@@ -299,9 +312,38 @@
   // ---------- съёмка ----------
   async function snyat(res) {
     if (!P.kadry_ok) { vid = 'kartinki'; return draw(); }
-    startZapomnit(P.id, res);
+    snyatErr = null; startZapomnit(P.id, res);
     try { P = (await api('/api/reels/snyat', { pid: P.id, res, n: 'vse' })).proekt; }
-    catch (e) { startZabyt(P.id, res); toast(e.message); vid = res === '480p' ? 'proba' : 'proba_gotova'; ocherk = null; return draw(); }
+    catch (e) {
+      ocherk = null;
+      await perechitat();   // ответ мог потеряться, а съёмка — начаться: смотрим, что на сервере
+      if (idetRes(res)) { vid = null; sig = ''; draw(); poll(); loadMe(); return; }
+      snyatErr = { tekst: e.message, popolnit: e.status === 402 };
+      startZabyt(P.id, res); vid = res === '480p' ? 'proba' : 'proba_gotova'; return draw();
+    }
+    vid = null; sig = ''; draw(); poll(); loadMe();
+  }
+  async function perechitat() { try { P = (await api('/api/reels/' + P.id)).proekt; } catch (e) { /* связи нет — остаёмся на том, что знаем */ } }
+  // «Снять пробу ещё раз»: все сцены уже сняты, «vse» сервер отклонит — просим каждую сцену по номеру
+  async function snyatZanovo() {
+    const p0 = P.id, spisok = scenyZanovo().map((s) => s.n);
+    const snimaetsya = (n) => { const s = arr(P.sceny).find((x) => x.n === n); return !!s && idet(s.video['480p']); };
+    snyatErr = null; startZapomnit(p0, '480p');
+    let i = 0;
+    try {
+      for (; i < spisok.length; i++) {
+        if (snimaetsya(spisok[i])) continue;   // эта сцена уже снимается — второй раз не просим
+        P = (await api('/api/reels/snyat', { pid: p0, res: '480p', n: spisok[i] })).proekt;
+      }
+      ostZanovo = null;
+    } catch (e) {
+      ocherk = null;
+      await perechitat();   // ответ мог потеряться, а съёмка — начаться
+      if (idetRes('480p')) toast(e.message); else snyatErr = { tekst: e.message, popolnit: e.status === 402 };
+      const ost = spisok.slice(i).filter((n) => !snimaetsya(n));
+      ostZanovo = ost.length ? { pid: p0, n: ost } : null;   // кнопка покажет цену только этих сцен
+      if (!idetRes('480p')) startZabyt(p0, '480p');
+    }
     vid = null; sig = ''; draw(); poll(); loadMe();
   }
   async function vOchered(b) {
@@ -383,9 +425,20 @@
   }
   function roliksh(res) {
     const sb = P.sborka[res];
+    if (sb && sb.error) return oshibka(sb.error);   // сборка не вышла: не крутим «Собираю…» вечно
     return ready(sb) ? `<video class="anq-video" src="${esc(absUrl(sb.url))}" controls playsinline preload="metadata"></video>` : zhdu(T('Собираю ролик…'), true);
   }
   const oshibka = (x) => (x ? `<p class="anq-warn">${esc(x)}</p>` : '');
+  // «Всё верно?»: вся цена мультика до первого списания — три шага, платит человек по одному
+  const vsyaCena = (c) => {
+    const v = (P.ceny.video || {})[String(DLIT)] || {}; if (!v['480p'] || !v['720p']) return '';
+    const stroki = [[T('Сценарий и картинки'), c], [T('Пробный ролик'), v['480p']], [T('Чёткий ролик'), v['720p']]];
+    return `<ul class="anq-ceny">${stroki.map(([a, n]) => `<li><span>${a}</span>${cena(n)}</li>`).join('')}<li class="vsego"><span>${T('Всего')}</span>${cena(c + v['480p'] + v['720p'])}</li></ul>`;
+  };
+  const otkazHtml = () => (snyatErr ? oshibka(snyatErr.tekst) + (snyatErr.popolnit ? knop('popolnit', T('Пополнить'), '') : '') : '');
+  // ролики идут только на купленные кредиты: говорим заранее, если купленных не хватает
+  const kuplennye = () => { const k = S.me && S.me.koshelki; return k && typeof k.lichnye === 'number' ? k.lichnye : null; };
+  const tolkoKuplennye = (nado) => { const k = kuplennye(); return k !== null && k < nado ? `<p class="anq-p small">${T('Ролики снимаем на купленные кредиты.')}</p>` : ''; };
 
   const pomKnop = (shag, f, cls, txt) => (pomOff ? '' : knop('pom', T(txt), cls, `data-shag="${shag}" data-f="${f}"`));
   // карточка помощника: улучшенная формулировка с тремя действиями, либо один вопрос с полем ответа
@@ -405,7 +458,7 @@
       return { html: `<section class="anq-q">${h1(T('Расскажите историю'))}
         <p class="anq-p">${T('Одна-две фразы: кто и что делает.')}</p>
         <button type="button" class="anq-btn quiet" data-mic="anqidea" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
-        <textarea id="anqidea" data-d="anqidea" rows="5" aria-label="${T('История')}" placeholder="${T('Или напишите здесь')}">${esc(ps['Идея'] || '')}</textarea>
+        <textarea id="anqidea" data-d="anqidea" rows="5" aria-label="${T('Ваша история')}" placeholder="${T('Или напишите здесь')}">${esc(ps['Идея'] || '')}</textarea>
         <p class="anq-p small" id="anqslysh" hidden></p>
         <p class="anq-hint" id="anqhint" hidden></p>
         ${sozdatErr ? oshibka(T('Не получилось сохранить. Попробуйте ещё раз.')) + knop('dalee', T('Попробовать ещё раз'), 'gl') : pomKnop('istoriya', 'anqidea', 'gl', 'Делай')}
@@ -458,12 +511,18 @@
     },
     itog: () => {
       const f = polya(P.brif.ideya), k = kto();
-      const rows = [[T('Герой'), T(k === 'dvoe' ? 'Вы и близкий человек' : k === 'tovar' ? 'Ваш товар' : 'Вы'), 'kto'], [T('История'), f['Идея'], 'istoriya']];
+      const rows = [[T('Герой'), T(k === 'dvoe' ? 'Вы и близкий человек' : k === 'tovar' ? 'Ваш товар' : 'Вы'), 'kto'], [T('Ваша история'), f['Идея'], 'istoriya']];
       if (f['Смешное'] || f['Место'] || f['Конец']) rows.push([T('Детали'), [f['Смешное'], f['Место'], f['Конец']].filter(Boolean).join('. '), 'detali']);
       const c = cenaKonveyer();
+      if (P.plan && P.kadry_gotovy) return { html: `<section class="anq-q">${h1(T('Ваш мультик'))}
+        <ul class="anq-itog">${rows.map(([a, b]) => `<li><span><b>${a}</b><span data-no-i18n>${esc(b || '—')}</span></span></li>`).join('')}</ul>
+        <p class="anq-p small">${T('Сценарий готов. Другая история — новый мультик.')}</p>
+        ${knop('vpered', T('Дальше'), 'gl')}</section>` };
       return { html: `<section class="anq-q">${h1(T('Всё верно?'))}
         <ul class="anq-itog">${rows.map(([a, b, v]) => `<li><span><b>${a}</b><span data-no-i18n>${esc(b || '—')}</span></span><button type="button" class="anq-tiho" data-act="izmenit" data-v="${v}">${T('Изменить')}</button></li>`).join('')}</ul>
+        ${vsyaCena(c)}
         ${knop('itog', `<span>${T('Сделать мультик')}</span> · ${cena(c)}`, 'gl')}
+        ${vsyaCena(c) ? `<p class="anq-p small">${T('Платите по шагам: перед каждым спросим.')}</p>${tolkoKuplennye(((P.ceny.video || {})[String(DLIT)] || {})['480p'] || 0)}` : ''}
         <button type="button" class="anq-tiho" data-act="detali">${T('Добавить детали (необязательно)')}</button></section>` };
     },
     kadry: () => {
@@ -472,26 +531,31 @@
         ${err ? oshibka(err) + knop('kadr-ret', T('Попробовать ещё раз'), 'gl') : zhdu('<span data-no-i18n>' + arr(P.sceny).filter((s) => ready(s.kadr)).length + ' / ' + arr(P.sceny).length + '</span>', true)}
         <p class="anq-p">${T('Можно закрыть страницу. Картинки дождутся вас здесь.')}</p>${kadrySetka()}</section>` };
     },
-    kartinki: () => ({ html: `<section class="anq-q">${h1(T('Нравятся картинки?'))}
+    kartinki: () => (P.kadry_ok ? { html: `<section class="anq-q">${h1(T('Картинки к сценам'))}${kadrySetka()}
+      ${knop('vpered', T('Дальше'), 'gl')}</section>` } : { html: `<section class="anq-q">${h1(T('Нравятся картинки?'))}
       <p class="anq-p">${T('Если нравятся, снимем пробу.')}</p>${kadrySetka()}
       ${knop('da-kartinki', T('Да, нравится'), 'gl')}</section>` }),
     proba: () => {
       const err = arr(P.sceny).map((s) => s.video['480p'].error).filter(Boolean)[0];
       return { html: `<section class="anq-q">${h1(T('Снимем пробу?'))}
-        ${oshibka(err)}
+        ${snyatErr ? otkazHtml() : oshibka(err)}
         <p class="anq-p">${T('Черновой ролик, чтобы проверить движение.')}</p>
+        ${tolkoKuplennye(cenaRes('480p'))}
         ${knop('proba', `<span>${T('Снять пробу')}</span> · ${cena(cenaRes('480p'))}`, 'gl')}</section>` };
     },
     zanyat: () => ({ html: `<section class="anq-q">${h1(T('Рисую мультик'))}${zhdu(esc(zanyat), true)}</section>` }),
     snimayu480: () => ({ html: `<section class="anq-q">${snimaetHtml('480p', T('Снимаю пробу'))}</section>` }),
     snimayu720: () => ({ html: `<section class="anq-q">${snimaetHtml('720p', T('Снимаю чёткий ролик'))}</section>` }),
-    proba_gotova: () => ({ html: `<section class="anq-q">${h1(T('Нравится?'))}
+    proba_gotova: () => (P.video_gotovo['720p'] || idetRes('720p') ? { html: `<section class="anq-q">${h1(T('Пробный ролик'))}
       ${roliksh('480p')}
+      ${knop('vpered', T('Дальше'), 'gl')}</section>` } : { html: `<section class="anq-q">${h1(T('Нравится?'))}
+      ${roliksh('480p')}
+      ${otkazHtml()}${tolkoKuplennye(cenaRes('720p'))}
       ${knop('chistovoj', `<span>${T('Да, сделать чёткий')}</span> · ${cena(cenaRes('720p'))}`, 'gl')}
-      ${knop('proba-eshche', T('Снять пробу ещё раз'), 'quiet')}</section>` }),
+      ${ready(P.sborka['480p']) || (P.sborka['480p'] && P.sborka['480p'].error) ? knop('proba-eshche', `<span>${T('Снять пробу ещё раз')}</span> · ${cena(cenaVse('480p'))}`, 'quiet') : ''}</section>` }),
     gotovo: () => {
       const gotov = ready(P.sborka['720p']);
-      return { html: `<section class="anq-q">${h1(T('Готово!'))}
+      return { html: `<section class="anq-q">${h1(T(gotov ? 'Готово!' : 'Почти готово'))}
         ${roliksh('720p')}
         ${gotov ? `<a class="anq-btn gl" href="${esc(absUrl(P.sborka['720p'].url))}" download="jasa-multik.mp4">${T('Сохранить в телефон')}</a>` : ''}
         ${gotov && !P.v_ocheredi ? knop('v-ochered', T('В очередь Instagram'), '') : ''}
@@ -539,6 +603,7 @@
 #anq .anq-prev{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block}
 #anq .anq-itog{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}#anq .anq-itog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;border-bottom:2px solid var(--line);padding:12px 0}
 #anq .anq-itog b{display:block;font-size:20px;font-weight:500;color:var(--muted)}
+#anq .anq-ceny{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:20px}#anq .anq-ceny li{display:flex;justify-content:space-between;gap:14px;align-items:baseline}#anq .anq-ceny li.vsego{border-top:2px solid var(--line);padding-top:10px;font-weight:600}
 #anq .anq-prin{display:grid;gap:10px}#anq .anq-pol{height:12px;border-radius:99px;background:var(--line);overflow:hidden}#anq .anq-pol i{display:block;width:40%;height:100%;border-radius:99px;background:var(--accent);animation:mkpol 1.6s ease-in-out infinite}
 @keyframes mkpol{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #anq .anq-video{width:100%;max-width:320px;aspect-ratio:9/16;border-radius:18px;background:#000;display:block}

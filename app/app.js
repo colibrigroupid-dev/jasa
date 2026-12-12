@@ -94,7 +94,10 @@
     // Язык интерфейса — серверу, чтобы ответы моделей и ошибки шли на языке человека. Шлём, только если сервер сам назвал этот заголовок
     // разрешённым (/api/ceny → zagolovki): серверу прежней версии незнакомый заголовок ломает все запросы страницы (14.11).
     if (S.ceny && Array.isArray(S.ceny.zagolovki) && S.ceny.zagolovki.includes('X-Yazyk') && window.JASA_I18N) headers['X-Yazyk'] = window.JASA_I18N.ui;
-    const r = await fetch(API_BASE + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
+    let r;
+    // обрыв сети браузер называет «Failed to fetch»: человеку — по-русски; тип TypeError и пустой status оставляем — по ним экраны узнают обрыв
+    try { r = await fetch(API_BASE + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers }); }
+    catch (e) { throw new TypeError('Нет связи с сервером — проверьте интернет и нажмите ещё раз'); }
     if (r.status === 429) throw Object.assign(new Error('Слишком много запросов — подождите минуту и попробуйте снова'), { status: 429 });
     const j = await r.json().catch(() => ({ error: 'Сервис временно недоступен, попробуйте через минуту' }));
     if (r.status === 402 && j.kod === 'net_kreditov' && S.me && !S.me.guest) { S.toastNe = String(j.error || ''); setTimeout(() => kupitList({ prichina: j.error }), 0); setTimeout(() => { S.toastNe = ''; }, 1500); }   // не хватило кредитов — сразу лист покупки, а не только текст отказа
@@ -166,19 +169,19 @@
   // или приглашение после результата — и они остаются в меню навсегда.
   const NAV = [
     { r: 'sozdat', i: 'i-spark', n: 'Создать', d: 'Пост, рилс, афиша, карусель' },
-    { r: 'idei', i: 'i-idea', n: 'Идеи', tag: 'новое', d: 'Готовые работы: посмотрите и сделайте такой же' },
-    { r: 'shablony', i: 'i-foto', n: 'Шаблоны', tag: 'новое', d: 'Готовый пост: замените название, цену и фото на свои' },
+    { r: 'idei', i: 'i-idea', n: 'Идеи', d: 'Готовые работы: посмотрите и сделайте такой же' },
+    { r: 'shablony', i: 'i-foto', n: 'Шаблоны', d: 'Готовый пост: замените название, цену и фото на свои' },
     { r: 'brend', i: 'i-dna', n: 'Мой бренд', s: 'Бренд', d: 'Чтобы тексты звучали как вы' },
     { r: 'kanaly', i: 'i-chan', n: 'Мои каналы', s: 'Каналы', d: 'Где вы публикуетесь' },
-    { r: 'trendy', i: 'i-trend', n: 'Тренды', tag: 'KZ', d: 'Что сейчас заходит' },
-    { r: 'izuchit', i: 'i-lupa', n: 'Изучить', tag: 'Рилс', d: 'Разобрать чужой ролик по ссылке' },
-    { r: 'biblioteka', i: 'i-lib', n: 'Библиотека', s: 'Архив', d: 'Ваши посты и картинки-образцы для стиля' },
+    { r: 'trendy', i: 'i-trend', n: 'Тренды', d: 'Что сейчас заходит' },
+    { r: 'izuchit', i: 'i-lupa', n: 'Изучить', d: 'Разобрать чужой ролик по ссылке' },
+    { r: 'biblioteka', i: 'i-lib', n: 'Библиотека', d: 'Ваши посты и картинки-образцы для стиля' },
     { r: 'multik', i: 'i-multik', n: 'Мультик по шагам', s: 'Мультик', tag: 'новое', d: 'Расскажите историю, остальное сделаем мы', esli: 'reels' },
-    { r: 'reels', i: 'i-multik', n: 'Мультик для Reels', s: 'Reels', tag: 'новое', d: 'Короткий мультик для Instagram, до 30 секунд', esli: 'reels' },
-    { r: 'multiki', i: 'i-multik', n: 'Мультики', tag: 'Урок', d: 'Мультик к уроку, шаг за шагом' },
-    { r: 'prezentacii', i: 'i-slides', n: 'Презентации', s: 'Слайды', tag: 'PPTX', d: 'Защита, курсовая, питч, КП' },
-    { r: 'scenariy', i: 'i-film', n: 'Кино', tag: 'Studio', d: 'Разбор сценария фильма или сериала' },
-    { r: 'kak', i: 'i-help', n: 'Как это работает', s: 'Уроки', tag: 'Уроки', d: 'Уроки с примерами: что написать и что получится' },
+    { r: 'reels', i: 'i-multik', n: 'Мультик для Reels', s: 'Reels', d: 'Короткий мультик для Instagram, до 30 секунд', esli: 'reels' },
+    { r: 'multiki', i: 'i-multik', n: 'Мультики', d: 'Мультик к уроку, шаг за шагом' },
+    { r: 'prezentacii', i: 'i-slides', n: 'Презентации', s: 'Слайды', d: 'Защита, курсовая, питч, КП' },
+    { r: 'scenariy', i: 'i-film', n: 'Кино', d: 'Разбор сценария фильма или сериала' },
+    { r: 'kak', i: 'i-help', n: 'Как это работает', s: 'Уроки', d: 'Уроки с примерами: что написать и что получится' },
     { r: 'partnery', i: 'i-share', n: 'Партнёрам', tag: '10 %', d: 'Приглашайте и получайте 10 % и 5 % с оплат' },
     { r: 'tarify', i: 'i-tarif', n: 'Цены', d: 'Ваш месяц в тенге и пакеты' },
     { r: 'kabinet', i: 'i-user', n: 'Кабинет', d: 'Вход, баланс, история' },
@@ -247,7 +250,7 @@
   // С сайта — окно один раз: после первого готового поста или через 40 секунд, что раньше. «Не сейчас» — неделя тишины,
   // «Перейти» — больше никогда; в эту сессию — не больше одного раза. Не поверх другого окна и не пока человек пишет.
   const ZOV_PAUZA = 7 * 864e5;
-  const zovMozhno = () => { if (TG || store.get('gruppaVstupil', 0)) return false; if (Date.now() < +store.get('gruppaZovDo', 0)) return false; try { if (sessionStorage.getItem('jasa:gruppaZov')) return false; } catch (e) { /* нет хранилища — покажем */ } return true; };
+  const zovMozhno = () => { if (TG || store.get('gruppaVstupil', 0)) return false; if ((+S.made || 0) < 3) return false;   /* 12.12: новичку лист закрывал первый же пост — зовём после третьей работы */ if (Date.now() < +store.get('gruppaZovDo', 0)) return false; try { if (sessionStorage.getItem('jasa:gruppaZov')) return false; } catch (e) { /* нет хранилища — покажем */ } return true; };
   let zovZhdyot = false;   // один отложенный повтор на всех: 40 с и «после поста» не плодят параллельные цепочки
   function gruppaZov() {
     if (!zovMozhno()) return;
@@ -331,7 +334,7 @@
     try { sessionStorage.setItem('jasa:uiToast', y); } catch (e) { /* без тоста */ }
     Promise.race([ushlo || Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() => location.reload());   // сначала язык уходит в профиль (бот пишет на нём же); меню, подвал и окна рисуются один раз при запуске — перезагрузка переводит всё разом, без остатков прошлого языка
   }
-  try { const ty = sessionStorage.getItem('jasa:uiToast'); if (ty) { sessionStorage.removeItem('jasa:uiToast'); setTimeout(() => toast(ty === 'kz' ? 'Интерфейс қазақша. Аударма тексерілуде — қате көрсеңіз, жазыңыз.' : ty === 'en' ? 'Interface in English.' : 'Интерфейс на русском.'), 600); } } catch (e) { /* без тоста */ }
+  try { const ty = sessionStorage.getItem('jasa:uiToast'); if (ty) { sessionStorage.removeItem('jasa:uiToast'); setTimeout(() => toast(ty === 'kz' ? 'Интерфейс қазақша. Қате көрсеңіз, жазыңыз.' : ty === 'en' ? 'Interface in English.' : 'Интерфейс на русском.'), 600); } } catch (e) { /* без тоста */ }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-ui]'); if (b) { e.preventDefault(); smenitUi(b.dataset.ui); return; } const c = e.target.closest('#mlang'); if (c && window.JASA_I18N) { const Y = window.JASA_I18N.YAZ; smenitUi(Y[(Y.indexOf(UI()) + 1) % Y.length]); } });
   function topbar(title, right, cls) {
     return `<div class="topbar ${cls || ''}"><div class="crumbs"><span>JASA</span><span>·</span><b>${esc(title)}</b></div><div class="tb-r">${right || ''}${uiSeg()}</div></div>`;
@@ -643,6 +646,7 @@
         if (!TG) setTimeout(gruppaZov, 4000);
       } catch (e) {
         Object.assign(item, { state: 'error', error: e.message, status: e.status || 0 }); S.lastError = e.message;
+        if (text && !ta.value.trim()) { ta.value = text; grow(); }   // пост не вышел: слова человека возвращаются в поле, чтобы не набирать заново
       }
       clearInterval(strazh);
       S.feed.push(item); S.feed = S.feed.slice(-20); store.set('feed', S.feed);
@@ -871,7 +875,7 @@
         return;
       }
       const ch = e.target.closest('.vidpanel .chip'); if (ch) { const k = ch.dataset.res ? 'data-res' : 'data-ratio'; $$('.chip[' + k + ']', ch.parentElement).forEach((c) => c.classList.toggle('on', c === ch)); const vb = $('.vgo', ch.closest('.vidpanel')); if (vb) vb.textContent = 'Снять · 5 с · ' + ({ '480p': 59, '720p': 131, '1080p': 321 }[($('.chip.on[data-res]', ch.closest('.vidpanel')) || {}).dataset.res || '720p']) + ' кр'; return; }
-      const c = e.target.closest('[data-copy]'); if (c) { copyText(c.dataset.copy === 'self' ? c.closest('.sheet').innerText : $(c.dataset.copy, el).innerText, c); if (utN(postText(item))) setTimeout(() => toast('Скопировано. В тексте остались [уточнить] — заполните перед публикацией'), 1200); }
+      const c = e.target.closest('[data-copy]'); if (c) { copyText(c.dataset.copy === 'self' ? ((['post', 'afisha', 'karusel'].includes(item.tip) && postText(item)) || c.closest('.sheet').innerText) : $(c.dataset.copy, el).innerText, c); if (utN(postText(item))) setTimeout(() => toast('Скопировано. В тексте остались [уточнить] — заполните перед публикацией'), 1200); }
     });
     return el;
   }
@@ -1080,7 +1084,7 @@
   }
   function renderPlan(r) {
     return `<p class="rv muted">${esc(r.goal || '')}</p><div class="days">${(r.days || []).map((d) => `<div class="day rv"><div class="d">${esc(d.day)}</div><div class="f">${esc(d.format)}</div><div><b>${esc(d.topic)}</b><p>${esc(d.hook)}</p><p class="dim small">${esc(d.why)}</p></div></div>`).join('')}</div>
-      <p class="rv small muted" style="margin-top:14px">${esc(r.rhythm || '')}</p>${actionsBlock('<button class="btn sm accent">Сделать все 7</button>')}`;
+      <p class="rv small muted" style="margin-top:14px">${esc(r.rhythm || '')}</p>${actionsBlock()}`;
   }
   function videoPanel(item) {
     if (item.video && item.video.url) return `<div class="vid rv"><video src="${esc(absUrl(item.video.url))}" controls playsinline loop muted autoplay style="width:100%;max-width:340px;border-radius:14px;display:block;margin-top:16px"></video><div class="dim small" style="margin-top:6px">${esc(item.video.resolution)} · ${esc(item.video.duration)} с · ${esc(item.video.kredity)} кр · создано с помощью ИИ</div></div>`;
@@ -1834,10 +1838,10 @@
       const rekv = rk && rk.gotovo ? `<div class="rekv">${['poluchatel', 'kaspi', 'iban', 'bin'].filter((k) => rk[k]).map((k) => `<span><span>${({ poluchatel: 'Получатель', kaspi: 'Kaspi', iban: 'IBAN', bin: 'БИН' })[k]}</span>: <b data-copy="${esc(rk[k])}" data-no-i18n title="Скопировать">${esc(rk[k])}</b></span>`).join('')}</div>` : `<p class="small muted">${esc((rk || {}).tekst || '')}</p>`;
       return `<div class="pk-schet"><div class="pk-sum"><b data-no-i18n>${tng(s.tenge)}</b>${podpisSchet(s)}</div>
         <p class="small"><span>Счёт</span> <b class="mono" data-copy="${esc(s.id)}" data-no-i18n title="Скопировать номер">${esc(s.id)}</b>${s.naznachenie ? ` · <span>назначение платежа:</span> <b data-copy="${esc(s.naznachenie)}" data-no-i18n>${esc(s.naznachenie)}</b>` : ''}</p>
+        <p class="small">Переведите сумму в Kaspi и нажмите «Я оплатил». Кредиты зачислим после проверки перевода. <span>Обычно в течение часа.</span>${s.do ? ` <span>Оплатить до:</span> <span data-no-i18n>${esc(String(s.do).replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$3.$2.$1'))}</span>` : ''}</p>
         ${rekv}
         <label class="pk-chek"><span>Номер чека Kaspi — с ним проверим быстрее</span><input id="pkchek" type="text" autocomplete="off" maxlength="64"></label>
         <button type="button" class="btn accent" data-pk-oplatil="${esc(s.id)}">Я оплатил</button>
-        <p class="small dim">Переведите сумму в Kaspi и нажмите «Я оплатил». Кредиты зачислим после проверки перевода.${s.do ? ` <span>Оплатить до:</span> <span data-no-i18n>${esc(s.do)}</span>` : ''}</p>
         <button type="button" class="bs-link" data-pk-nazad>Выбрать другой пакет</button></div>`;
     };
     const b = bsheet(`${bsHead('Пополнить')}<div id="pkl">${telo()}</div>`, () => { kupitOtkryt = null; });
@@ -1918,9 +1922,9 @@
     const ist = arr(m.istoriya);
     k.innerHTML = `<div class="two">
       <div class="card"><span class="caps">Профиль</span><h3 style="margin:6px 0 4px"${m.name ? ' data-no-i18n' : ''}>${esc(m.name || 'Вы')}</h3><p class="small muted">${m.username ? '@' + esc(m.username) : /^em:/.test(String(m.uid || '')) ? 'вход по почте' : 'Telegram'}${m.since ? ' · с ' + esc(dataRu(m.since)) : ''}${TG ? ' · в Telegram' : ' · на компьютере'}</p>
-        <div class="balans"><b>${esc(m.kredity)}</b><span class="muted">кредитов</span></div>
+        <div class="balans"><b>${esc(Math.floor(+m.kredity || 0))}</b><span class="muted">кредитов</span></div>
         ${koshelkiHtml(m)}
-        <p class="small dim" style="margin-top:8px">потрачено ${esc(m.spent || 0)} · пробных было ${esc(m.trial)}</p>
+        <p class="small dim" style="margin-top:8px">потрачено ${esc(Math.round(+m.spent || 0))} · пробных было ${esc(m.trial)}</p>
         <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="#/sozdat">Создать</a><a class="btn sm quiet" href="#/brend">Мой бренд</a>${TG ? '' : '<button class="btn sm ghost" id="logout">Выйти</button>'}</div></div>
       ${kupitHtml(m)}
       </div>
@@ -2162,7 +2166,7 @@
     try { const x = new URL(u); if (/^https?:$/.test(x.protocol) && SVOI_HOSTY.test(x.hostname)) return x.href; } catch (e) { /* не адрес */ }
     return '';
   }
-  window.JASA = { istChto, opKlyuch, opGotovo, openSec, api, esc, toast, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
+  window.JASA = { istChto, opKlyuch, opGotovo, openSec, api, esc, toast, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, kupitList, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
   window.addEventListener('jasa:ready', route);
   if (!window.JASA_DEFER) route();
 })();
