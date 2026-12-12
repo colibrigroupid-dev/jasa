@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JASA — скажи, что нужно</title>
-<meta name="description" content="JASA — помощник для контента и кино из Казахстана: посты, рилсы, афиши и ведение каналов одним запросом, разбор сценария командой редакторов. Тексты по-русски, по-казахски и по-английски, оплата в тенге.">
+<meta name="description" content="JASA — помощник для постов и картинок из Казахстана: скажите, что нужно, и получите готовый пост с картинкой. По-русски, по-казахски и по-английски, оплата в тенге.">
 <meta name="theme-color" content="#15192A">
 <meta property="og:title" content="JASA — скажи, что нужно">
-<meta property="og:description" content="Пост, рилс, афиша и сценарий — одним запросом. Казахстан, RU/KZ/EN, тенге.">
+<meta property="og:description" content="Готовый пост с картинкой — одним запросом. Казахстан, RU/KZ/EN, тенге.">
 <meta property="og:url" content="https://jasa.asia/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jasa.asia/og.png?v=2">
@@ -18,365 +18,350 @@
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;800&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Fira+Sans+Extra+Condensed:wght@800&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/app/jasa-znachok.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-:root{--bg:#F5F1E8;--bg-2:#EDE8DD;--surface:#FFFDF8;--surface-2:#F6F1E6;--line:#DCD4C4;--line-soft:#E9E3D5;--ink:#15192A;--text:#1F2435;--muted:#575D6E;--dim:#5A5F6E;--accent:#FF4D1F;--accent-ink:#111111;--accent-text:#B33208;--accent-soft:#FFE6DA;--ok:#149A74;
-/* ночная сцена «ночной Алматы» — те же значения, что у тёмной темы приложения (app/styles.css) */
---night:#15192A;--night-2:#20263A;--night-3:#283048;--night-line:#2F3750;--mint:#7FE0C4;--night-text:#F5F1E8;--night-muted:#A6AAB9;--night-accent:#FF4D1F;--glow-1:rgba(255,77,31,.22);--glow-2:rgba(127,224,196,.13);
+:root{--bg:#F5F1E8;--bg-2:#EDE8DD;--surface:#FFFDF8;--surface-2:#F6F1E6;--line:#DCD4C4;--line-soft:#E9E3D5;--ink:#15192A;--text:#1F2435;--muted:#4F5566;--dim:#5A5F6E;--accent:#FF4D1F;--accent-ink:#111111;--accent-text:#B33208;--accent-soft:#FFE6DA;
+--night:#15192A;--night-2:#20263A;--night-line:#2F3750;--mint:#7FE0C4;--night-text:#F5F1E8;--night-muted:#B4B8C6;--night-accent:#FF4D1F;--glow-1:rgba(255,77,31,.22);--glow-2:rgba(127,224,196,.13);
 --body:Onest,system-ui,sans-serif;--disp:Geologica,Onest,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
---step-0:clamp(1rem,.95rem + .25vw,1.19rem);--step-1:clamp(1.25rem,1.1rem + .7vw,1.75rem);--step-2:clamp(1.6rem,1.3rem + 1.5vw,2.6rem);--step-3:clamp(2.1rem,1.5rem + 3vw,4rem);--step-4:clamp(2.8rem,1.6rem + 5vw,5.2rem);
+--step-0:clamp(1rem,.97rem + .15vw,1.125rem);--step-1:clamp(1.25rem,1.1rem + .7vw,1.75rem);--step-3:clamp(2.1rem,1.5rem + 3vw,4rem);--step-4:clamp(2.8rem,1.6rem + 5vw,5.2rem);
 --ease:cubic-bezier(.16,1,.3,1);--shadow:0 1px 2px rgba(21,25,42,.06),0 12px 32px -16px rgba(21,25,42,.18);--r:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:400 var(--step-0)/1.55 var(--body);overflow-x:hidden}
 ::selection{background:var(--accent);color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-a{color:inherit}h1,h2,h3{font-family:var(--disp);letter-spacing:-.025em;line-height:1.04;margin:0;text-wrap:balance;color:var(--ink)}
-h1{font-size:var(--step-4);font-weight:700}
-.hero h1{font-size:clamp(2.1rem,1.2rem + 3.6vw,4.4rem)}@media (max-width:1200px){.hero h1{font-size:clamp(2rem,1rem + 2.6vw,2.9rem)}.hero{padding-top:clamp(28px,4vw,48px)}.hero .lead{font-size:1.1rem}}h2{font-size:var(--step-3);font-weight:600}h3{font-size:var(--step-1);font-weight:600}
-p{margin:0;max-width:62ch;text-wrap:pretty}.lead{font-size:var(--step-1);color:var(--muted);line-height:1.4}
-.caps{font:600 .8125rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.dim{color:var(--dim)}
+a{color:inherit}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance;color:var(--ink)}
+h1{font-size:var(--step-4);font-weight:700}h2{font-size:var(--step-3);font-weight:600}h3{font-size:var(--step-1);font-weight:600}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+.lead{font-size:var(--step-1);color:var(--muted);line-height:1.4}
+.caps{font:600 14px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
-section{padding:clamp(72px,10vw,140px) 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 26px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;transition:transform .2s var(--ease),background .2s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px)}.btn.accent{background:var(--accent);color:var(--accent-ink)}.btn.quiet{background:var(--surface-2);color:var(--ink)}
-/* шапка */
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft);transition:background .3s,border-color .3s}
-header.night{background:var(--night);border-color:transparent}header.night .logo,header.night nav{color:var(--night-text)}header.night nav a:hover{color:#fff}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+section{padding:clamp(56px,8vw,120px) 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 26px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:1.05rem;text-decoration:none;text-align:center;transition:transform .2s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.quiet{background:var(--surface-2);color:var(--ink)}
+.linkq{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+
+/* шапка: плотная, без просвечивания */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line-soft);transition:background .3s,border-color .3s}
+header.night{background:var(--night);border-color:transparent}
+header .wrap{display:flex;align-items:center;gap:8px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 1.3rem var(--disp);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
-.logo .znak{display:block;height:45px;width:auto;margin-left:-4px}.logo .znak-t,header.night .logo .znak-s{display:none}header.night .logo .znak-t{display:block}
-header nav{display:flex;gap:22px;margin-left:clamp(28px,3vw,40px);white-space:nowrap;font-size:.95rem;color:var(--muted)}/* отступ от логотипа: свободное место забирает margin-left:auto переключателя языка, без своего отступа меню стояло вплотную (24.11) */@media (max-width:1000px){header nav{gap:14px}}header nav a{text-decoration:none}header nav a:hover{color:var(--ink)}
-/* hero */
-.hero{padding:clamp(56px,8vw,110px) 0 clamp(56px,7vw,96px);background:var(--night);color:var(--night-text);position:relative;overflow:hidden}
+.logo .znak{display:block;height:45px;width:auto;margin-left:-4px}
+.logo .znak-t,header.night .logo .znak-s{display:none}header.night .logo .znak-t{display:block}
+header.night .logo{color:var(--night-text)}
+header nav{display:flex;gap:22px;margin-left:clamp(28px,3vw,40px);white-space:nowrap;font-size:1rem;color:var(--muted)}
+header nav a{text-decoration:none;display:inline-flex;align-items:center}
+header nav a:hover{color:var(--ink)}
+header.night nav{color:var(--night-muted)}header.night nav a:hover{color:#fff}
+header .ui-seg{display:inline-flex;gap:0;padding:3px;border-radius:999px;border:1px solid rgba(21,25,42,.18);margin-left:auto}
+header.night .ui-seg{border-color:rgba(255,255,255,.2)}
+header .ui-seg button{min-width:44px;height:44px;padding:0 8px;border-radius:999px;font:600 14px/1 var(--mono);letter-spacing:.04em;color:var(--muted);background:none;border:0;cursor:pointer}
+header.night .ui-seg button{color:var(--night-muted)}
+header .ui-seg button.on{background:var(--ink);color:#fff}
+header.night .ui-seg button.on{background:var(--night-text);color:var(--night)}
+header .vhod{min-height:44px;padding:10px 20px;font-size:1rem;white-space:nowrap}
+header.night .vhod{background:var(--night-accent)}
+
+/* первый экран */
+.hero{padding:clamp(40px,6vw,96px) 0 clamp(48px,6vw,88px);background:var(--night);color:var(--night-text);position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 560px at 10% -10%,var(--glow-2),transparent 62%),radial-gradient(820px 560px at 100% 110%,var(--glow-1),transparent 62%)}
 .hero .wrap{position:relative}
-.hero h1,.hero .caps{color:var(--night-text)}.hero .caps{color:var(--night-muted)}.hero .lead{color:var(--night-muted)}
-.hero .lead{color:color-mix(in srgb,var(--night-text) 82%,transparent)}.hero .trust{color:var(--night-muted);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.hero .trust b{color:var(--night-text);font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:.9rem}.hero .trust b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--night-accent)}
-.hero .btn.quiet{background:rgba(255,255,255,.08);color:var(--night-text);border:1px solid rgba(255,255,255,.12)}.hero .btn.quiet:hover{background:rgba(255,255,255,.14)}
-.hero .btn.accent{background:var(--night-accent);box-shadow:0 14px 34px -14px rgba(255,77,31,.75)}
-.hero .demo{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 40px 90px -40px rgba(255,77,31,.4),0 30px 60px -30px rgba(0,0,0,.6)}
 .hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:center}
-.hero h1{font-family:"Fira Sans Extra Condensed",var(--disp);font-weight:800;font-size:clamp(4rem,1.6rem + 3.7vw,5.8rem);line-height:.92;letter-spacing:-.005em}
-/* 06.12: Fira Sans Extra Condensed — все казахские буквы свои (в прежнем узком шрифте не было ә ғ қ ң ө ұ ү һ), один шрифт и кегль на ru, kk, en */
+.hero .caps{color:var(--night-muted)}
+.hero h1{font-family:"Fira Sans Extra Condensed",var(--disp);font-weight:800;font-size:clamp(3rem,1.6rem + 4vw,5.8rem);line-height:.95;letter-spacing:-.005em;color:var(--night-text);margin-top:14px}
 .hero h1 em{font-style:normal;color:var(--accent-ink);background:var(--night-accent);padding:0 .13em .03em;border-radius:.15em;display:inline-block;transform:rotate(-1.5deg)}
-.hero .lead b{color:var(--night-text);font-weight:600}
-/* живой кадр: настоящая картинка JASA рядом с обещанием; слева картинка, справа первая строка и текст */
-.demo .sheet.kadr-sheet{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 14px;align-content:start}
-.demo .kadr{grid-row:1 / span 4;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:800/993;background:#C2491C}
-.demo .kadr img{display:block;width:100%;height:100%;object-fit:cover}
-.demo .kadr small{position:absolute;left:8px;bottom:8px;font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff}
-@media (max-width:900px){.demo .sheet.kadr-sheet{grid-template-columns:minmax(0,1fr)}.demo .kadr{grid-row:auto;margin-bottom:12px;max-height:62vh}}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;align-items:center}.hero .cta .btn{white-space:normal;text-align:center}
-.hero .trust{margin-top:14px;font-size:.95rem;color:var(--night-muted)}
-header .ui-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.14);margin-left:auto;margin-right:12px}header .ui-seg button{min-width:36px;height:28px;padding:0 8px;border-radius:999px;font:600 12px/1 var(--mono);letter-spacing:.04em;color:var(--night-muted);background:none;border:0;cursor:pointer}header .ui-seg button.on{background:var(--night-text);color:var(--night)}@media (max-width:900px){header .ui-seg{margin-right:8px}}
-.hero .gr-line{margin-top:16px;font-size:1rem}.hero .gr-line a{color:var(--night-text);font-weight:600;text-decoration:underline;text-decoration-color:var(--night-accent);text-underline-offset:4px;text-decoration-thickness:2px}
-/* живой лист */
-.demo{background:var(--surface);border-radius:26px;box-shadow:var(--shadow);padding:18px;position:relative}
-.demo .ask{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:18px;padding:14px 16px;font-size:1.05rem;color:var(--ink);min-height:54px}
+.hero .lead{color:color-mix(in srgb,var(--night-text) 85%,transparent);margin-top:18px;max-width:34ch}
+.hero .cta{display:flex;gap:14px 20px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.hero .btn.accent{background:var(--night-accent);box-shadow:0 14px 34px -14px rgba(255,77,31,.75)}
+.hero .linkq{color:var(--night-text);text-decoration-color:var(--night-accent)}
+.hero .trust{margin-top:18px;color:var(--night-muted);font-size:1rem}
+.hero .trust b{color:var(--night-text);font-weight:600}
+
+/* живой пример поста */
+.demo{background:var(--surface);border-radius:26px;box-shadow:var(--shadow);padding:18px;position:relative;color:var(--text)}
+.demo .meta{display:block;text-align:right;font:500 14px var(--mono);color:var(--dim);margin:0 4px 8px}
+.demo .ask{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:18px;padding:14px 16px;font-size:1.05rem;color:var(--ink);min-height:56px}
 .demo .ask .cur{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-.demo .go{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
+.demo .go{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
 .demo .go svg{width:18px;height:18px;stroke:var(--accent-ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.demo .crew{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}.demo .crew span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--dim);transition:all .4s}
+.demo .crew{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.demo .crew span{font-size:14px;padding:6px 10px;border-radius:999px;background:var(--surface-2);color:var(--dim);transition:background .4s,color .4s}
 .demo .crew span.on{background:var(--accent-soft);color:var(--accent-text)}.demo .crew span.on::before{content:"✓ ";font-weight:700}
-.demo .sheet{display:flex;flex-direction:column}
-@media (max-width:900px){.demo .hook{order:-2}.demo .imgs{order:-1;margin:0 0 12px}.demo .txt:nth-of-type(n+3){display:none}}
-.demo .sheet{border-top:1px solid var(--line-soft);padding-top:14px;min-height:260px}
+.demo .sheet{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:0 14px;align-content:start;border-top:1px solid var(--line-soft);padding-top:14px}
+.demo .kadr{grid-row:1 / span 4;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:800/993;background:#C2491C}
+.demo .kadr img{display:block;width:100%;height:100%;object-fit:cover}
+.demo .kadr small{position:absolute;left:8px;bottom:8px;font:500 14px/1 var(--mono);padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff}
+.demo .hook{font:600 1.05rem var(--body);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;margin-bottom:10px}
+.demo .txt{font-size:1rem;line-height:1.55;color:var(--text)}
+.demo .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.demo .tags b{font:500 14px var(--mono);color:var(--muted);background:var(--surface-2);padding:4px 8px;border-radius:6px}
+.demo .note{margin-top:8px;font-size:14px;color:var(--dim)}
 .js .demo .ln{opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .js .demo .ln.in{opacity:1;transform:none}
-.demo .hook{font:600 1.05rem var(--body);color:var(--ink);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;margin-bottom:10px}
-.demo .txt{font-size:.95rem;line-height:1.55;color:var(--text)}
-.demo .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.demo .tags b{font:500 12px var(--mono);color:var(--muted);background:var(--surface-2);padding:4px 8px;border-radius:6px}
-.demo .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.demo .img{aspect-ratio:4/5;border-radius:12px;background:linear-gradient(160deg,#EDE7DA,#FFE8DF);position:relative;overflow:hidden}
-.demo .img::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.4s 1.2s var(--ease) forwards}
-@keyframes shine{to{transform:translateX(100%)}}
-.demo .img small{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--ink);background:rgba(255,253,248,.85);padding:4px 8px;border-radius:8px}
-.demo .meta{display:block;text-align:right;font:500 13px var(--mono);color:var(--dim);margin:0 4px 8px}
-/* картинки */
-.demo .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.who .ph{aspect-ratio:4/5;border-radius:0;overflow:hidden;margin:0 -22px 16px;background:var(--bg-2)}.who .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
-.card .cover{aspect-ratio:9/16;max-height:300px;border-radius:12px;overflow:hidden;margin-top:14px;background:var(--bg-2)}.card .cover img{width:100%;height:100%;object-fit:cover;display:block}
-.poster{position:relative;overflow:hidden}.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,25,42,.15),rgba(21,25,42,.85));z-index:0}.poster>*{position:relative;z-index:1}
-.kino .still{aspect-ratio:21/9;border-radius:var(--r);overflow:hidden;margin-top:36px;position:relative;background:#0e1120}.kino .still img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}.kino .still span{position:absolute;left:18px;bottom:16px;font:500 12px var(--mono);color:rgba(255,255,255,.75);letter-spacing:.06em;text-transform:uppercase}
-/* как приходит в Telegram */
+
+/* как работает */
+#kak{background:var(--bg-2)}
 .tgdemo{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,64px);align-items:start;margin-top:12px}
+.steps{display:grid;gap:0;margin-top:28px;max-width:560px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 16px var(--mono)}
+.step:nth-child(2) .n{background:var(--accent);color:var(--accent-ink)}
+.step h3{margin-bottom:6px;font-size:1.2rem}
+.step p{color:var(--muted);font-size:1rem;max-width:none}
+.steps-note{margin-top:20px;max-width:52ch;color:var(--muted)}
 .tgwrap{padding:18px;border-radius:22px;background:#DCE8F2;max-width:440px}
 .tgmsg{background:#fff;border-radius:14px 14px 14px 4px;padding:10px 12px;box-shadow:0 1px 1px rgba(0,0,0,.08);margin-bottom:8px;color:#1C2133}
-.tgname{font-weight:600;color:#2AABEE;font-size:13px;margin-bottom:4px}.tgtext{white-space:pre-wrap;font-size:14px;line-height:1.4}
+.tgname{font-weight:600;color:#2AABEE;font-size:14px;margin-bottom:4px}
+.tgtext{white-space:pre-wrap;font-size:16px;line-height:1.4}
+.tgtext.sm{font-size:15px}
 .tgalbum{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}.tgalbum img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}.tgalbum .tgtext{grid-column:1/-1;padding:6px 8px 4px}
 .tgme{background:#E3F6D0;border-radius:14px 14px 4px 14px;margin-left:auto;max-width:85%}
 .tgvoice{display:flex;align-items:center;gap:8px}.tgvoice i{display:block;width:120px;height:18px;background:repeating-linear-gradient(90deg,#4A8C3F 0 2px,transparent 2px 5px);border-radius:4px;opacity:.7}
-@media (max-width:900px){.tgdemo{grid-template-columns:1fr}.tgdemo .tgwrap{order:-1;max-width:none}.tgdemo .steps{margin-top:20px}}
-/* лента для кого */
-.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:36px}
-.who>div{padding:0 22px 24px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line-soft)}
-.who h3{font-size:1.15rem;margin-bottom:8px}.who p{font-size:.95rem;color:var(--muted)}
-/* как работает */
-.steps{display:grid;gap:0;margin-top:28px;max-width:520px}
-.step{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--line)}
-.step:last-child{border-bottom:1px solid var(--line)}
-.step .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 13px var(--mono)}.step h3{margin-bottom:6px;font-size:1.15rem}.step p{color:var(--muted);font-size:.95rem}
-.step:nth-child(2) .n{background:var(--accent);color:var(--accent-ink)}
-/* три листа */
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;align-items:start}
-.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
-.card{border:1px solid var(--line-soft)}.card .kind{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--ink);color:#fff;display:inline-block;margin-bottom:12px}
-.card h3{margin-bottom:8px}.card p{font-size:.95rem;color:var(--muted)}
-.tl{border-left:2px solid var(--line-soft);margin:14px 0 0 6px;display:grid;gap:10px}
-.tl div{padding-left:14px;position:relative;font-size:.9rem}.tl div::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
-.tl b{font:500 12px var(--mono);color:var(--accent-text);display:block}
-.poster{aspect-ratio:4/5;border-radius:12px;background:linear-gradient(160deg,#15192A,#3B4A8C);color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;margin-top:14px}
-.poster .h{font:700 1.5rem/1 var(--disp);letter-spacing:-.03em}.poster .s{font-size:12px;opacity:.85}
-.plan{display:grid;gap:6px;margin-top:14px}.plan div{display:grid;grid-template-columns:36px 1fr;gap:10px;font-size:.9rem;padding:8px 10px;border-radius:10px;background:var(--surface-2)}.plan b{font:500 12px var(--mono);color:var(--accent-text)}
-/* кино */
-.mlt{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start;margin-top:28px}.mlt>div{min-width:0}
-.mlt video{width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--r);background:#000;display:block;box-shadow:var(--shadow)}
-.mlt .kadry{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mlt .kadry img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}
-.mlt .shagi{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;padding:0;list-style:none}.mlt .shagi li{font-size:.85rem;padding:5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
-.mlt .golosa{display:grid;gap:8px;margin-top:16px}.mlt .golosa div{display:flex;align-items:center;gap:10px;font-size:.9rem}.mlt .golosa b{min-width:56px}.mlt audio{height:34px;flex:1;min-width:0;width:100%}
-.mlt .ii{font-size:.8rem;color:var(--dim);margin-top:8px}
-@media (max-width:860px){.mlt{grid-template-columns:1fr}}
-#prezentacii .shagi{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;padding:0;list-style:none}#prezentacii .shagi li{font-size:.85rem;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
-#prezentacii .cta{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}#prezentacii .cta .btn{white-space:normal;text-align:center}
-#prezentacii .ii{font-size:.85rem;color:var(--dim)}
-.mp{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);background:#000}
-.mp video{box-shadow:none;border-radius:0}
-.mp-big{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(21,25,42,0),rgba(21,25,42,.35));border:0;cursor:pointer;padding:0}
-.mp-big span{width:76px;height:76px;border-radius:50%;background:var(--accent);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
-.mp-big:hover span{transform:scale(1.06)}.mp-big svg{width:30px;height:30px;fill:var(--accent-ink);margin-left:4px}
-.ap{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.ap button{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent);display:grid;place-items:center;cursor:pointer;flex:none}
-.ap button svg{width:16px;height:16px;fill:var(--accent-ink)}
-.ap .tr{flex:1;height:4px;border-radius:2px;background:var(--line);position:relative;cursor:pointer}.ap .tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:var(--accent)}
-.ap time{font:500 12px var(--mono);color:var(--dim);min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
-.kino{background:var(--ink);color:#fff}.kino h2,.kino h3{color:#fff}.kino .lead{color:rgba(255,255,255,.7)}
-/* ещё в JASA — ночная витрина трёх направлений */
-.eshche{background:var(--night);color:var(--night-text);position:relative;overflow:hidden}
-.eshche::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(700px 420px at 90% 0%,var(--glow-2),transparent 62%),radial-gradient(600px 420px at 0% 100%,var(--glow-1),transparent 62%)}
-.eshche .wrap{position:relative}.eshche h2{color:var(--night-text)}.eshche .caps{color:var(--night-muted)}.eshche .lead{color:var(--night-muted)}
-.tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;margin-top:36px}
-.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:360px;padding:22px;border-radius:var(--r);background:var(--night-2);border:1px solid var(--night-line);color:var(--night-text);text-decoration:none;overflow:hidden;transition:transform .25s var(--ease),border-color .25s}
-.js .rv.in.tile:hover,.tile:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0;transition:opacity .4s,transform .6s var(--ease)}.tile:hover img{opacity:.7;transform:scale(1.03)}
-.tile::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(21,25,42,0) 22%,rgba(21,25,42,.96))}
-.tile>*{position:relative;z-index:2}
-.tile .kind{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted);margin-bottom:10px}
-.tile h3{color:var(--night-text);font-size:1.35rem;margin-bottom:8px}.tile p{color:color-mix(in srgb,var(--night-text) 82%,transparent);font-size:1rem;max-width:40ch}
-.tile .go{margin-top:14px;font-weight:600;color:var(--night-accent)}
-.tile .slides{position:absolute;left:22px;right:22px;top:12px;height:100px;z-index:0;display:block}
-.tile .slides i{position:absolute;left:50%;top:0;width:42%;aspect-ratio:16/10;border-radius:10px;background:linear-gradient(160deg,#FFFDF8,#EDE7DA);border:1px solid rgba(255,255,255,.5);box-shadow:0 20px 40px -20px rgba(0,0,0,.7);transform:translateX(-50%) rotate(var(--r)) translateX(var(--dx));overflow:hidden}
-.tile .slides i::before{content:"";position:absolute;left:12%;top:16%;width:46%;height:9%;border-radius:4px;background:#15192A}
-.tile .slides i::after{content:"";position:absolute;left:12%;right:12%;bottom:16%;height:34%;background:linear-gradient(90deg,var(--accent) 0 18%,transparent 18% 26%,#15192A 26% 44%,transparent 44% 52%,var(--accent) 52% 70%,transparent 70% 78%,#15192A 78% 96%,transparent 96%);opacity:.9;-webkit-mask:linear-gradient(180deg,transparent 0 10%,#000 10%);mask:linear-gradient(180deg,transparent 0 10%,#000 10%)}
-.tile .slides i:nth-child(1){--r:-8deg;--dx:-34%;opacity:.8}.tile .slides i:nth-child(2){--r:6deg;--dx:34%;opacity:.85}.tile .slides i:nth-child(3){--r:-1deg;--dx:0;z-index:1}
-.tile .score{position:absolute;top:18px;right:18px;z-index:1;font:700 1.1rem var(--disp);padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);display:block}
-@media (max-width:900px){.tiles{grid-template-columns:1fr}.tile{min-height:220px}}
-.kino .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start;margin-top:40px}
-.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 75%,rgba(255,255,255,.12) 0);position:relative;flex:none}
-.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--ink)}
-.ring b{position:relative;font:700 2.6rem var(--disp);letter-spacing:-.04em}.ring b small{font-size:1rem;opacity:.6;font-weight:500}
-.score{display:flex;gap:24px;align-items:center}
-.lay{display:grid;grid-template-columns:150px 1fr 30px;gap:12px;align-items:center;font-size:.95rem;margin-top:10px}
-.lay .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.lay .bar i{display:block;height:100%;background:#fff;width:var(--w)}.lay .bar i.top{background:var(--accent)}
-.lay .n{font-family:var(--mono);text-align:right}
-.zen{padding:20px 22px;border-radius:var(--r);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
-.zen .caps{color:rgba(255,255,255,.55)}.zen p{color:rgba(255,255,255,.85);font-size:.95rem;margin-top:8px}
-.agents{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.agents span{font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85)}
-/* тарифы */
-.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:40px}
-.tier{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:10px}
-.tier.hot{background:var(--accent);color:var(--accent-ink)}
-.tier{position:relative}.tier-zn{position:absolute;top:-11px;right:16px;padding:3px 11px;border-radius:999px;background:var(--ink);color:var(--surface);font:600 12px/1.4 var(--body)}.tier.hot h3,.tier.hot .price,.tier.hot .caps,.tier.hot li{color:var(--accent-ink)}
-.tier .price{font:700 2rem var(--disp);letter-spacing:-.03em;color:var(--ink)}.tier .price small{font:500 .9rem var(--body);color:var(--dim)}.tier.hot .price small{color:var(--accent-ink);opacity:.75}
-.tier ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.95rem;color:var(--muted)}.tier li::before{content:"— "}
-.tier ul{flex:1}.tier .btn{margin-top:8px;white-space:normal;text-align:center}.tier.hot .btn{background:var(--ink);color:#fff}
-/* faq */
-details{border-top:1px solid var(--line);padding:18px 0}details summary{cursor:pointer;font:600 1.1rem var(--disp);color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq{max-width:820px;margin-left:calc((100% - min(1180px, 100% - 32px)) / 2)}
-details summary::after{content:"+";color:var(--accent);font-weight:400;flex:none;font-size:1.5rem;line-height:1;width:24px;text-align:center}details[open] summary::after{content:"–"}details p{margin-top:10px;color:var(--text)}details summary:hover{color:var(--accent-text)}
+
+/* для кого */
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+.who-i{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.who-i img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%}
+.who-i div{padding:18px 20px 22px}
+.who-i h3{font-size:1.2rem;margin-bottom:8px}
+.who-i p{font-size:1rem;color:var(--muted)}
+
+/* цены */
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.tier{position:relative;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:10px}
+.tier.hot{background:var(--accent);border-color:transparent}
+.tier-zn{position:absolute;top:-12px;right:16px;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--surface);font:600 14px/1.3 var(--body)}
+.tier h3{font-size:1.4rem}
+.tier .price{font:700 2rem var(--disp);letter-spacing:-.03em;color:var(--ink)}
+.tier .price small{font:500 1rem var(--body);color:var(--dim)}
+.tier.hot h3,.tier.hot .price,.tier.hot .price small,.tier.hot .caps,.tier.hot li{color:var(--accent-ink)}
+.tier ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:1rem;color:var(--muted);flex:1}
+.tier li::before{content:"— "}
+.tier .btn{margin-top:8px}
+.tier.hot .btn{background:var(--ink);color:#fff}
+#ceny{background:var(--bg-2)}
+.hint-swipe{display:none}
+.pakety-str{margin-top:22px;color:var(--muted)}
+
+/* вопросы */
+.faq{max-width:840px}
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;font:600 1.15rem/1.3 var(--disp);color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--accent-text);font-weight:400;flex:none;font-size:1.6rem;line-height:1;width:24px;text-align:center}
+details[open] summary::after{content:"–"}
+details summary:hover{color:var(--accent-text)}
+details p{margin-top:10px;color:var(--text);font-size:1rem;max-width:none}
+details a{color:var(--accent-text);font-weight:600}
+
+/* ещё в JASA: одна карточка */
+.eshche{padding-top:0}
+.eshche-card{display:grid;gap:0;background:var(--night);color:var(--night-text);border-radius:var(--r);padding:clamp(22px,4vw,32px);max-width:840px}
+.eshche-card p{color:color-mix(in srgb,var(--night-text) 88%,transparent);max-width:none}
+.eshche-card p+p{margin-top:18px;padding-top:18px;border-top:1px solid var(--night-line)}
+.eshche-card b{color:var(--night-text)}
+.eshche-card a{color:var(--night-text);font-weight:600;text-decoration:underline;text-decoration-color:var(--night-accent);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+
 /* финал */
-.final{text-align:left;padding-top:clamp(40px,6vw,72px)}.final .box{position:relative;overflow:hidden;background:var(--night);color:var(--night-text);border-radius:26px;border:1px solid var(--night-line);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.final{padding-top:clamp(40px,6vw,72px)}
+.final .box{position:relative;overflow:hidden;background:var(--night);color:var(--night-text);border-radius:26px;border:1px solid var(--night-line);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
 .final .box::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 300px at 0% 0%,var(--glow-2),transparent 62%),radial-gradient(520px 320px at 100% 120%,var(--glow-1),transparent 62%)}
-.final .box>*{position:relative}.final h2{color:var(--night-text)}.final .lead{color:var(--night-muted)}.final .btn.quiet{background:rgba(255,255,255,.08);color:var(--night-text);border:1px solid rgba(255,255,255,.12)}.final .btn.accent{background:var(--night-accent)}
-/* лента «Картинки под вашу нишу» — примеры, а не работы клиентов */
-.niche{padding:clamp(56px,7vw,96px) 0 clamp(40px,5vw,72px)}
-.niche .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
-.niche .note{max-width:44ch;font-size:.95rem;color:var(--muted)}
-.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:32px -16px 0;padding:14px 16px 30px;scrollbar-width:thin}
-/* 19.11 дизайн 2026: у ниши своя насыщенная подложка, карточки чуть наклонены через одну, подпись — наклейка. Хаос — только в украшениях: порядок, размер и прокрутка прежние */
-.strip figure{flex:0 0 clamp(210px,19vw,262px);margin:0;scroll-snap-align:start;position:relative;padding:8px 8px 0;border-radius:22px;background:var(--c,#FF4D1F);transform:rotate(var(--r,0deg));transition:transform .3s cubic-bezier(.16,1,.3,1)}
-.strip figure:nth-child(6n+1){--c:#FF4D1F;--r:-1.2deg}.strip figure:nth-child(6n+2){--c:#7FE0C4;--r:1deg}.strip figure:nth-child(6n+3){--c:#15192A;--r:-.8deg}.strip figure:nth-child(6n+4){--c:#7FE0C4;--r:1.2deg}.strip figure:nth-child(6n+5){--c:#FF4D1F;--r:-1deg}.strip figure:nth-child(6n){--c:#15192A;--r:.8deg}
-.strip figure:hover{transform:rotate(0)}
-.strip img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:var(--bg-2)}
-.strip figcaption{position:absolute;left:2px;bottom:-14px;max-width:calc(100% - 4px);padding:7px 12px;border-radius:999px;background:var(--surface);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:700 .9rem/1.2 var(--body);color:var(--ink);transform:rotate(-3deg);overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){.strip figure{transition:none}}
-@media (max-width:900px){.strip figure{flex-basis:62%}}
-@media (min-width:1260px){.strip{margin-left:0;margin-right:calc((100vw - 1180px) / -2);padding-left:0}}
-footer{padding:32px 0 48px;border-top:1px solid var(--line-soft);font-size:.9rem;color:var(--dim)}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.sticky{display:none}.hint-swipe{display:none}.caps-m{display:none}
-.js .rv{opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease),transform .7s var(--ease)}.js .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.js .demo .ln{opacity:1;transform:none;transition:none}.demo .img::after,.demo .ask .cur{animation:none}}
-@media (max-width:900px){.hero .grid,.kino .grid,.final .box{grid-template-columns:1fr}.steps,.three{grid-template-columns:1fr}header nav{display:none}.caps-d{display:none}.caps-m{display:inline}header .btn.accent{background:transparent;color:var(--ink);border:1px solid var(--line)}header.night .btn.accent{color:var(--night-text);border-color:rgba(255,255,255,.25)}
-.who{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:28px -16px 0;padding:4px 16px 12px;scrollbar-width:none}.who::-webkit-scrollbar{display:none}.who>div{flex:0 0 72%;scroll-snap-align:start}.who .ph{aspect-ratio:1/1}
-.three{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:28px -16px 0;padding:4px 16px 12px;scrollbar-width:none;align-items:stretch}.three .tl div:nth-child(n+3){display:none}.three::-webkit-scrollbar{display:none}.three>.card{flex:0 0 84%;scroll-snap-align:start}.three .cover{max-height:220px}.three .cover img{height:220px}
-.tiers{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:28px -16px 0;padding:4px 16px 12px;scrollbar-width:none;align-items:stretch}.tiers .tier.hot{order:-1}.tiers::-webkit-scrollbar{display:none}.tiers>.tier{flex:0 0 80%;scroll-snap-align:start}
-.hint-swipe{display:block;margin-top:10px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line-soft);transition:transform .3s var(--ease),opacity .3s}.sticky .btn{flex:1}.sticky.skryt{transform:translateY(110%);opacity:0;pointer-events:none}section{padding:64px 0}.lay{grid-template-columns:110px 1fr 28px}body{padding-bottom:90px}}
+.final .box>*{position:relative}
+.final h2{color:var(--night-text)}
+.final .lead{color:var(--night-muted);margin-top:12px}
+.final .linkq{color:var(--night-text);text-decoration-color:var(--night-accent)}
+.final .stack{display:grid;gap:12px;justify-items:start}
+.final .stack .btn{width:100%}
+
+footer{padding:32px 0 48px;border-top:1px solid var(--line-soft);font-size:15px;color:var(--dim)}
+footer .wrap{display:flex;flex-direction:column;gap:12px}
+footer .gr-line{margin:0}footer .gr-line a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
+footer .fnav{display:flex;flex-wrap:wrap;gap:0 8px;color:var(--muted)}
+footer .fnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;text-decoration:none}
+footer .fnav a:hover{color:var(--ink);text-decoration:underline}
+.sticky{display:none}
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv,.js .demo .ln{opacity:1;transform:none;transition:none}.demo .ask .cur{animation:none}}
+
+@media (max-width:1200px){.hero .lead{font-size:1.1rem}}
+@media (max-width:900px){
+  .hero .grid,.final .box{grid-template-columns:1fr}
+  header nav{display:none}
+  header .wrap{gap:8px}
+  .logo .znak{height:38px}
+  header .ui-seg button{min-width:42px}
+  header .vhod{padding:10px 16px}
+  header:not(.night) .vhod{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  header.night .vhod{color:var(--night-text);border:1px solid rgba(255,255,255,.25);background:transparent}
+  section{padding:40px 0}
+  .hero{padding:32px 0 40px}
+  .hero .cta .btn.accent{width:100%}
+  .hero .cta{margin-top:22px}
+  .demo{padding:14px}
+  .demo .sheet{grid-template-columns:1fr}
+  .demo .kadr{grid-row:auto;max-height:40vh;margin-bottom:10px}
+  .tgdemo{grid-template-columns:1fr}
+  .who{grid-template-columns:1fr;gap:10px;margin-top:24px}
+  .who-i{display:grid;grid-template-columns:96px 1fr}
+  .who-i img{aspect-ratio:auto;width:96px;height:120px}
+  .who-i div{padding:14px 14px 16px}
+  .who-i h3{font-size:1.1rem;margin-bottom:4px}
+  .tiers{grid-template-columns:1fr;gap:12px;margin-top:24px}
+  .tier{padding:20px;gap:8px}
+  .tier .caps{display:none}
+  .tier ul{gap:4px}
+  .tier .btn{margin-top:4px}
+  .eshche-card{padding:20px}
+  .final .box{padding:26px 22px;gap:20px}
+  .final .stack .btn{width:100%}
+  body{padding-bottom:90px}
+  .sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 96%,transparent);border-top:1px solid var(--line-soft);transition:transform .3s var(--ease),opacity .3s}
+  .sticky .btn{flex:1}
+  .sticky.skryt{transform:translateY(110%);opacity:0;pointer-events:none}
+}
 </style>
 </head>
 <body>
-<header class="night"><div class="wrap"><a class="logo" href="#" aria-label="JASA"><img class="znak znak-s" src="/app/jasa-znak.svg" alt="" width="91" height="45"><img class="znak znak-t" src="/app/jasa-znak-temnyj.svg" alt="" width="91" height="45"></a><nav aria-label="Разделы"><a href="#kak" data-i="nav1">Как работает</a><a href="#chto" data-i="nav2">Что получаете</a><a href="#eshche" data-i="nav3">Презентации и кино</a><a href="#ceny" data-i="nav4">Цены</a></nav><span class="ui-seg" role="group" aria-label="Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="kz" title="Қазақша · аударма тексерілуде">KZ</button><button type="button" data-ui="en">EN</button></span><a class="btn accent vhod" href="https://t.me/jasa_asia_bot?start=site" style="padding:10px 20px" data-i="vhod">Войти</a></div></header>
+<header class="night"><div class="wrap"><a class="logo" href="/" aria-label="JASA"><img class="znak znak-s" src="/app/jasa-znak.svg" alt="" width="91" height="45"><img class="znak znak-t" src="/app/jasa-znak-temnyj.svg" alt="" width="91" height="45"></a><nav aria-label="Разделы"><a href="#kak" data-i="nav1">Как работает</a><a href="#komu" data-i="nav2">Для кого</a><a href="#ceny" data-i="nav3">Цены</a><a href="#faq" data-i="nav4">Вопросы</a></nav><span class="ui-seg" role="group" aria-label="Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="kz">KZ</button><button type="button" data-ui="en">EN</button></span><a class="btn accent vhod" href="https://t.me/jasa_asia_bot?start=site" data-i="vhod">Войти</a></div></header>
 
 <main>
 <section class="hero"><div class="wrap grid">
   <div>
-    <span class="caps caps-d" data-i="capsd">Казахстан · по-русски, по-казахски и по-английски · в тенге</span><span class="caps caps-m" data-i="capsm">RU · KZ · EN · в тенге</span>
-    <h1 style="margin-top:14px" data-i="h1">Пост с картинкой — <em>за минуту</em>.</h1>
-    <p class="lead" style="margin-top:18px" data-i="lead1">Скажите, что нужно, голосом или текстом. JASA напишет пост и нарисует картинку с вашим заголовком. Ещё две минуты — проверить и выложить.</p>
-    <p class="lead" style="margin-top:10px;font-size:1rem" data-i="lead2"><b>Не знаете, о чём писать?</b> Выберите дело один раз — дальше JASA подсказывает, о чём писать сегодня: три повода с датами казахстанского календаря.</p>
-    <div class="cta"><a class="btn accent vhod" href="https://t.me/jasa_asia_bot?start=site" data-i="cta1">Попробовать бесплатно</a><a class="btn quiet" href="#chto" data-i="cta2">Посмотреть примеры</a></div>
-    <p class="gr-line"><a href="https://t.me/jasa_asia" target="_blank" rel="noopener" data-i="gr">Учимся в Telegram → группа JASA</a></p>
-    <p class="trust" data-i="trust"><b>50 кредитов в подарок — хватит на 2 поста с картинкой.</b> Без входа, один раз. Цена каждого действия стоит на кнопке до запуска.</p>
+    <span class="caps" data-i="capsd">Казахстан · в тенге</span>
+    <h1 data-i="h1">Пост с картинкой — <em>за минуту</em>.</h1>
+    <p class="lead" data-i="lead1">Скажите, что нужно, голосом или текстом. JASA напишет пост и нарисует картинку с вашим заголовком.</p>
+    <div class="cta"><a class="btn accent proba" href="/app/" data-i="cta1">Попробовать бесплатно</a><a class="linkq" href="#kak" data-i="cta2">Посмотреть примеры</a></div>
+    <p class="trust" data-i="trust"><b>50 кредитов в подарок — хватит на 2 поста с картинкой.</b> Карта не нужна.</p>
   </div>
   <div class="demo" id="demo">
-    <span class="meta">пост с картинкой</span>
-    <div class="ask"><span id="typed">Пост для кофейни: новый тыквенный латте, скидка 20 % до пятницы</span><span class="cur"></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-    <div class="crew"><span>Читаю задание</span><span>Пишу текст</span><span>Рисую картинку</span><span>Проверяю пометки</span></div>
-    <div class="sheet kadr-sheet">
-      <div class="ln kadr"><img src="app/idei-kofejnya-latte-vspyshka.webp" alt="Рука со стаканом тыквенного латте у оранжевой стены; на картинке надпись «Тыквенный латте, −20 %, до пятницы»" width="800" height="993" fetchpriority="high"><small>пример · картинка JASA</small></div>
-      <div class="ln hook">Тыквенный латте вернулся. До пятницы — минус 20 %</div>
-      <div class="ln txt">Запечённая тыква, эспрессо, молоко и щепотка корицы. Сливочную пенку взбиваем прямо перед подачей. Заходите до работы — сварим, пока вы снимаете шарф.</div>
-      <div class="ln tags"><b>#алматы</b><b>#тыквенныйлатте</b></div>
-      <div class="ln txt" style="margin-top:8px;font-size:.82rem;color:var(--dim)">Пример: кофейня вымышленная. Текст и картинка созданы с помощью ИИ.</div>
+    <span class="meta" data-i="meta">пост с картинкой</span>
+    <div class="ask"><span id="typed" data-i="ask">Пост для кофейни: новый тыквенный латте, скидка 20 % до пятницы</span><span class="cur"></span><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    <div class="crew"><span data-i="kc1">Читаю задание</span><span data-i="kc2">Пишу текст</span><span data-i="kc3">Рисую картинку</span><span data-i="kc4">Проверяю пометки</span></div>
+    <div class="sheet">
+      <div class="ln kadr"><img src="app/idei-kofejnya-latte-vspyshka.webp" alt="Рука со стаканом тыквенного латте у оранжевой стены; на картинке надпись «Тыквенный латте, −20 %, до пятницы»" width="800" height="993" fetchpriority="high"><small data-i="kadrS">пример · картинка JASA</small></div>
+      <div class="ln hook" data-i="hook">Тыквенный латте вернулся. До пятницы — минус 20 %</div>
+      <div class="ln txt" data-i="txt1">Запечённая тыква, эспрессо, молоко и щепотка корицы. Сливочную пенку взбиваем прямо перед подачей. Заходите до работы — сварим, пока вы снимаете шарф.</div>
+      <div class="ln tags"><b data-i="tag1">#алматы</b><b data-i="tag2">#тыквенныйлатте</b></div>
+      <div class="ln note" data-i="demoNote">Пример: кофейня вымышленная. Текст и картинка созданы с помощью ИИ.</div>
     </div>
   </div>
 </div></section>
 
-<section class="niche" id="niche"><div class="wrap">
-  <div class="head"><div><span class="caps" data-i="nishaCaps">Для вашей ниши</span><h2 style="margin-top:12px;max-width:18ch" data-i="nishaH2">Картинки к постам — под ваш бизнес.</h2></div><p class="note" data-i="nishaNote">Так выглядят картинки, которые JASA рисует к постам. Это примеры, созданные с помощью ИИ, а не фотографии клиентов.</p></div>
-  <div class="strip" role="list"><figure><img src="img/noch/sdelano-salon-800.webp" alt="Парикмахер сушит и укладывает волосы клиентке в светлом салоне" loading="lazy" width="800" height="993"><figcaption data-i="nSalon">Парикмахерская</figcaption></figure><figure><img src="img/noch/sdelano-barber-800.webp" alt="Барбер стрижёт клиента, клиент улыбается в зеркало" loading="lazy" width="800" height="993"><figcaption data-i="nBarber">Барбершоп</figcaption></figure><figure><img src="img/noch/sdelano-fitnes-800.webp" alt="Тренер показывает приседание группе из трёх человек" loading="lazy" width="800" height="993"><figcaption data-i="nFitnes">Фитнес</figcaption></figure><figure><img src="img/noch/sdelano-manikyur-800.webp" alt="Мастер делает маникюр клиентке за столиком" loading="lazy" width="800" height="993"><figcaption data-i="nManikyur">Маникюр</figcaption></figure><figure><img src="img/noch/sdelano-cvety-800.webp" alt="Флористка вручает букет покупательнице" loading="lazy" width="800" height="993"><figcaption data-i="nCvety">Цветы</figcaption></figure><figure><img src="img/noch/sdelano-english-800.webp" alt="Преподавательница объясняет у чистой доски двум студентам" loading="lazy" width="800" height="993"><figcaption data-i="nEnglish">Курсы английского</figcaption></figure><figure><img src="img/noch/sdelano-repetitor-800.webp" alt="Репетитор объясняет взрослому ученику за столом" loading="lazy" width="800" height="993"><figcaption data-i="nRepetitor">Репетитор</figcaption></figure><figure><img src="img/noch/sdelano-mebel-800.webp" alt="Столяр шлифует дубовый стол в мастерской" loading="lazy" width="800" height="993"><figcaption data-i="nMebel">Мебель на заказ</figcaption></figure><figure><img src="img/noch/sdelano-detailing-800.webp" alt="Детейлер полирует капот тёмной машины" loading="lazy" width="800" height="993"><figcaption data-i="nDetailing">Детейлинг</figcaption></figure><figure><img src="img/noch/sdelano-kofe-800.webp" alt="Флэт уайт и яблочный пирог на столе кофейни" loading="lazy" width="800" height="993"><figcaption data-i="nKofe">Кофейня</figcaption></figure><figure><img src="img/noch/sdelano-vypechka-800.webp" alt="Баурсаки на тарелке и чайник на льняной скатерти" loading="lazy" width="800" height="993"><figcaption data-i="nVypechka">Домашняя выпечка</figcaption></figure><figure><img src="img/noch/sdelano-marketplace-800.webp" alt="Зимняя куртка, шапка и перчатки на бежевом фоне" loading="lazy" width="800" height="993"><figcaption data-i="nMarket">Магазин на маркетплейсе</figcaption></figure></div><span class="hint-swipe" aria-hidden="true">листайте →</span>
-</div></section>
-
-<section id="komu"><div class="wrap">
-  <span class="caps">Для кого</span>
-  <h2 style="margin-top:12px;max-width:18ch">Сами ведёте страницу и времени нет? Это про вас.</h2>
-  <div class="who">
-    <div><div class="ph"><img src="img/noch/kto-bloger-night-800.webp" alt="Блогер снимает себя на телефон на балконе вечером" loading="lazy" width="800" height="993"></div><h3 style="font-size:1.15rem;margin-bottom:8px">Блогер и автор</h3><p>Рилсы по кадрам: тренд → ваша тема → сценарий по секундам, кадры и обложка за вечер. Для Instagram и TikTok.</p></div>
-    <div><div class="ph"><img src="img/noch/kto-cafe-night-800.webp" alt="Владелица кофейни за стойкой вечером" loading="lazy" width="800" height="993"></div><h3 style="font-size:1.15rem;margin-bottom:8px">Малый бизнес</h3><p>Кофейня, салон, Kaspi-магазин: посты, афиши акций, карточки товара за пару минут, в вашем тоне.</p></div>
-    <div><div class="ph"><img src="img/noch/kto-smm-night-800.webp" alt="SMM-специалистка рисует контент-план в блокноте у окна кафе" loading="lazy" width="800" height="993"></div><h3 style="font-size:1.15rem;margin-bottom:8px">SMM и агентство</h3><p>Голос бренда на каждого клиента, контент-план на месяц, согласование одной кнопкой.</p></div>
-    <div><div class="ph"><img src="img/noch/kto-admin-night-800.webp" alt="Админ канала в тёмном кабинете с чашкой чая" loading="lazy" width="800" height="993"></div><h3 style="font-size:1.15rem;margin-bottom:8px">Админ Telegram-канала</h3><p>Посты и анонсы для канала, тексты рассылок, разбор «почему не зашло».</p></div>
-  </div><span class="hint-swipe" aria-hidden="true">листайте →</span>
-</div></section>
-
-<section id="kak" style="background:var(--bg-2)"><div class="wrap">
-  <span class="caps">Как это работает</span>
+<section id="kak"><div class="wrap">
+  <span class="caps" data-i="capsKak">Как это работает</span>
+  <h2 style="margin-top:12px;max-width:18ch" data-i="h2Kak">Сказали — получили — опубликовали.</h2>
   <div class="tgdemo">
     <div>
-      <h2 style="margin-top:12px;max-width:18ch">Сказали — получили — опубликовали.</h2>
       <div class="steps">
-        <div class="step rv"><span class="n">1</span><div><h3>Скажите, что нужно</h3><p>Текстом или голосом: «пост про новое меню, тёплый тон, скидка до пятницы». Можно по-казахски.</p></div></div>
-        <div class="step rv"><span class="n">2</span><div><h3>Мы пишем и рисуем</h3><p>Текст в вашем тоне, три картинки на выбор, хэштеги и время публикации. Проверяем, что не забыли пометку «Реклама», и подсказываем спорные места.</p></div></div>
-        <div class="step rv"><span class="n">3</span><div><h3>Вы правите словами и публикуете</h3><p>Сказали, что поменять, — пост переделался. Забираете текст и картинки прямо из Telegram.</p></div></div>
+        <div class="step rv"><span class="n">1</span><div><h3 data-i="st1">Скажите, что нужно</h3><p data-i="sp1">Текстом или голосом: «пост про новое меню, тёплый тон, скидка до пятницы». Можно по-казахски.</p></div></div>
+        <div class="step rv"><span class="n">2</span><div><h3 data-i="st2">Мы пишем и рисуем</h3><p data-i="sp2">Текст в вашем тоне, картинки на выбор, хэштеги и время публикации. Проверяем, что есть пометка «Реклама».</p></div></div>
+        <div class="step rv"><span class="n">3</span><div><h3 data-i="st3">Правьте словами и публикуйте</h3><p data-i="sp3">Скажите, что поменять, — текст переделается. Забираете текст и картинки прямо из Telegram.</p></div></div>
       </div>
+      <p class="steps-note" data-i="note1">Не знаете, о чём писать? JASA подскажет три темы на сегодня — с датами казахстанского календаря.</p>
     </div>
     <div class="tgwrap rv">
-      <div class="tgmsg tgme"><div class="tgvoice">🎤 <i></i><span class="small">0:09</span></div><div class="tgtext small dim">«Пост для кофейни в Алматы, тыквенный латте, скидка двадцать процентов до пятницы»</div></div>
-      <div class="tgmsg"><div class="tgname">JASA</div><div class="tgtext">В Алматы пахнет корицей. У нас — тыквенный латте
-
-Осень в Алматы пахнет корицей, и мы решили это использовать. В меню появился тыквенный латте: пюре из запечённой тыквы, эспрессо, щепотка корицы…
+      <div class="tgmsg tgme"><div class="tgvoice">🎤 <i></i><span class="tgtext sm">0:09</span></div><div class="tgtext sm" data-i="tgVoice">«Пост для кофейни в Алматы, тыквенный латте, скидка двадцать процентов до пятницы»</div></div>
+      <div class="tgmsg"><div class="tgname">JASA</div><div class="tgtext" data-i="tgBot">В Алматы пахнет корицей. У нас — тыквенный латте
 
 Реклама. Скидка 20 % до пятницы.
-<span class="dim">— создано с помощью ИИ · JASA</span></div></div>
-      <div class="tgmsg tgalbum"><img src="img/demo-latte.jpg" srcset="img/demo-latte-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="993"><img src="img/rils-cover.jpg" srcset="img/rils-cover-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="1433"><img src="img/demo-almaty.jpg" srcset="img/demo-almaty-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="800"><div class="tgtext small">Три варианта картинки к посту — выберите свой.</div></div>
+<span style="color:var(--dim)">— создано с помощью ИИ · JASA</span></div></div>
+      <div class="tgmsg tgalbum"><img src="img/demo-latte.jpg" srcset="img/demo-latte-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="993"><img src="img/rils-cover.jpg" srcset="img/rils-cover-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="1433"><img src="img/demo-almaty.jpg" srcset="img/demo-almaty-800.webp 800w" sizes="140px" alt="" loading="lazy" width="800" height="800"><div class="tgtext sm" data-i="tgAlb">Три варианта картинки к посту — выберите свой.</div></div>
     </div>
   </div>
 </div></section>
 
-
-<section id="chto"><div class="wrap">
-  <span class="caps">Что получаете</span>
-  <h2 style="margin-top:12px;max-width:20ch">Не просто картинка: текст, картинки, хэштеги и время публикации.</h2>
-  <div class="three">
-    <div class="card rv"><span class="kind">Рилс</span><h3>Хук, сценарий по секундам, кадры</h3><p>Хук в первые 2 секунды. Рилсмейкер раскладывает ролик по секундам и готовит кадры и обложку.</p>
-      <div class="cover"><img src="img/noch/rils-night-800.webp" alt="Кадр рилса: стакан кофе на подоконнике, за окном вечерние огни" loading="lazy" width="800" height="1433"></div><div class="tl"><div><b>0–2 с</b>Крупно: рука ставит стакан на подоконник, за окном жёлтые листья</div><div><b>2–8 с</b>Три ошибки новичков, субтитр по слову</div><div><b>8–15 с</b>Правильный вариант, спокойный голос</div><div><b>15–20 с</b>Призыв: «сохрани и приходи»</div></div></div>
-    <div class="card rv"><span class="kind">Афиша</span><h3>Три варианта композиции и все форматы</h3><p>Заголовок, вторая строка, детали события и три подхода к оформлению: 1:1, 4:5, 9:16 и 16:9 одним запросом.</p>
-      <div class="poster"><img src="img/noch/afisha-night-800.webp" alt="" loading="lazy" width="800" height="993"><div class="h">Гончарный мастер-класс</div><div><div class="s">суббота · 15:00 · Астана (пример)</div><div class="s" style="opacity:.6">12 000 ₸ · запись в Telegram</div></div></div></div>
-    <div class="card rv"><span class="kind">План на неделю</span><h3>Темы, форматы и даты под вашу цель</h3><p>Планировщик чередует форматы, учитывает праздники Казахстана и события вашего бизнеса. Кнопка «сделать все» запускает конвейер.</p>
-      <div class="plan"><div><b>Пн</b>пост · новая коллекция, хук про первый снег</div><div><b>Ср</b>рилс · «распаковка» заказа с Kaspi</div><div><b>Пт</b>карусель · 5 вопросов о размерах</div><div><b>Сб</b>сторис · опрос «что показать дальше»</div></div></div>
-  </div><span class="hint-swipe" aria-hidden="true">листайте →</span>
-</div></section>
-
-
-
-<section class="eshche" id="eshche"><div class="wrap">
-  <span class="caps">Ещё в JASA</span>
-  <h2 style="margin-top:12px;max-width:20ch">Презентация к защите, мультик к уроку, разбор сценария.</h2>
-  <p class="lead" style="margin-top:14px;max-width:60ch">Те же принципы: говорите своими словами, цена видна до запуска, ничего не меняется без вашего «да».</p>
-  <div class="tiles">
-    <a class="tile rv" href="/prezentaciya/"><span class="slides" aria-hidden="true"><i></i><i></i><i></i></span><span class="kind">Презентации</span><h3>Четыре вопроса — и презентация у вас</h3><p>Слайды с графиками, речь с таймингом, ответы на вопросы комиссии или инвестора. PDF для показа и PPTX, чтобы править. По-русски и қазақша.</p><span class="go">Ответить на четыре вопроса →</span></a>
-    <a class="tile rv" href="https://t.me/jasa_asia_bot?start=multiki"><img src="img/multiki/multik-sultan-govorit-poster.jpg" alt="" loading="lazy" width="854" height="480"><span class="kind">Мультики к уроку</span><h3>Тема урока — обучающий мультик</h3><p>Сценарий по КСП, герои, голоса, стоп-кадры и ролики. Сейчас по заявке.</p><span class="go">Оставить заявку →</span></a>
-    <a class="tile rv" href="/app/#/scenariy"><img src="img/kino-led.jpg" srcset="img/kino-led-800.webp 800w, img/kino-led-1600.webp 1600w" sizes="(max-width:900px) 100vw, 30vw" alt="" loading="lazy" width="1600" height="893"><span class="score">7.5<small style="font-size:.7em;opacity:.7">/10</small></span><span class="kind">Кино · разбор сценария</span><h3>За 5–10 минут — сильные и слабые места</h3><p>Команда редакторов читает по слоям, каждая цитата проверяется по тексту. Цена видна до запуска.</p><span class="go">Загрузить сценарий →</span></a>
+<section id="komu" style="background:var(--bg)"><div class="wrap">
+  <span class="caps" data-i="capsKomu">Для кого</span>
+  <h2 style="margin-top:12px;max-width:18ch" data-i="h2Komu">Сами ведёте страницу и времени нет? Это про вас.</h2>
+  <div class="who">
+    <div class="who-i"><img src="img/noch/kto-bloger-night-800.webp" alt="Блогер снимает себя на телефон на балконе вечером" loading="lazy" width="800" height="993"><div><h3 data-i="kh1">Блогер и автор</h3><p data-i="kp1">Короткое видео по готовому плану: идея, сценарий по секундам, обложка — за вечер. Для Instagram и TikTok.</p></div></div>
+    <div class="who-i"><img src="img/noch/kto-cafe-night-800.webp" alt="Владелица кофейни за стойкой вечером" loading="lazy" width="800" height="993"><div><h3 data-i="kh2">Малый бизнес</h3><p data-i="kp2">Кофейня, салон, магазин на Kaspi: посты, объявления об акциях, описания товаров — за пару минут, в вашем тоне.</p></div></div>
+    <div class="who-i"><img src="img/noch/kto-smm-night-800.webp" alt="SMM-специалистка рисует контент-план в блокноте у окна кафе" loading="lazy" width="800" height="993"><div><h3 data-i="kh3">SMM и агентство</h3><p data-i="kp3">Голос бренда для каждого клиента, план постов на месяц, согласование одной кнопкой.</p></div></div>
+    <div class="who-i"><img src="img/noch/kto-admin-night-800.webp" alt="Админ канала в тёмном кабинете с чашкой чая" loading="lazy" width="800" height="993"><div><h3 data-i="kh4">Админ Telegram-канала</h3><p data-i="kp4">Посты и анонсы для канала, тексты рассылок, разбор того, почему пост не зашёл.</p></div></div>
   </div>
 </div></section>
 
 <section id="ceny"><div class="wrap">
-  <span class="caps">Цены</span>
-  <h2 style="margin-top:12px;max-width:18ch">Платите за то, что делаете.</h2>
-  <p class="lead" style="margin-top:14px">Пакет «Старт» — 26 постов с картинкой за 5 990 ₸. Кофейне на месяц нужно двенадцать постов, две афиши и планы на каждую неделю — «Старта» хватит, и ещё останется. Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi из кабинета, автосписаний нет. <a href="/app/#/tarify" style="color:var(--accent-text);font-weight:600">Посчитать свой месяц →</a></p>
+  <span class="caps" data-i="capsCeny">Цены</span>
+  <h2 style="margin-top:12px;max-width:18ch" data-i="h2Ceny">Платите за то, что делаете.</h2>
+  <p class="lead" style="margin-top:14px" data-i="leadCeny">Пакет «Старт» — 26 постов с картинкой за 5 990 ₸. Кофейне на месяц нужно двенадцать постов, две афиши и планы на каждую неделю — «Старта» хватит, и ещё останется. Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi из кабинета, автосписаний нет. <a href="/app/#/tarify" style="color:var(--accent-text);font-weight:600">Посчитать свой месяц →</a></p>
   <div class="tiers">
-    <div class="tier rv"><span class="caps">Попробовать</span><h3>Бесплатно</h3><div class="price">0 ₸</div><ul><li>50 кредитов в подарок — хватит на 2 поста с картинкой</li><li>один раз, без входа и без пополнения</li><li>после входа через Telegram: ещё 42 кредита — около 2 постов</li></ul><a class="btn quiet" href="/app/">Попробовать бесплатно</a></div>
-    <div class="tier rv"><span class="caps">Для начала</span><h3>Старт</h3><div class="price">5 990 ₸<small> разово</small></div><ul><li>26 постов с картинкой</li><li>или 1 мультик для Instagram на 15 секунд</li><li>или 9 видео по 5 секунд в 480p, или 1 — в 1080p</li><li>внутри: 550 кредитов, не сгорают</li></ul><a class="btn quiet" href="/app/#/tarify">Выбрать</a></div>
-    <div class="tier hot rv"><span class="tier-zn">Популярный</span><span class="caps">Кафе, салон, магазин</span><h3>Бизнес</h3><div class="price">10 990 ₸<small> разово</small></div><ul><li>52 поста с картинкой</li><li>или 2 мультика для Instagram на 15 секунд</li><li>или 18 видео по 5 секунд в 480p, или 3 — в 1080p</li><li>внутри: 1 100 кредитов, не сгорают</li></ul><a class="btn" href="/app/#/tarify">Выбрать</a></div>
-    <div class="tier rv"><span class="caps">SMM, ведёте клиентов</span><h3>Про</h3><div class="price">24 990 ₸<small> разово</small></div><ul><li>123 поста с картинкой</li><li>или 6 мультиков для Instagram на 15 секунд</li><li>или 44 видео по 5 секунд в 480p, или 8 — в 1080p</li><li>до 10 брендов клиентов</li><li>внутри: 2 600 кредитов, не сгорают</li></ul><a class="btn quiet" href="/app/#/tarify">Выбрать</a></div>
-  </div><span class="hint-swipe" aria-hidden="true">листайте →</span>
-  <p class="pakety-str" style="margin-top:22px;color:var(--muted)">Агентствам: 10 000 кредитов — 89 990 ₸. Это 476 постов с картинкой.</p>
+    <div class="tier rv"><span class="caps">Попробовать</span><h3>Бесплатно</h3><div class="price">0 ₸</div><ul><li>50 кредитов в подарок — хватит на 2 поста с картинкой</li><li>один раз, без входа и без пополнения</li><li>после входа через Telegram: ещё 42 кредита — около 2 постов</li></ul><a class="btn quiet proba" href="/app/" data-i="cta1">Попробовать бесплатно</a></div>
+    <div class="tier rv"><span class="caps">Для начала</span><h3>Старт</h3><div class="price">5 990 ₸<small> разово</small></div><ul><li>26 постов с картинкой</li><li>или 1 мультик для Instagram на 15 секунд</li><li>или 9 видео по 5 секунд в 480p, или 1 — в 1080p</li><li>внутри: 550 кредитов, не сгорают</li></ul><a class="btn quiet" href="/app/#/tarify" data-i="choose">Выбрать</a></div>
+    <div class="tier hot rv"><span class="tier-zn">Популярный</span><span class="caps">Кафе, салон, магазин</span><h3>Бизнес</h3><div class="price">10 990 ₸<small> разово</small></div><ul><li>52 поста с картинкой</li><li>или 2 мультика для Instagram на 15 секунд</li><li>или 18 видео по 5 секунд в 480p, или 3 — в 1080p</li><li>внутри: 1 100 кредитов, не сгорают</li></ul><a class="btn" href="/app/#/tarify" data-i="choose">Выбрать</a></div>
+    <div class="tier rv"><span class="caps">SMM, ведёте клиентов</span><h3>Про</h3><div class="price">24 990 ₸<small> разово</small></div><ul><li>123 поста с картинкой</li><li>или 6 мультиков для Instagram на 15 секунд</li><li>или 44 видео по 5 секунд в 480p, или 8 — в 1080p</li><li>до 10 брендов клиентов</li><li>внутри: 2 600 кредитов, не сгорают</li></ul><a class="btn quiet" href="/app/#/tarify" data-i="choose">Выбрать</a></div>
+  </div><span class="hint-swipe" aria-hidden="true"></span>
+  <p class="pakety-str" style="margin-top:22px;color:var(--muted)" data-i="agency">Агентствам: 10 000 кредитов — 89 990 ₸. Это 476 постов с картинкой.</p>
 </div></section>
 
-<section style="background:var(--bg-2)"><div class="wrap faq">
-  <span class="caps">Вопросы</span>
-  <h2 style="margin:12px 0 28px">Что спрашивают первыми.</h2>
-  <details><summary>Чем это лучше обычного чата с ИИ или конструктора картинок?</summary><p>Цены в тенге, казахский язык, голос вашего бренда, пометка «Реклама» и маркировка ИИ в каждой публикации. И не картинка, а готовый пост целиком: первая строка, текст, картинка с вашим заголовком, хэштеги.</p></details>
-  <details><summary>По-казахски правда работает?</summary><p>Тексты по-русски, по-казахски и по-английски, меню на русском. Казахские тексты помечаем «вычитать носителем» и честно говорим, что ИИ на казахском пока слабее.</p></details>
-  <details><summary>Кому принадлежит то, что сделано?</summary><p>Результат вы используете в своих публикациях и рекламе; права на ваши исходные материалы остаются у вас. Контент, созданный с помощью ИИ, мы маркируем, как требует закон Республики Казахстан об искусственном интеллекте. Точные условия прав — в оферте перед первой волной.</p></details>
-  <details><summary>Как платить?</summary><p>В кабинете выставляете счёт на пакет кредитов и оплачиваете его в Kaspi; кредиты зачисляются после подтверждения, обычно в течение часа. Пакеты не сгорают, автосписаний нет.</p></details>
-  <details><summary>Когда можно начать?</summary><p>Первая волна — с ноября 2026, первым 30 заявкам. Напишите в Telegram: включим вас в неё и расскажем условия. Карта не нужна.</p></details>
+<section id="faq"><div class="wrap"><div class="faq">
+  <span class="caps" data-i="capsFaq">Вопросы</span>
+  <h2 style="margin:12px 0 28px" data-i="h2Faq">Что спрашивают первыми.</h2>
+  <details><summary data-i="q1">Чем это лучше обычного чата с ИИ?</summary><p data-i="a1">Вы получаете готовый пост целиком: первую строку, текст, картинку с вашим заголовком и хэштеги. Цены в тенге, есть казахский язык.</p></details>
+  <details><summary data-i="q2">По-казахски правда работает?</summary><p data-i="a2">Да. Меню и тексты — по-русски, по-казахски и по-английски. Заметили ошибку — напишите нам, исправим.</p></details>
+  <details><summary data-i="q3">Кому принадлежит результат?</summary><p data-i="a3">Вы используете его в своих публикациях и рекламе, а ваши исходные материалы остаются вашими. Тексты и картинки, созданные ИИ, мы помечаем, как требует закон Казахстана.</p></details>
+  <details><summary data-i="q4">Как платить?</summary><p data-i="a4">Нажмите «Купить», переведите нужную сумму в Kaspi по реквизитам. Кредиты приходят после проверки перевода. Пакеты не сгорают, автосписаний нет.</p></details>
+</div></div></section>
+
+<section class="eshche" style="padding-top:0"><div class="wrap">
+  <div class="eshche-card">
+    <p><b data-i="escT1">Презентация к защите.</b> <span data-i="esc1">Ответьте на четыре вопроса — получите файл PowerPoint, который можно править, и PDF для показа.</span> <a href="/prezentaciya/" data-i="escL1">Открыть →</a></p>
+    <p><b data-i="escT2">Разбор сценария для кино.</b> <span data-i="esc2">Редакторы покажут сильные и слабые места текста.</span> <a href="/app/#/scenariy" data-i="escL2">Загрузить сценарий →</a></p>
+  </div>
 </div></section>
 
 <section class="final"><div class="wrap"><div class="box">
-  <div><h2>Скажите, что нужно. Остальное сделаем мы.</h2><p class="lead" style="margin-top:12px">Первая волна — с ноября 2026, первым 30 заявкам. Карта не нужна. Будем рады отзыву.</p></div>
-  <div style="display:grid;gap:10px"><a class="btn accent vhod" href="https://t.me/jasa_asia_bot?start=site">Начать бесплатно</a><a class="btn quiet" href="https://t.me/jasahq">Новости JASA</a></div>
+  <div><h2 data-i="finH">Скажите, что нужно. Остальное сделаем мы.</h2><p class="lead" data-i="finP">Первые два поста с картинкой — бесплатно. Карта не нужна.</p></div>
+  <div class="stack"><a class="btn accent proba" href="/app/" data-i="finBtn">Начать бесплатно</a><a class="linkq tgl" href="https://t.me/jasa_asia_bot?start=site" data-i="finTg">Открыть в Telegram</a></div>
 </div></div></section>
-
 </main>
-<footer><div class="wrap"><span>© 2026 JASA — платформа ТОО «Digital Taurus Asia», БИН 221240018919 · Республика Казахстан, г. Алматы, ул. Масанчи, 23/8 · <a href="mailto:support@jasa.asia">support@jasa.asia</a> · <a href="https://t.me/jasa_asia_bot">@jasa_asia_bot</a> · <a href="/privacy/">Политика данных</a> · <a href="/ai/">Маркировка ИИ</a> · <a href="/obnovleniya/">Что нового</a></span><span>«Жаса» по-казахски — «создай». Контент с ИИ маркируется в тексте и в файлах — Закон РК № 230-VIII «Об искусственном интеллекте», ст. 21. Условия использования — скоро.</span></div></footer>
-<div class="sticky"><a class="btn accent vhod" href="https://t.me/jasa_asia_bot?start=site" data-i="cta1">Попробовать бесплатно</a></div>
+
+<footer><div class="wrap">
+  <span data-i="ftrCopy">© 2026 JASA — платформа ТОО «Digital Taurus Asia», БИН 221240018919 · Республика Казахстан, г. Алматы, ул. Масанчи, 23/8 · <a href="mailto:support@jasa.asia">support@jasa.asia</a> · <a href="https://t.me/jasa_asia_bot">@jasa_asia_bot</a></span>
+  <p class="gr-line"><a href="https://t.me/jasa_asia" target="_blank" rel="noopener" data-i="gr">Учимся в Telegram → группа JASA</a></p>
+  <nav class="fnav" aria-label="Ссылки">
+    <a href="/privacy/" data-i="ftrPriv">Политика данных</a>
+    <a href="/ai/" data-i="ftrAi">Маркировка ИИ</a>
+    <a href="/obnovleniya/" data-i="ftrNew">Что нового</a>
+  </nav>
+  <span data-i="ftrLegal">«Жаса» по-казахски — «создай». Контент с ИИ маркируется в тексте и в файлах — Закон РК № 230-VIII «Об искусственном интеллекте», ст.&nbsp;21.</span>
+</div></footer>
+<div class="sticky"><a class="btn accent proba" href="/app/" data-i="cta1">Попробовать бесплатно</a></div>
 
 <script>
 (function(){
   document.documentElement.classList.add('js');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px',threshold:0}):null;
-  if(!('IntersectionObserver' in window))document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
-  if(io)document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-  const hd=document.querySelector('header'),hero=document.querySelector('.hero');if(hd&&hero&&'IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(e=>hd.classList.toggle('night',e.isIntersecting)),{rootMargin:'-64px 0px 0px 0px',threshold:0}).observe(hero);}else if(hd){hd.classList.add('night')}
-  const q='Пост для кофейни: новый тыквенный латте, скидка 20 % до пятницы';
-  const t=document.getElementById('typed'),crew=[...document.querySelectorAll('.demo .crew span')],lines=[...document.querySelectorAll('.demo .ln')];
-  if(reduce){t.textContent=q;crew.forEach(c=>c.classList.add('on'));lines.forEach(l=>l.classList.add('in'));return}
-  t.textContent='';let i=0;const type=()=>{if(i<=q.length){t.textContent=q.slice(0,i++);setTimeout(type,16)}else{crew.forEach((c,k)=>setTimeout(()=>c.classList.add('on'),200+k*300));lines.forEach((l,k)=>setTimeout(()=>l.classList.add('in'),1200+k*350))}};
-  setTimeout(type,300);
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -5% 0px',threshold:0});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+  }else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}
+  var hd=document.querySelector('header'),hero=document.querySelector('.hero');
+  if(hd&&hero&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){hd.classList.toggle('night',e.isIntersecting)})},{rootMargin:'-64px 0px 0px 0px',threshold:0}).observe(hero)}else if(hd){hd.classList.add('night')}
+  /* демо: текст запроса берётся уже на нужном языке (скрипт языка выполняется раньше таймера) */
+  var t=document.getElementById('typed'),crew=[].slice.call(document.querySelectorAll('.demo .crew span')),lines=[].slice.call(document.querySelectorAll('.demo .ln'));
+  if(reduce){crew.forEach(function(c){c.classList.add('on')});lines.forEach(function(l){l.classList.add('in')});return}
+  setTimeout(function(){
+    var q=t.textContent,i=0;t.textContent='';
+    (function type(){if(i<=q.length){t.textContent=q.slice(0,i++);setTimeout(type,16)}else{crew.forEach(function(c,k){setTimeout(function(){c.classList.add('on')},200+k*300)});lines.forEach(function(l,k){setTimeout(function(){l.classList.add('in')},1200+k*350)})}})();
+  },300);
 })();
 </script>
 <script>
-/* Вход: на компьютере — личный кабинет на сайте, на телефоне — приложение JASA в Telegram. */
+/* Вход: на телефоне кнопка «Войти» ведёт в приложение JASA в Telegram, на компьютере — в кабинет на сайте.
+   «Попробовать» (класс proba) всегда ведёт в /app/ — гость пробует без входа. Партнёрский код ?ref=… сохраняем в localStorage. */
 (function(){
   var ua=navigator.userAgent, phone=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820);
-  // партнёрская ссылка jasa.asia/?ref=код: код запоминаем (кабинет на этом же домене закрепит после входа) и передаём в Telegram
   var ref=null;try{ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);if(ref)localStorage.setItem('jasa:ref',ref);else ref=localStorage.getItem('jasa:ref');}catch(e){}
-  var href=phone?'https://t.me/jasa_asia_bot?startapp='+(ref?'ref_'+ref:'site'):'/app/#/kabinet';
-  document.querySelectorAll('a.vhod').forEach(function(a){a.href=href;if(!phone){a.removeAttribute('target')}});
+  var tg='https://t.me/jasa_asia_bot?startapp='+(ref?'ref_'+ref:'site');
+  document.querySelectorAll('a.vhod').forEach(function(a){a.href=phone?tg:'/app/#/kabinet'});
+  document.querySelectorAll('a.tgl').forEach(function(a){a.href=tg});
 })();
 </script>
 <script>
-/* Телефон: липкая «Войти в JASA» прячется, когда видна кнопка в hero или финальный блок — не дублирует их. */
+/* Телефон: липкая кнопка прячется, когда видна кнопка в первом экране, в ценах или в финальном блоке. */
 (function(){
   var st=document.querySelector('.sticky');if(!st)return;
   var cel=['.hero .cta','.final','#ceny .tiers'].map(function(q){return document.querySelector(q)}).filter(Boolean),zhdu=false;
@@ -385,41 +370,86 @@ footer{padding:32px 0 48px;border-top:1px solid var(--line-soft);font-size:.9rem
   function pozzhe(){if(!zhdu){zhdu=true;requestAnimationFrame(proverit)}}
   addEventListener('scroll',pozzhe,{passive:true});addEventListener('resize',pozzhe);addEventListener('load',proverit);proverit();
 })();
-/* Мультики: свой плеер — постер и большая ▶, системные controls только после нажатия; голоса — круглая ▶ и полоса. */
-(function(){
-  document.querySelectorAll('.mp').forEach(function(w){var v=w.querySelector('video'),b=w.querySelector('.mp-big');
-    b.addEventListener('click',function(){b.remove();v.controls=true;v.play().catch(function(){})})});
-  var PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-  var all=[].slice.call(document.querySelectorAll('.ap audio'));
-  function mmss(t){t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-  document.querySelectorAll('.ap').forEach(function(w){var a=w.querySelector('audio'),b=w.querySelector('button'),i=w.querySelector('.tr i'),tm=w.querySelector('time'),tr=w.querySelector('.tr');
-    b.addEventListener('click',function(){if(a.paused){all.forEach(function(o){if(o!==a)o.pause()});a.play().catch(function(){})}else a.pause()});
-    a.addEventListener('play',function(){b.innerHTML=PAUSE;b.setAttribute('aria-label','Пауза')});
-    a.addEventListener('pause',function(){b.innerHTML=PLAY;b.setAttribute('aria-label','Послушать')});
-    a.addEventListener('timeupdate',function(){if(a.duration){i.style.width=(a.currentTime/a.duration*100)+'%'}tm.textContent=mmss(a.currentTime)});
-    a.addEventListener('loadedmetadata',function(){tm.textContent=mmss(a.duration)});
-    a.addEventListener('ended',function(){i.style.width='0';tm.textContent=mmss(a.duration)});
-    tr.addEventListener('click',function(e){if(!a.duration)return;var r=tr.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*a.duration;if(a.paused)a.play().catch(function(){})});
-  });
-})();
 </script>
 <script>
-/* 11.11 · язык первого экрана: RU · KZ · EN. Выбор общий с кабинетом (localStorage jasa:ui), по умолчанию — язык устройства.
-   Переводится первый экран и меню; остальная страница пока на русском. Казахский проверяется носителем. */
+/* 11.11 · язык страницы: RU · KZ · EN. Выбор общий с кабинетом (localStorage jasa:ui), по умолчанию — язык устройства. */
 (function(){
   var T={
-    nav1:['Қалай жұмыс істейді','How it works'],nav2:['Не аласыз','What you get'],nav3:['Презентациялар мен кино','Presentations and film'],nav4:['Бағалар','Prices'],vhod:['Кіру','Sign in'],
-    capsd:['Қазақстан · орысша, қазақша және ағылшынша · теңгемен','Kazakhstan · Russian, Kazakh and English · in tenge'],capsm:['RU · KZ · EN · теңгемен','RU · KZ · EN · in tenge'],
-    h1:['Суретті пост\u00a0— <em>бір\u00a0минутта</em>.','A post with an image\u00a0— <em>in\u00a0a\u00a0minute</em>.'],
-    lead1:['Не керек екенін дауыспен немесе мәтінмен айтыңыз. JASA пост жазып, тақырыбыңызбен сурет салады. Тағы екі минут — тексеріп, жариялау.','Say what you need, by voice or text. JASA writes the post and draws an image with your headline. Two more minutes to check it and post.'],
-    lead2:['<b>Не туралы жазарыңызды білмейсіз бе?</b> Ісіңізді бір рет таңдаңыз — JASA бүгін не туралы жазуды айтып отырады: қазақстандық күнтізбе күндерімен үш себеп.','<b>Not sure what to post?</b> Pick your business once — JASA then suggests what to post today: three reasons with Kazakhstan calendar dates.'],
-    cta1:['Тегін байқап көру','Try for free'],cta2:['Мысалдарды қарау','See examples'],gr:['Telegram-да оқимыз → JASA тобы','Learn on Telegram → JASA group'],
-    trust:['<b>Сыйға 50 кредит — суретті 2 постқа жетеді.</b> Кірусіз, бір рет. Әр әрекеттің бағасы іске қосқанға дейін түймеде тұрады.','<b>50 credits as a gift — enough for 2 posts with images.</b> No sign-in, one time. The price of every action is on its button before you run it.'],
-    nishaCaps:['Сіздің салаңызға','For your niche'],nishaH2:['Посттарға суреттер — сіздің бизнесіңізге.','Images for posts — for your business.'],
-    nishaNote:['JASA посттарға салатын суреттер осындай. Бұл — ЖИ көмегімен жасалған мысалдар, клиенттердің фотосы емес.','This is what the images JASA makes for posts look like. These are AI-made examples, not client photos.'],
-    nSalon:['Шаштараз','Hair salon'],nBarber:['Барбершоп','Barbershop'],nFitnes:['Фитнес','Fitness'],nManikyur:['Маникюр','Manicure'],nCvety:['Гүлдер','Flowers'],nEnglish:['Ағылшын тілі курстары','English courses'],
-    nRepetitor:['Репетитор','Tutor'],nMebel:['Тапсырысқа жиһаз','Custom furniture'],nDetailing:['Детейлинг','Car detailing'],nKofe:['Кофехана','Coffee shop'],nVypechka:['Үй пісірмесі','Home baking'],nMarket:['Маркетплейстегі дүкен','Marketplace shop']
+    nav1:['Қалай жұмыс істейді','How it works'],nav2:['Кімге арналған','Who it is for'],nav3:['Бағалар','Prices'],nav4:['Сұрақтар','Questions'],vhod:['Кіру','Sign in'],
+    capsd:['Қазақстан · теңгемен','Kazakhstan · in tenge'],
+    h1:['Суреті бар пост — <em>бір минутта</em>.','A post with a picture — <em>in a minute</em>.'],
+    lead1:['Не керек екенін дауыспен немесе мәтінмен айтыңыз. JASA пост жазып, сіздің тақырыбыңызбен сурет салады.','Say what you need, by voice or by text. JASA writes the post and draws a picture with your headline.'],
+    gr:['Telegram-да үйренеміз → JASA тобы','Learn on Telegram → JASA group'],
+    cta1:['Тегін байқап көру','Try for free'],cta2:['Мысалдарды қарау','See examples'],
+    trust:['<b>Сыйға 50 кредит — суреті бар 2 постқа жетеді.</b> Карта керек емес.','<b>50 credits as a gift — enough for 2 posts with a picture.</b> No card needed.'],
+    meta:['суреті бар пост','post with a picture'],
+    ask:['Кофейня үшін пост: жаңа асқабақ латте, жұмаға дейін 20 % жеңілдік','Post for a coffee shop: new pumpkin latte, 20% off until Friday'],
+    kc1:['Тапсырманы оқимын','Reading the task'],kc2:['Мәтін жазамын','Writing the text'],kc3:['Сурет салып жатырмын','Drawing the picture'],kc4:['Белгілерді тексеремін','Checking the labels'],
+    kadrS:['мысал · JASA суреті','example · JASA picture'],
+    hook:['Асқабақ латте қайта оралды. Жұмаға дейін — 20 % арзан','Pumpkin latte is back. 20% off until Friday'],
+    txt1:['Пісірілген асқабақ, эспрессо, сүт және бір шымшым корица. Кремді көбікті тапсырыс бергенде сабаймыз. Жұмысқа дейін кіріңіз — шарфыңызды шешкенше дайындаймыз.','Baked pumpkin, espresso, milk and a pinch of cinnamon. We whip the cream right before serving. Drop in before work: we will make it while you take off your scarf.'],
+    tag1:['#алматы','#almaty'],tag2:['#асқабақлатте','#pumpkinlatte'],
+    demoNote:['Мысал: кофейня ойдан шығарылған. Мәтін мен сурет ЖИ көмегімен жасалған.','Example: the coffee shop is made up. The text and the picture were made with AI.'],
+    capsKak:['Қалай жұмыс істейді','How it works'],h2Kak:['Айттыңыз — алдыңыз — жарияладыңыз.','You say it — you get it — you publish it.'],
+    st1:['Не керек екенін айтыңыз','Say what you need'],sp1:['Мәтінмен немесе дауыспен: «жаңа мәзір туралы пост, жылы үн, жұмаға дейін жеңілдік». Қазақша да болады.','By text or voice: “a post about the new menu, a warm tone, a discount until Friday”. Kazakh works too.'],
+    st2:['Мәтін жазамыз және сурет саламыз','We write and draw'],sp2:['Мәтін сіздің үніңізде, суреттерді өзіңіз таңдайсыз, хэштегтер мен жариялау уақытын да ұсынамыз. «Жарнама» белгісі бар-жоғын тексереміз.','The text in your voice, pictures to choose from, hashtags and the best time to post. We check that the “Ad” label is there.'],
+    st3:['Сөзбен түзетіп, жариялаңыз','Fix it with words, then publish'],sp3:['Нені өзгерту керегін айтыңыз — мәтін қайта жасалады. Мәтін мен суретті Telegram-нан бірден аласыз.','Tell us what to change and the text is rewritten. Take the text and the pictures straight from Telegram.'],
+    note1:['Не туралы жазарыңызды білмейсіз бе? JASA бүгінге үш тақырып ұсынады — қазақстандық күнтізбе күндерімен.','Not sure what to write about? JASA suggests three topics for today, with Kazakhstan calendar dates.'],
+    tgVoice:['«Алматыдағы кофейняға пост, асқабақ латте, жұмаға дейін жиырма пайыз жеңілдік»','“Post for a coffee shop in Almaty, pumpkin latte, twenty percent off until Friday”'],
+    tgBot:['Алматыда корица иісі шығады. Бізде — асқабақ латте\n\nЖарнама. Жұмаға дейін 20 % жеңілдік.\n<span style="color:var(--dim)">— ЖИ көмегімен жасалған · JASA</span>','Almaty smells of cinnamon. Ours is the pumpkin latte\n\nAd. 20% off until Friday.\n<span style="color:var(--dim)">— made with AI · JASA</span>'],
+    tgAlb:['Постқа үш түрлі сурет — өзіңізге ұнағанын таңдаңыз.','Three picture options for the post — pick your favourite.'],
+    capsKomu:['Кімге арналған','Who it is for'],h2Komu:['Парақшаңызды өзіңіз жүргізесіз бе, уақыт жетпей ме? Бұл сізге арналған.','You run your page yourself and have no time? This is for you.'],
+    kh1:['Блогер және автор','Blogger and author'],kp1:['Қысқа видео дайын жоспар бойынша: идея, секундтап жазылған сценарий, мұқаба — бір кеште. Instagram және TikTok үшін.','A short video from a ready plan: idea, a second-by-second script, a cover, in one evening. For Instagram and TikTok.'],
+    kh2:['Шағын бизнес','Small business'],kp2:['Кофейня, салон, Kaspi дүкені: посттар, акция туралы хабарлар, тауар сипаттамалары — бірнеше минутта, сіздің үніңізде.','A coffee shop, a salon, a Kaspi shop: posts, promo announcements, product descriptions. In minutes, in your voice.'],
+    kh3:['SMM және агенттік','SMM and agency'],kp3:['Әр клиентке арналған бренд үні, айға посттар жоспары, бір түймемен бекіту.','A brand voice for every client, a month of posts planned, approval with one button.'],
+    kh4:['Telegram-арна әкімшісі','Telegram channel admin'],kp4:['Арнаға посттар мен анонстар, хабар мәтіндері, пост неге көп оқылмағанын талдау.','Posts and announcements for the channel, mailing texts, a look at why a post did not land.'],
+    capsCeny:['Бағалар','Prices'],h2Ceny:['Істеген ісіңізге төлейсіз.','You pay for what you make.'],
+    leadCeny:['«Старт» пакеті — 5 990 ₸-ге суреті бар 26 пост. Кофейняға бір айға он екі пост, екі афиша және апта сайынғы жоспарлар керек — «Старт» соған жетеді және тағы қалады. Пакеттер бір реттік, кредиттер жойылмайды. Kaspi арқылы аударым, ақша автоматты түрде алынбайды. <a href="/app/#/tarify" style="color:var(--accent-text);font-weight:600">Өз айыңызды есептеңіз →</a>','“Start” package: 26 posts with a picture for 5,990 ₸. A coffee shop has enough “Start” for a month and some left over. Packages are one-time, credits do not expire. Pay by transfer via Kaspi, no auto-charges. <a href="/app/#/tarify" style="color:var(--accent-text);font-weight:600">Calculate your month →</a>'],
+    t0cap:['Байқап көру','Try it'],t0h:['Тегін','Free'],t0l1:['Сыйға 50 кредит — суреті бар 2 пост','50 credits as a gift — 2 posts with a picture'],t0l2:['Карта керек емес','No card needed'],t0l3:['Telegram арқылы кірсеңіз — тағы 42 кредит','After signing in with Telegram — 42 more credits'],
+    once:[' бір реттік',' one-time'],choose:['Таңдау','Choose'],
+    t1cap:['Бастау үшін','To get started'],t1l1:['суреті бар 26 пост','26 posts with a picture'],t1l2:['немесе Instagram үшін 1 мультфильм','or 1 cartoon for Instagram'],t1l3:['550 кредит, жойылмайды','550 credits, never expire'],
+    t2zn:['Танымал','Popular'],t2cap:['Кафе, салон, дүкен','Cafe, salon, shop'],t2l1:['суреті бар 52 пост','52 posts with a picture'],t2l2:['немесе Instagram үшін 2 мультфильм','or 2 cartoons for Instagram'],t2l3:['1 100 кредит, жойылмайды','1,100 credits, never expire'],
+    t3cap:['Клиенттерді жүргізетіндерге','For those who run clients'],t3l1:['суреті бар 123 пост','123 posts with a picture'],t3l2:['клиенттердің 10 брендіне дейін','up to 10 client brands'],t3l3:['2 600 кредит, жойылмайды','2,600 credits, never expire'],
+    agency:['Агенттіктерге: 10 000 кредит — 89 990 ₸. Бұл — суреті бар 476 пост.','For agencies: 10,000 credits — 89,990 ₸. That is 476 posts with a picture.'],
+    capsFaq:['Сұрақтар','Questions'],h2Faq:['Ең көп сұралатын сұрақтар.','The first questions people ask.'],
+    q1:['Бұл кәдімгі ЖИ чатынан неге артық?','How is this better than a regular AI chat?'],
+    a1:['Сіз дайын постты аласыз: бірінші жол, мәтін, сіздің тақырыбыңызбен сурет және хэштегтер. Бағалар теңгемен, қазақ тілі бар.','You get a finished post: the first line, the text, a picture with your headline and hashtags. Prices in tenge, with Kazakh.'],
+    q2:['Қазақша шынымен жұмыс істей ме?','Does it really work in Kazakh?'],
+    a2:['Иә. Мәзір мен мәтіндер орыс, қазақ және ағылшын тілдерінде бар. Қате байқасаңыз — бізге жазыңыз, түзетеміз.','Yes. The menu and the texts are in Russian, Kazakh and English. If you spot a mistake, write to us and we will fix it.'],
+    q3:['Нәтиже кімге тиесілі?','Who owns the result?'],
+    a3:['Оны өз жарияланымдарыңызда және жарнамада пайдаланасыз, ал бастапқы материалдарыңыз өзіңізде қалады. ЖИ жасаған мәтіндер мен суреттерді Қазақстан заңы талап еткендей белгілейміз.','You use it in your posts and ads, and your source materials stay yours. Texts and pictures made with AI are labelled, as Kazakhstan law requires.'],
+    q4:['Қалай төлеймін?','How do I pay?'],
+    a4:['«Сатып алу» түймесін басып, қажетті соманы реквизиттер бойынша Kaspi арқылы аударыңыз. Кредиттер аударым тексерілгеннен кейін келеді. Пакеттер жойылмайды, ақша автоматты түрде алынбайды.','Tap “Buy”, then transfer the amount to the account details via Kaspi. Credits arrive after we check the transfer. Packages do not expire, there are no auto-charges.'],
+    capsEsh:['JASA-да тағы бар','More in JASA'],
+    escT1:['Қорғауға арналған презентация.','A presentation for your defence.'],esc1:['Төрт сұраққа жауап беріңіз — өзгертуге болатын PowerPoint файлын және көрсетуге арналған PDF аласыз.','Answer four questions and get a PowerPoint you can edit, plus a PDF to show.'],escL1:['Ашу →','Open →'],
+    escT2:['Кино сценарийін талдау.','Film script review.'],esc2:['Редакторлар мәтіннің күшті және әлсіз жақтарын көрсетеді.','Our editors show the strong and weak spots of the text.'],escL2:['Сценарий жүктеу →','Upload a script →'],
+    finH:['Не керек екенін айтыңыз. Қалғанын біз жасаймыз.','Tell us what you need. We will do the rest.'],finP:['Алғашқы екі пост суретпен — тегін. Карта керек емес.','The first two posts with pictures are free. No card needed.'],finBtn:['Тегін бастау','Start for free'],finTg:['Telegram-да ашу','Open in Telegram'],
+    ftrCopy:['© 2026 JASA — «Digital Taurus Asia» ЖШС платформасы, БИН 221240018919 · Қазақстан Республикасы, Алматы қ., Масанчи көш., 23/8 · <a href="mailto:support@jasa.asia">support@jasa.asia</a> · <a href="https://t.me/jasa_asia_bot">@jasa_asia_bot</a>','© 2026 JASA — platform of Digital Taurus Asia LLP, BIN 221240018919 · Republic of Kazakhstan, Almaty, 23/8 Masanchi St. · <a href="mailto:support@jasa.asia">support@jasa.asia</a> · <a href="https://t.me/jasa_asia_bot">@jasa_asia_bot</a>'],
+    ftrTar:['Тарифтер','Pricing'],ftrPay:['Төлем және қайтару','Payment and refunds'],ftrOf:['Оферта','Offer'],ftrPriv:['Деректер саясаты','Data policy'],ftrAi:['ЖИ таңбалау','AI labelling'],ftrNew:['Жаңалықтар','What is new'],
+    ftrLegal:['«Жаса» қазақша — «жаса». ЖИ көмегімен жасалған контент мәтінде және файлдарда белгіленеді — ҚР Заңы № 230-VIII «Жасанды интеллект туралы», 21-бап.','“Жаса” means “create” in Kazakh. Content made with AI is labelled in the text and in the files, under Law of the Republic of Kazakhstan No. 230-VIII “On Artificial Intelligence”, art.&nbsp;21.']
   };
+  var TP={
+    'Попробовать':['Байқап көру','Try it'],'Для начала':['Бастау үшін','To get started'],'Кафе, салон, магазин':['Кафе, салон, дүкен','Cafe, salon, shop'],'SMM, ведёте клиентов':['SMM, клиенттерді жүргізесіз','SMM, you run clients'],
+    'Бесплатно':['Тегін','Free'],'Старт':['Старт','Start'],'Бизнес':['Бизнес','Business'],'Про':['Про','Pro'],'Популярный':['Танымал','Popular'],'разово':['бір реттік','one-time'],
+    '50 кредитов в подарок — хватит на 2 поста с картинкой':['Сыйға 50 кредит — суреті бар 2 пост жетеді','50 credits as a gift — enough for 2 posts with a picture'],
+    'один раз, без входа и без пополнения':['бір рет, кірусіз және толықтырусыз','once, without signing in or topping up'],
+    'после входа через Telegram: ещё 42 кредита — около 2 постов':['Telegram арқылы кірген соң — тағы 42 кредит, шамамен 2 пост','after signing in with Telegram: 42 more credits, about 2 posts'],
+    '26 постов с картинкой':['суреті бар 26 пост','26 posts with a picture'],
+    'или 1 мультик для Instagram на 15 секунд':['немесе Instagram үшін 15 секундтық 1 мультфильм','or 1 cartoon for Instagram, 15 seconds'],
+    'или 9 видео по 5 секунд в 480p, или 1 — в 1080p':['немесе 5 секундтық 9 видео (480p), немесе 1 (1080p)','or 9 five-second videos in 480p, or 1 in 1080p'],
+    'внутри: 550 кредитов, не сгорают':['ішінде: 550 кредит, жойылмайды','included: 550 credits, never expire'],
+    '52 поста с картинкой':['суреті бар 52 пост','52 posts with a picture'],
+    'или 2 мультика для Instagram на 15 секунд':['немесе Instagram үшін 15 секундтық 2 мультфильм','or 2 cartoons for Instagram, 15 seconds'],
+    'или 18 видео по 5 секунд в 480p, или 3 — в 1080p':['немесе 5 секундтық 18 видео (480p), немесе 3 (1080p)','or 18 five-second videos in 480p, or 3 in 1080p'],
+    'внутри: 1 100 кредитов, не сгорают':['ішінде: 1 100 кредит, жойылмайды','included: 1,100 credits, never expire'],
+    '123 поста с картинкой':['суреті бар 123 пост','123 posts with a picture'],
+    'или 6 мультиков для Instagram на 15 секунд':['немесе Instagram үшін 15 секундтық 6 мультфильм','or 6 cartoons for Instagram, 15 seconds'],
+    'или 44 видео по 5 секунд в 480p, или 8 — в 1080p':['немесе 5 секундтық 44 видео (480p), немесе 8 (1080p)','or 44 five-second videos in 480p, or 8 in 1080p'],
+    'до 10 брендов клиентов':['клиенттердің 10 брендіне дейін','up to 10 client brands'],
+    'внутри: 2 600 кредитов, не сгорают':['ішінде: 2 600 кредит, жойылмайды','included: 2,600 credits, never expire']
+  };
+  var tpEls=[].slice.call(document.querySelectorAll('#ceny .tier li,#ceny .tier h3,#ceny .tier > .caps,#ceny .price small,#ceny .tier-zn'));
+  tpEls.forEach(function(e){e.setAttribute('data-ru',e.innerHTML)});
   var Y=['ru','kz','en'],els=[].slice.call(document.querySelectorAll('[data-i]'));
   els.forEach(function(e){e.setAttribute('data-ru',e.innerHTML)});
   function ustr(){var c=String((navigator.languages&&navigator.languages[0])||navigator.language||'ru').slice(0,2).toLowerCase();return c==='kk'||c==='kz'?'kz':c==='en'?'en':'ru'}
@@ -427,6 +457,7 @@ footer{padding:32px 0 48px;border-top:1px solid var(--line-soft);font-size:.9rem
   function primenit(y){
     els.forEach(function(e){var k=e.getAttribute('data-i');e.innerHTML=y==='ru'||!T[k]?e.getAttribute('data-ru'):T[k][y==='kz'?0:1]});
     document.documentElement.lang=y==='kz'?'kk':y;
+    tpEls.forEach(function(e){var ru=e.getAttribute('data-ru'),k=ru.replace(/^\s+/,'').replace(/\s+$/,''),t=TP[k];var sm=e.tagName==='SMALL';e.innerHTML=y==='ru'||!t?ru:((sm?' ':'')+t[y==='kz'?0:1])});
     [].forEach.call(document.querySelectorAll('header .ui-seg button'),function(b){var on=b.getAttribute('data-ui')===y;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('header .ui-seg [data-ui]');if(!b)return;var y=b.getAttribute('data-ui');try{localStorage.setItem('jasa:ui',JSON.stringify(y))}catch(er){}try{document.cookie='jasa_ui='+y+'; max-age=31536000; path=/; SameSite=Lax'}catch(er){}primenit(y)});
