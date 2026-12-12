@@ -1409,3 +1409,12 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 /* 12.12 · три плитки ровно по трети: у плитки с картинкой 4/5 побеждало правило авто-высоты (она раздувалась, подпись и «Сохранить» вылезали из сетки на заголовки) */
 .imgs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .imgs.three .img:has(>img){aspect-ratio:auto}
+
+/* 12.12 · полоса «идёт запрос» вверху экрана: видна, пока сервер отвечает на нажатие дольше трети секунды */
+.vgruz{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--muted)}#anq .vgruz{font-size:20px}
+#polosa{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .15s}
+#polosa.on{opacity:1}
+#polosa::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:var(--accent);border-radius:3px}
+#polosa.on::before{animation:polosa 1.1s ease-in-out infinite}
+@keyframes polosa{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){#polosa.on::before{animation:none;left:0;width:100%}}

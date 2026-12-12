@@ -18,6 +18,7 @@
   let snyatErr = null;     // съёмка не началась: {tekst, popolnit} — показываем на экране, пока человек не нажмёт снова
   let ostZanovo = null;    // пересъёмка пробы оборвалась посреди: {pid, n: [номера сцен, которые ещё не ушли]} — до перезагрузки страницы
   let sobirayu = {};       // ролик → ключ, для которого сборка уже просилась (не просить дважды)
+  let sborkaErr = {};      // ролик → сборка не началась (сеть, старый телефон): говорим словами и даём «Попробовать ещё раз»
   const vybor = {};        // выбор варианта на текущем экране (до «Дальше»): pov, mesto, konec
   const ORDER = ['istoriya', 'kto', 'foto', 'pohozh', 'itog'];   // шаги по порядку (для «Назад»)
   const PROG = { istoriya: 1, kto: 2, foto: 2, pohozh: 2, popravka: 2, itog: 3, detali: 3 };   // «Шаг N из 3»
@@ -83,6 +84,9 @@
     return 'gotovo';
   }
 
+  // «Назад» Telegram: пока на экране мастер и у шага есть свой «Назад» — шаг назад внутри мастера (app.js спрашивает J.tgNazad)
+  J.tgNazad = () => { const k = $('#anq [data-act="net"]') || $('#anq [data-act="nazad"]'); if (!k) return false; k.click(); return true; };
+
   // ---------- экран ----------
   style();
   async function screen() {
@@ -120,9 +124,14 @@
     const view = (VIEWS[v] || VIEWS.istoriya)();
     const nazadHtml = !zanyat && prevOf(v) ? `<div class="anq-nazad-w"><button type="button" class="anq-tiho" data-act="nazad">${T('Назад')}</button></div>` : '';
     box.innerHTML = (shag ? `<div class="anq-hod"><span><span>${T('Шаг')}</span> <span data-no-i18n>${shag}</span> <span>${T('из')}</span> <span data-no-i18n>3</span></span><div><i style="width:${Math.round(shag / 3 * 100)}%"></i></div></div>` : '') +
-      nazadHtml + (ocherk ? `<div class="anq-conf" role="alertdialog" aria-live="assertive"><p class="anq-big">${ocherk.tekst}</p><button type="button" class="anq-btn gl" data-act="da">${ocherk.daHtml}</button><button type="button" class="anq-btn" data-act="net">${T('Нет, вернуться')}</button></div>` : '') +
-      view.html;
+      nazadHtml + view.html;
     box.dataset.view = v;
+    if (ocherk) {   // вопрос о съёмке встаёт на место нажатой кнопки: экран не прыгает вверх, палец остаётся там же (12.12)
+      const conf = document.createElement('div'); conf.className = 'anq-conf'; conf.setAttribute('role', 'alertdialog'); conf.setAttribute('aria-live', 'assertive');
+      conf.innerHTML = `<p class="anq-big">${ocherk.tekst}</p><button type="button" class="anq-btn gl" data-act="da">${ocherk.daHtml}</button><button type="button" class="anq-btn" data-act="net">${T('Нет, вернуться')}</button>`;
+      const kn = ocherk.act && box.querySelector(`[data-act="${ocherk.act}"]`);
+      if (kn) kn.replaceWith(conf); else box.insertBefore(conf, box.querySelector('.anq-q') || box.firstChild);
+    }
     restore(box, chern);
     bind(box);
     if (window.JASA_I18N) window.JASA_I18N.sledit();
@@ -136,6 +145,8 @@
       if (act === 'net') { ocherk = null; return draw(); }
       if (act === 'da') { const f = ocherk && ocherk.da; ocherk = null; b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; if (f) f(); return; }
       if (act === 'nazad') return nazad();
+      if (act === 'sobrat-eshche') { sborkaErr[P.id + b.dataset.r] = false; return srazu(b, () => { draw(); dosborka(); }); }
+      if (act === 'kopiya') return kopiyaPodpisi(b);
       if (act === 'dalee') return dalee();
       if (act === 'kto') return vyborKto(b.dataset.k);
       if (act === 'pom') return pomoch(b.dataset.shag, b.dataset.f, '');
@@ -145,16 +156,16 @@
       if (act === 'pom-otvet') { if (!pomState) return draw(); const a = (($('#anqotvet', box)) || { value: '' }).value.trim(); if (!a) return hint('Ответьте хотя бы пару слов'); return pomoch(pomState.shag, pomState.f, a); }
       if (act === 'pohozh-da') return zapisat({ Похожи: 'да' });
       if (act === 'pohozh-net') { vid = 'popravka'; return draw(); }
-      if (act === 'narisovat') return platno('foto', () => narisovat(false));
-      if (act === 'perepisat') return platno('popravka', () => narisovat(true));
+      if (act === 'narisovat') return platno('foto', () => narisovat(false), b);
+      if (act === 'perepisat') return platno('popravka', () => narisovat(true), b);
       if (act === 'detali') { vid = 'detali'; return draw(); }
       if (act === 'detali-gotovo') return detaliSohranit();
       if (act === 'izmenit') { vid = b.dataset.v; return draw(); }
-      if (act === 'itog') return platno('itog', () => konveyer());
+      if (act === 'itog') return platno('itog', () => konveyer(), b);
       if (act === 'da-kartinki') { b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; return utverdit(); }
-      if (act === 'proba') return platno('proba', () => snyat('480p'));
-      if (act === 'chistovoj') return platno('chistovoj', () => snyat('720p'));
-      if (act === 'proba-eshche') return platno('proba-eshche', () => snyatZanovo());
+      if (act === 'proba') return platno('proba', () => snyat('480p'), b);
+      if (act === 'chistovoj') return platno('chistovoj', () => snyat('720p'), b);
+      if (act === 'proba-eshche') return platno('proba-eshche', () => snyatZanovo(), b);
       if (act === 'vpered') { vid = null; return draw(); }
       if (act === 'popolnit') { if (J.kupitList) J.kupitList(); else location.hash = '#/kabinet'; return; }
       if (act === 'kadr-ret') return konveyer();
@@ -171,10 +182,15 @@
       const ta = $('#' + btn.dataset.mic, box); if (!ta) return;
       ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + t;
       const s = $('#anqslysh', box); if (s) { s.textContent = T('Услышал') + ': «' + t + '». ' + T('Поправьте текст, если не так.'); s.hidden = false; }
+    }, {   // 12.12: человек видит, что запись идёт и как её закончить; пока слова превращаются в текст — тоже видно
+      stopBtn: document.createElement('i'), cancelBtn: document.createElement('i'),
+      on: (idet) => { if (btn.isConnected) btn.innerHTML = idet ? '<span class="anq-rec" aria-hidden="true"></span><span>' + T('Идёт запись. Нажмите, чтобы закончить') + '</span>' : T('Нажмите и говорите'); },
+      pusto: () => hint('Не расслышал. Скажите ещё раз или напишите в поле ниже.'),
+      zhdu: (idet) => { if (!btn.isConnected) return; btn.disabled = !!idet; btn.innerHTML = idet ? '<span class="spin"></span><span>' + T('Превращаю запись в текст…') + '</span>' : T('Нажмите и говорите'); },
     }));
     $$('img[data-lb]', box).forEach((im) => { im.onclick = () => lightbox(im.src, im.alt); });
   }
-  function hint(t) { const h = $('#anqhint'); if (h) { h.textContent = T(t); h.hidden = false; } else toast(T(t)); }
+  function hint(t) { const h = $('#anqhint'); if (h) { h.textContent = T(t); h.hidden = false; h.setAttribute('role', 'alert'); h.scrollIntoView({ block: 'nearest' }); /* подсказка всегда в поле зрения: на длинном шаге она выше кнопки */ } else toast(T(t)); }
   // «Назад»: на шаге «Всё верно?» — к подбору героя или фото товара; у деталей — к итогу.
   // Когда сценарий написан, шаг назад только показывает прошлый экран: ответы уже не меняются и ничего не списывается,
   // поэтому раньше «Всё верно?» вернуться нельзя (перерисованный герой заставил бы заново платить за картинки).
@@ -247,26 +263,34 @@
     if (await brifSohranit({ Смешное: v('anqpov'), Место: v('anqmesto'), Конец: v('anqkonec') })) { vid = null; sig = ''; pomState = null; draw(); }
   }
 
-  // платный шаг: сначала подтверждение в самой странице с ценой на кнопке, «Нет, вернуться» рядом; без «да» ничего не уходит
-  function platno(v, da) {
+  // платный шаг. Картинки — по одному нажатию (цена на кнопке). Ролики — вопрос в самой странице с ценой на кнопке, «Нет, вернуться» рядом
+  function platno(v, da, b) {
     const dv = kto() === 'dvoe' ? 2 : 1;
     if (v === 'foto') {
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint(dv === 2 ? 'Добавьте оба фото' : 'Сначала добавьте фото');
       const sg = $('#anqsogl'); if (!sg || !sg.checked) return hint('Поставьте галочку о согласии');
-      const c = cenaGeroj(dv);
-      return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, нарисовать')} · ${cena(c)}`, da);
+      return srazu(b, da);
     }
     if (v === 'popravka') {
       if (!fotoMem.ya || (dv === 2 && !fotoMem.dvoe)) return hint('Добавьте фото ещё раз: после перезагрузки фото не хранится');
-      const c = cenaGeroj(dv);
-      return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, перерисовать')} · ${cena(c)}`, da);
+      return srazu(b, da);
     }
-    if (v === 'itog') { const c = cenaKonveyer(); return confirm_(`${T('Спишется')} ${cena(c)}.`, `${T('Да, нарисовать')} · ${cena(c)}`, da); }
-    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
-    if (v === 'proba-eshche') { const c = cenaVse('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
-    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da); }
+    if (v === 'itog') return srazu(b, da);
+    if (v === 'proba') { const c = cenaRes('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da, b && b.dataset.act); }
+    if (v === 'proba-eshche') { const c = cenaVse('480p'); return confirm_(`${T('Снять пробный ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da, b && b.dataset.act); }
+    if (v === 'chistovoj') { const c = cenaRes('720p'); return confirm_(`${T('Снять чёткий ролик? Спишется')} ${cena(c)}. ${T('Если съёмка не выйдет, кредиты вернутся.')}`, `${T('Да, снимать')} · ${cena(c)}`, da, b && b.dataset.act); }
   }
-  function confirm_(tekst, daHtml, da) { ocherk = { tekst, daHtml, da }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  // подпись к посту — в буфер; если буфер закрыт (часть версий Telegram), выделяем текст в поле: скопировать можно рукой
+  function kopiyaPodpisi(b) {
+    const ok = () => { b.innerHTML = '<span class="anq-lab">' + T('Скопировано') + '</span>'; };
+    const zapas = () => { const ta = $('#anqpodpis'); if (!ta) return; ta.focus(); ta.select(); try { if (document.execCommand('copy')) ok(); } catch (e) { /* текст выделен — человек скопирует сам */ } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(P && P.podpis || '').then(ok, zapas); else zapas();
+  }
+  // картинки (герой, сценарий с картинками): цена стоит на самой кнопке — одно нажатие, второго вопроса нет (12.12, слово Александра:
+  // «одну кнопочку нажимаем»). Кнопка сразу показывает, что нажатие принято; дальше экран «Рисую…» объясняет, что идёт.
+  function srazu(b, da) { if (b) { if (b.disabled) return; b.disabled = true; b.innerHTML = '<span class="spin"></span><span>' + T('Принято…') + '</span>'; } da(); }
+  // ролики стоят сотни кредитов — один вопрос остаётся, но на месте нажатой кнопки, без прыжка экрана
+  function confirm_(tekst, daHtml, da, act) { ocherk = { tekst, daHtml, da, act }; draw(); const d = $('#anq .anq-conf'); if (d) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
   // помощник: бесплатный для человека; 404 — ручки ещё нет, кнопки прячем; ошибка — человеческими словами, поле не трогаем
   async function pomoch(shag, f, otvet) {
@@ -376,16 +400,20 @@
     ['480p', '720p'].forEach((r) => {
       const sb = P.sborka[r]; if (!P.video_gotovo[r] || ready(sb) || idet(sb) || sb.error) return;
       const klyuch = P.id + r + arr(P.sceny).map((s) => s.video[r].url + '|' + s.titry.join('|')).join('~');
-      if (sobirayu[r] === klyuch) return; sobirayu[r] = klyuch; sobratRoliki(r);
+      if (sobirayu[r] === klyuch || sborkaErr[P.id + r]) return; sobirayu[r] = klyuch; sobratRoliki(r);
     });
   }
   async function sobratRoliki(r) {
+    const chej = P.id;   // сбой помним за этим мультиком: у другого он не показывается и его сборку не держит
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const titry = {}, teksty = {};
       P.sceny.forEach((s) => { teksty[s.n] = s.titry; titry[s.n] = s.titry.map((t) => b64(titr(t))); });
-      P = (await api('/api/reels/sobrat', { pid: P.id, res: r, titry, teksty })).proekt; sig = ''; draw(); poll();
-    } catch (e) { toast(e.message); }
+      sborkaErr[chej + r] = false;
+      const otvet = (await api('/api/reels/sobrat', { pid: chej, res: r, titry, teksty })).proekt;
+      if (!P || P.id !== chej) return;   // пока собирали, человек открыл другой мультик
+      P = otvet; sig = ''; draw(); poll();
+    } catch (e) { sobirayu[r] = ''; sborkaErr[chej + r] = true; if (P && P.id === chej) draw(); }
   }
   const CW = 720, CH = 1280;   // вертикальный кадр субтитров (сервер сверяет размер)
   function titr(text) {
@@ -396,7 +424,7 @@
     if (line) lines.push(line);
     const lh = 58, h = lines.length * lh + 30, niz = Math.round(CH * 0.64), y0 = niz - h;
     const w = Math.min(CW - 80, Math.max(...lines.map((l) => g.measureText(l).width)) + 56);
-    g.fillStyle = 'rgba(12,16,28,.62)'; g.beginPath(); g.roundRect((CW - w) / 2, y0, w, h, 18); g.fill();
+    g.fillStyle = 'rgba(12,16,28,.62)'; g.beginPath(); if (g.roundRect) g.roundRect((CW - w) / 2, y0, w, h, 18); else g.rect((CW - w) / 2, y0, w, h); g.fill();
     g.fillStyle = '#fff'; lines.forEach((l, i) => g.fillText(l, CW / 2, y0 + 15 + lh / 2 + i * lh));
     return c;
   }
@@ -426,6 +454,7 @@
   function roliksh(res) {
     const sb = P.sborka[res];
     if (sb && sb.error) return oshibka(sb.error);   // сборка не вышла: не крутим «Собираю…» вечно
+    if (sborkaErr[P.id + res]) return oshibka(T('Ролик не собрался. Сцены сняты и сохранены.')) + knop('sobrat-eshche', T('Попробовать ещё раз'), 'gl', 'data-r="' + res + '"');
     return ready(sb) ? `<video class="anq-video" src="${esc(absUrl(sb.url))}" controls playsinline preload="metadata"></video>` : zhdu(T('Собираю ролик…'), true);
   }
   const oshibka = (x) => (x ? `<p class="anq-warn">${esc(x)}</p>` : '');
@@ -455,7 +484,10 @@
   const VIEWS = {
     istoriya: () => {
       const ps = polya(P && P.brif.ideya);
-      return { html: `<section class="anq-q">${h1(T('Расскажите историю'))}
+      // открыл из меню бота без номера проекта — видишь свои мультики, а не только пустую форму
+      const moi = P ? [] : arr(L && L.proekty).filter((x) => x.po_shagam).slice(0, 3);
+      const moiHtml = moi.length ? `<section class="anq-moi" aria-label="${T('Мои мультики')}"><h2>${T('Мои мультики')}</h2>${moi.map((x) => `<a class="anq-moj" href="#/multik?p=${esc(x.id)}">${x.kadr ? `<img src="${esc(absUrl(x.kadr))}" alt="" loading="lazy">` : '<span class="anq-moj-pusto" aria-hidden="true"></span>'}<span class="anq-moj-t"><b data-no-i18n>${esc(x.nazvanie || '')}</b><span>${T(x.gotov === '720p' ? 'Готов' : 'В работе')}</span></span></a>`).join('')}</section>` : '';
+      return { html: `${moiHtml}<section class="anq-q">${h1(T(moi.length ? 'Новый мультик' : 'Расскажите историю'))}
         <p class="anq-p">${T('Одна-две фразы: кто и что делает.')}</p>
         <button type="button" class="anq-btn quiet" data-mic="anqidea" aria-label="${T('Нажмите и говорите')}">${T('Нажмите и говорите')}</button>
         <textarea id="anqidea" data-d="anqidea" rows="5" aria-label="${T('Ваша история')}" placeholder="${T('Или напишите здесь')}">${esc(ps['Идея'] || '')}</textarea>
@@ -561,7 +593,8 @@
         ${gotov && !P.v_ocheredi ? knop('v-ochered', T('В очередь Instagram'), '') : ''}
         ${P.v_ocheredi ? `<p class="anq-p">${T('Ролик в очереди публикаций. Выложить его выберете там сами.')}</p>` : ''}
         <p class="anq-p small">${T('Подпись к посту уже написана:')}</p>
-        <textarea readonly rows="4" aria-label="${T('Подпись к посту')}" data-no-i18n>${esc(P.podpis || '')}</textarea>
+        <textarea readonly rows="4" id="anqpodpis" aria-label="${T('Подпись к посту')}" data-no-i18n>${esc(P.podpis || '')}</textarea>
+        ${P.podpis ? knop('kopiya', T('Скопировать подпись'), '') : ''}
         ${knop('novyj', T('Сделать ещё один'), 'quiet')}</section>` };
     },
   };
@@ -611,8 +644,16 @@
 #anq .anq-text{margin:0;font-size:22px;line-height:1.4;color:var(--ink)}
 #anq .anq-pomrow{display:grid;gap:10px}
 #anq .anq-blok{display:grid;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+#anq .anq-rec{width:16px;height:16px;flex:none;border-radius:50%;background:#d92d20;animation:mkrec 1.1s ease-in-out infinite}
+@keyframes mkrec{0%,100%{opacity:1}50%{opacity:.25}}
+#anq .anq-btn.zapis{border-color:#d92d20;background:var(--surface)}
+#anq .anq-moi{display:grid;gap:10px;margin:0 0 26px;padding-bottom:22px;border-bottom:2px solid var(--line)}#anq .anq-moi h2{font:600 22px/1.2 var(--disp);color:var(--ink);margin:0}
+#anq .anq-moj{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;min-height:72px;padding:8px;border-radius:18px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+#anq .anq-moj:hover{border-color:var(--ink)}#anq .anq-moj:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#anq .anq-moj img,#anq .anq-moj-pusto{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--surface-2);display:block}
+#anq .anq-moj-t{display:grid;gap:2px;min-width:0}#anq .anq-moj-t b{font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#anq .anq-moj-t span{font-size:18px;color:var(--muted)}
 @media (max-width:640px){#anq .anq-kart-r{grid-template-columns:1fr 1fr}}
-@media (prefers-reduced-motion:reduce){#anq .anq-pol i{animation:none;width:100%;opacity:.5}#anq .spin{animation:none}#anq .anq-hod i{transition:none}}
+@media (prefers-reduced-motion:reduce){#anq .anq-rec{animation:none}#anq .anq-pol i{animation:none;width:100%;opacity:.5}#anq .spin{animation:none}#anq .anq-hod i{transition:none}}
 `;
     document.head.appendChild(s);
   }

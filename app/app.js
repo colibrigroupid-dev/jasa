@@ -62,7 +62,7 @@
   const INERT_SEL = '#main, .rail, #tabbar, #mhead, #composer, #fab';
   const syncOverlays = () => { const on = overlays.length > 0; $$(INERT_SEL).forEach((e) => { if (on) e.setAttribute('inert', ''); else e.removeAttribute('inert'); }); if (TG && TG.BackButton) { try { (on || backNeeded()) ? TG.BackButton.show() : TG.BackButton.hide(); } catch (e) { /* старый клиент */ } } };
   const backNeeded = () => { const h = (location.hash || '#/sozdat').replace('#/', '').split('?')[0]; return !!routes[h] && !ROOT_TABS.includes(h); };
-  if (TG) { try { if (TG.disableVerticalSwipes) TG.disableVerticalSwipes(); if (TG.BackButton) TG.BackButton.onClick(() => { if (overlays.length) { overlays[overlays.length - 1].close(); return; } if (history.length > 1) history.back(); else location.hash = '#/sozdat'; }); } catch (e) { /* старый клиент */ } }
+  if (TG) { try { if (TG.disableVerticalSwipes) TG.disableVerticalSwipes(); if (TG.BackButton) TG.BackButton.onClick(() => { if (overlays.length) { overlays[overlays.length - 1].close(); return; } if (window.JASA && window.JASA.tgNazad && window.JASA.tgNazad()) return; if (history.length > 1) history.back(); else location.hash = '#/sozdat'; }); } catch (e) { /* старый клиент */ } }
   // лёгкий отклик на касание: в Telegram — родной, в браузере на Android — короткая вибрация
   const hap = (k) => { try { const H = TG && TG.HapticFeedback; if (H) { if (k === 'success' || k === 'error') H.notificationOccurred(k); else if (k === 'sel') H.selectionChanged(); else H.impactOccurred(k || 'light'); } else if (navigator.vibrate && k !== 'sel') navigator.vibrate(k === 'medium' ? 15 : 8); } catch (e) { /* без отклика */ } };
   // клавиатура: на iOS окно не сжимается, поэтому высоту клавиатуры считаем сами и поднимаем поле
@@ -86,6 +86,19 @@
   const sluchajnyj = (n) => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'; let s2 = ''; try { const b = new Uint8Array(n); crypto.getRandomValues(b); b.forEach((x) => { s2 += a[x % 64]; }); } catch (e) { for (let i = 0; i < n; i++) s2 += a[Math.floor(Math.random() * 64)]; } return s2; };
   const USTR = (() => { let v = store.get('ustr', ''); if (!/^[A-Za-z0-9_-]{16,64}$/.test(String(v))) { v = sluchajnyj(32); store.set('ustr', v); } return v; })();
   // ---------- API ----------
+  // 12.12, слово Александра: «когда идёт процесс или я кнопку нажимаю — чтобы человек видел, что идёт процесс». Любой запрос, начатый
+  // нажатием (в пределах 1,2 с после него), показывает тонкую полосу вверху экрана, если длится дольше трети секунды. Опросы по таймеру
+  // полосу не трогают — иначе она мигала бы всю съёмку. Слова про то, что именно идёт, — у самих кнопок.
+  let nazhatieT = 0, polosaN = 0, polosaT = 0;
+  ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { nazhatieT = Date.now(); }, true));
+  function polosa(d) {
+    polosaN = Math.max(0, polosaN + d);
+    let el = document.getElementById('polosa');
+    if (!el && document.body) { el = document.createElement('div'); el.id = 'polosa'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    if (!el) return;
+    if (polosaN && !polosaT && !el.classList.contains('on')) polosaT = setTimeout(() => { polosaT = 0; if (polosaN) el.classList.add('on'); }, 330);
+    if (!polosaN) { clearTimeout(polosaT); polosaT = 0; el.classList.remove('on'); }
+  }
   async function api(path, body, extra) {   // extra — дополнительные заголовки (X-Login-Key при входе с компьютера, B-06 09.11)
     const headers = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
     if (TG) headers['X-Tg-Init'] = TG.initData;
@@ -96,8 +109,10 @@
     if (S.ceny && Array.isArray(S.ceny.zagolovki) && S.ceny.zagolovki.includes('X-Yazyk') && window.JASA_I18N) headers['X-Yazyk'] = window.JASA_I18N.ui;
     let r;
     // обрыв сети браузер называет «Failed to fetch»: человеку — по-русски; тип TypeError и пустой status оставляем — по ним экраны узнают обрыв
+    const vidno = Date.now() - nazhatieT < 1200; if (vidno) polosa(1);
     try { r = await fetch(API_BASE + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers }); }
-    catch (e) { throw new TypeError('Нет связи с сервером — проверьте интернет и нажмите ещё раз'); }
+    catch (e) { if (vidno) polosa(-1); throw new TypeError('Нет связи с сервером — проверьте интернет и нажмите ещё раз'); }
+    if (vidno) setTimeout(() => polosa(-1), 0);   // тело ответа читаем уже без полосы: она про ожидание сервера
     if (r.status === 429) throw Object.assign(new Error('Слишком много запросов — подождите минуту и попробуйте снова'), { status: 429 });
     const j = await r.json().catch(() => ({ error: 'Сервис временно недоступен, попробуйте через минуту' }));
     if (r.status === 402 && j.kod === 'net_kreditov' && S.me && !S.me.guest) { S.toastNe = String(j.error || ''); setTimeout(() => kupitList({ prichina: j.error }), 0); setTimeout(() => { S.toastNe = ''; }, 1500); }   // не хватило кредитов — сразу лист покупки, а не только текст отказа
@@ -846,7 +861,7 @@
     el.addEventListener('click', (e) => {
       const h = e.target.closest('.hooks button'); if (h) { $$('.hooks button', el).forEach((b) => b.classList.toggle('on', b === h)); return; }
       const d = e.target.closest('.draw'); if (d) { drawImage(d, item); return; }
-      const sv = e.target.closest('a.sv'); if (sv) { hap('light'); e.preventDefault(); sohranitKartinku(sv); return; }
+      if (e.target.closest('a.sv')) return;   // «Сохранить» под картинкой: файл отдаёт общий обработчик ссылок с download (ниже, sohranitFajl)
       if (e.target.closest('[data-pub]')) { if (utStop(item, el, postText(item))) return; hap('light'); publish(item, el); return; }
       if (e.target.closest('[data-edit]')) { hap('light'); editor(item, el); return; }
       if (e.target.closest('[data-svoya]')) { hap('light'); svoyaKartinka(item, el); return; }
@@ -875,7 +890,7 @@
         });
         return;
       }
-      const ch = e.target.closest('.vidpanel .chip'); if (ch) { const k = ch.dataset.res ? 'data-res' : 'data-ratio'; $$('.chip[' + k + ']', ch.parentElement).forEach((c) => c.classList.toggle('on', c === ch)); const vb = $('.vgo', ch.closest('.vidpanel')); if (vb) vb.textContent = 'Снять · 5 с · ' + ({ '480p': 59, '720p': 131, '1080p': 321 }[($('.chip.on[data-res]', ch.closest('.vidpanel')) || {}).dataset.res || '720p']) + ' кр'; return; }
+      const ch = e.target.closest('.vidpanel .chip'); if (ch) { const k = ch.dataset.res ? 'data-res' : 'data-ratio'; $$('.chip[' + k + ']', ch.parentElement).forEach((c) => c.classList.toggle('on', c === ch)); const vb = $('.vgo', ch.closest('.vidpanel')); if (vb && !vb.disabled) vb.textContent = vgoTekst(ch.closest('.vidpanel')); return; }
       const c = e.target.closest('[data-copy]'); if (c) { copyText(c.dataset.copy === 'self' ? ((['post', 'afisha', 'karusel'].includes(item.tip) && postText(item)) || c.closest('.sheet').innerText) : $(c.dataset.copy, el).innerText, c); if (utN(postText(item))) setTimeout(() => toast('Скопировано. В тексте остались [уточнить] — заполните перед публикацией'), 1200); }
     });
     return el;
@@ -1092,15 +1107,16 @@
   }
   function videoPanel(item) {
     if (item.video && item.video.url) return `<div class="vid rv"><video src="${esc(absUrl(item.video.url))}" controls playsinline loop muted autoplay style="width:100%;max-width:340px;border-radius:14px;display:block;margin-top:16px"></video><div class="dim small" style="margin-top:6px">${esc(item.video.resolution)} · ${esc(item.video.duration)} с · ${esc(item.video.kredity)} кр · создано с помощью ИИ</div></div>`;
-    if (item.videoJob) return `<div class="working rv" style="margin-top:16px"><span class="spin"></span><span>Снимаю ролик (${esc(item.video && item.video.resolution)}), до 5 минут…</span></div>`;
+    if (item.videoJob) return `<div class="vidzhdu rv" role="status" style="margin-top:16px"><div class="working"><span class="spin"></span><span>Снимаю ролик…</span></div>
+      <p class="small" style="margin-top:6px">${item.videoT ? '<span>Прошло</span> <b data-tm="' + esc(item.videoT) + '" data-no-i18n>' + mmss(Date.now() - item.videoT) + '</b>. ' : ''}<span>${item.videoDolgo ? 'Съёмка идёт дольше обычного.' : 'Обычно до 5 минут.'}</span> <span>Ролик появится здесь, в этой карточке.</span></p></div>`;
     const pr = (item.promty && item.promty.video) || (item.result && item.result.scenes ? { prompt: [item.result.hook, ...arr(item.result.scenes).map((s) => (s.t || '') + ': ' + (s.kadr || '')), 'Sound: synchronous natural noises, no music. Photorealistic, warm light, Kazakhstani people.'].filter(Boolean).join(' ') } : null);
-    return `<div class="vidpanel rv" style="margin-top:18px;padding:14px 16px;border-radius:var(--r-sm);background:var(--surface-2)">
+    return `${item.videoNe ? `<p class="small warn vid-osh rv" role="alert" style="margin-top:16px"><b>Ролик не вышел.</b> ${item.videoOsh ? `<span data-no-i18n>${esc(item.videoOsh)}</span> ` : ''}${item.videoNe === 'poteryano' ? '' : '<span>Кредиты за ролик не списаны.</span>'}</p>` : ''}<div class="vidpanel rv" style="margin-top:18px;padding:14px 16px;border-radius:var(--r-sm);background:var(--surface-2)">
       <span class="caps">Снять ролик</span>
       <div class="chips" style="margin:8px 0">${['480p', '720p', '1080p'].map((q, i) => `<button class="chip ${i === 1 ? 'on' : ''}" data-res="${q}">${q} · ${{ '480p': 59, '720p': 131, '1080p': 321 }[q]} кр</button>`).join('')}</div>
       <div class="chips" style="margin:0 0 8px">${['9:16', '16:9', '1:1'].map((q, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-ratio="${q}">${q}</button>`).join('')}</div>
       <label class="small dim">Фото героя, продукта или места (до 4 файлов) <input type="file" class="vrefs" accept="image/*,video/mp4" multiple style="display:block;margin:6px 0"></label>
       <textarea class="vprompt" rows="3" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:var(--field);color:var(--ink)" placeholder="Описание ролика уже готово, можно поправить">${esc(pr && pr.prompt || '')}</textarea>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn sm accent vgo">Снять · 5 с</button><span class="dim small">звук: шумы без музыки, 5 секунд</span></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn sm accent vgo">Снять · 5 с · 131 кр</button><span class="dim small">звук: шумы без музыки, 5 секунд</span></div>
     </div>`;
   }
   /* Ключ операции платного запуска (bezopasnost 12.11, KAK-CHASY/VIDEO-DENGI-BEZOPASNOST.md). Новый — на осознанное нажатие,
@@ -1120,6 +1136,7 @@
   const opOtvet = (e) => !!(e && e.status);   // сервер ответил (ошибкой) — следующее нажатие будет новым; без статуса — обрыв связи, ключ держим
   const otpechatok = (s) => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
 
+  const vgoTekst = (panel) => 'Снять · 5 с · ' + ({ '480p': 59, '720p': 131, '1080p': 321 }[($('.chip.on[data-res]', panel) || { dataset: {} }).dataset.res || '720p']) + ' кр';
   async function startVideo(btn, item, el) {
     const panel = btn.closest('.vidpanel');
     const res = ($('.chip.on[data-res]', panel) || {}).dataset.res || '720p';
@@ -1127,7 +1144,9 @@
     const prompt = $('.vprompt', panel).value.trim(); if (prompt.length < 10) { toast('Опишите ролик'); return; }
     // как у Plumar One: до списания честно сказать, что в 5 секундах слишком много событий
     if (panel.dataset.riskOk !== prompt) {
+      const otpR = zanyato(btn, 'Проверяю…');   // проверка текста идёт несколько секунд — кнопка это показывает
       let rk = null; try { rk = await api('/api/video/risk', { prompt, duration: 5, resolution: res }); } catch (e) { rk = null; }
+      otpR(); btn.textContent = vgoTekst(panel);   // пока шла проверка, человек мог сменить качество — цена на кнопке по нынешнему
       if (rk && rk.uroven === 'vysoko') {
         const box = $('.vrisk', panel) || panel.insertAdjacentElement('beforeend', Object.assign(document.createElement('div'), { className: 'vrisk warn' }));
         box.innerHTML = `<b>Перед съёмкой:</b> ${esc(rk.soobshchenie)}${rk.chasti > 1 ? ` Можно разбить на ${rk.chasti} ролика по 5 с — всего ${rk.chasti * rk.kredity} кр вместо ${rk.kredity}.` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${rk.mozhno_glavnoe ? '<button class="btn sm accent vmain" type="button">Оставить главное · бесплатно</button>' : ''}<button class="btn sm quiet vasis" type="button">Снять как есть · ${esc(rk.kredity)} кр</button></div>`;
@@ -1137,26 +1156,33 @@
       }
     }
     const files = Array.from(($('.vrefs', panel) || {}).files || []).slice(0, 4);
-    btn.disabled = true; btn.textContent = 'Отправляю…';
+    const otpS = zanyato(btn, 'Отправляю…');
     try {
       const refs = []; for (const f of files) { if (f.size > 9e6) throw new Error('Файл больше 9 МБ: ' + f.name); refs.push({ b64: await toB64(f), mime: f.type }); }
       const cel = ['video', item.id || '', res, ratio, otpechatok(prompt + '|' + files.map((f) => f.name + ':' + f.size).join(','))].join(':');
       try {
         const r = await api('/api/video', { prompt, resolution: res, ratio, duration: 5, refs }, { 'X-Operaciya': opKlyuch(cel) });
         opGotovo(cel);
-        item.videoJob = r.id; item.video = { resolution: res, duration: 5, kredity: r.kredity }; store.set('feed', S.feed);
+        item.videoJob = r.id; item.videoT = Date.now(); item.videoNe = false; item.videoOsh = ''; item.videoDolgo = false; item.video = { resolution: res, duration: 5, kredity: r.kredity }; store.set('feed', S.feed);
         const fresh = sheet(item); el.replaceWith(fresh); pollVideo(item, fresh);
       } catch (e) { if (opOtvet(e)) opGotovo(cel); throw e; }
-    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = 'Снять · 5 с'; }
+    } catch (e) { toast(e.message); otpS(); if (btn.isConnected) btn.textContent = vgoTekst(panel); }
   }
+  const oprosVideo = new WeakMap();   // карточка → номер её опроса: sheet() заводит опрос сам, старый при этом замолкает (не два опроса на ролик)
   async function pollVideo(item, el) {
-    const token = S.pollToken;
-    for (let i = 0; i < 240; i++) {
-      await new Promise((r) => setTimeout(r, 5000));
-      if (token !== S.pollToken) return;
-      let j; try { j = await api('/api/video/' + item.videoJob); } catch (e) { continue; }
+    const token = S.pollToken, moj = (oprosVideo.get(item) || 0) + 1; oprosVideo.set(item, moj);
+    let netZadachi = 0;
+    for (let i = item.videoDolgo ? 240 : 0; i < 360; i++) {   // 20 минут каждые 5 с, потом ещё час каждые 30 с; после перезагрузки страницы опрос начнётся снова
+      await new Promise((r) => setTimeout(r, i < 240 ? 5000 : 30000));
+      if (token !== S.pollToken || oprosVideo.get(item) !== moj || !item.videoJob) return;
+      if (i === 240 && !item.videoDolgo) { item.videoDolgo = true; store.set('feed', S.feed); const f = sheet(item); if (el.isConnected) el.replaceWith(f); return; }   // новая карточка опрашивает сама
+      let j; try { j = await api('/api/video/' + item.videoJob); netZadachi = 0; } catch (e) {
+        // сервер трижды подряд ответил «такой задачи нет» — ждать нечего: говорим, что ролик не вышел. Про кредиты здесь не обещаем
+        if (e && e.status === 404 && ++netZadachi >= 3) j = { done: true, poteryano: true }; else continue;
+      }
       if (j.done) {
-        item.videoJob = null; if (j.url) item.video.url = j.url; else { item.video = null; toast('Видео: ' + (j.error || 'не вышло')); }
+        item.videoJob = null; item.videoDolgo = false;
+        if (j.url) item.video.url = j.url; else { item.video = null; item.videoNe = j.poteryano ? 'poteryano' : true; item.videoOsh = String(j.error || ''); hap('error'); }   // сбой остаётся в карточке словами, а не уезжает с тостом
         if (typeof j.ostatok === 'number') spend(0, j.ostatok); store.set('feed', S.feed);
         const fresh = sheet(item); if (el.isConnected) el.replaceWith(fresh); return;
       }
@@ -1164,18 +1190,32 @@
   }
   function renderRaw(r) { return `<pre class="posttext rv">${esc(JSON.stringify(r, null, 2))}</pre>`; }
 
-  // «Сохранить» под картинкой. В Telegram — его окно сохранения. В браузере картинка лежит на другом адресе (api.jasa.asia): там download
-  // у ссылки не действует, тап увёл бы человека из приложения. Поэтому забираем файл сами и отдаём браузеру как свой.
-  async function sohranitKartinku(a) {
-    const url = a.href, imya = a.getAttribute('download') || 'jasa-kartinka.jpg';
-    if (TG && TG.downloadFile && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0')) { TG.downloadFile({ url, file_name: imya }); return; }
+  // «Сохранить» и «Скачать» где угодно в приложении (картинки, ролики мультиков, разборы): ссылка с download.
+  // В Telegram — его окно сохранения (с версии 8.0), в старом Telegram — браузер телефона. В браузере файл лежит на другом адресе
+  // (api.jasa.asia): там download у ссылки не действует, тап увёл бы человека из приложения. Поэтому забираем файл сами и отдаём
+  // браузеру как свой; пока он едет, на ссылке «Загружаю…».
+  async function sohranitFajl(a) {
+    const url = a.href, imya = a.getAttribute('download') || 'jasa-fajl';
     if (a.dataset.idet) return; a.dataset.idet = '1';
+    if (TG && ((TG.downloadFile && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0')) || TG.openLink)) {
+      setTimeout(() => { delete a.dataset.idet; }, 1500);   // два быстрых тапа — одно окно
+      if (TG.downloadFile && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0')) TG.downloadFile({ url, file_name: imya }); else TG.openLink(url);
+      return;
+    }
+    const bylo = a.innerHTML; a.innerHTML = '<span class="spin"></span> <span>Загружаю…</span>'; a.setAttribute('aria-busy', 'true');
     try {
       const r = await fetch(url); if (!r.ok) throw new Error('файл не отдан');
-      const u = URL.createObjectURL(await r.blob()), t = document.createElement('a'); t.href = u; t.download = imya; document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
-    } catch (err) { window.open(url, '_blank', 'noopener'); }   // не забрали — открываем картинку рядом, приложение остаётся на месте
-    finally { delete a.dataset.idet; }
+      const u = URL.createObjectURL(await r.blob()), t = document.createElement('a'); t.href = u; t.download = imya; t.dataset.svoj = '1'; document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    } catch (err) { location.assign(url); }   // не забрали — открываем сам файл (всплывающее окно после ожидания телефон бы не открыл); «Назад» вернёт в JASA
+    finally { delete a.dataset.idet; a.removeAttribute('aria-busy'); if (a.isConnected) a.innerHTML = bylo; }
   }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[download][href]');
+    // только нажатие человека: ссылки, которые разделы создают и «нажимают» сами (отчёт, презентация), идут прежним путём;
+    // файл, собранный на самой странице (blob:), браузер отдаёт сам
+    if (!a || !e.isTrusted || e.defaultPrevented || a.dataset.svoj || /^(blob|data):/i.test(a.getAttribute('href') || '')) return;
+    e.preventDefault(); hap('light'); sohranitFajl(a);
+  });
 
   async function drawImage(btn, item) {
     const card = btn.closest('.img, .var');
@@ -1243,6 +1283,27 @@
       $('#bsok', b.el).onclick = ok; inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } };
     });
   }
+  function mmss(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  setInterval(() => {
+    document.querySelectorAll('[data-tm]').forEach((e) => { e.textContent = mmss(Date.now() - +e.dataset.tm); });
+    document.querySelectorAll('.vgruz').forEach((n) => { const v = n.previousElementSibling; if (!v || v.tagName !== 'VIDEO' || v.readyState > 0 && !v.seeking && v.networkState !== 2) n.remove(); });   // плеер заменили или ролик уже здесь — строка не остаётся висеть
+  }, 1000);
+  // ролик грузится — под плеером строка «Загружаю ролик…», пока браузер не получил его начало (или пока он не доиграл до паузы
+  // на медленной связи). События плеера не всплывают — слушаем на погружении. Строка живёт рядом с плеером и уходит вместе с ним.
+  const gruzUbrat = (v) => { const n = v.nextElementSibling; if (n && n.classList.contains('vgruz')) n.remove(); };
+  ['loadstart', 'waiting'].forEach((ev) => document.addEventListener(ev, (e) => {
+    const v = e.target; if (!v || v.tagName !== 'VIDEO' || !v.controls || !v.isConnected) return;
+    if (ev === 'loadstart' && v.readyState > 0) return;
+    const n = v.nextElementSibling; if (n && n.classList.contains('vgruz')) return;
+    v.insertAdjacentHTML('afterend', '<div class="vgruz" role="status"><span class="spin"></span><span>Загружаю ролик…</span></div>');
+  }, true));
+  ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'error', 'emptied', 'suspend'].forEach((ev) => document.addEventListener(ev, (e) => { const v = e.target; if (v && v.tagName === 'VIDEO') gruzUbrat(v); }, true));
+  // кнопка занята: сразу видно, что нажатие принято, и словами — что идёт. Возвращает «отпустить» (вернуть прежний вид)
+  function zanyato(btn, tekst) {
+    if (!btn) return () => {};
+    const bylo = btn.innerHTML, d = btn.disabled; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> <span>' + esc(tekst) + '</span>';
+    return () => { if (btn.isConnected) { btn.innerHTML = bylo; btn.disabled = d; } };
+  }
   function toast(msg) {
     let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     if (/не |ошиб|законч|нужно|нет |исчерпан|войдите/i.test(String(msg))) S.lastError = String(msg);
@@ -1280,13 +1341,14 @@
           stream.getTracks().forEach((t) => t.stop()); off();
           const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); mr = null;
           if (cancelled || !btn.isConnected) { cancelled = false; return; }
-          if (blob.size < 2000) { toast('Слишком коротко'); return; }
-          toast('Расшифровываю…');
+          if (blob.size < 2000) { if (ui && ui.pusto) { try { ui.pusto(); } catch (e) { /* экран уже сменился */ } } else toast('Слишком коротко'); return; }
+          if (ui && ui.zhdu) { try { ui.zhdu(true); } catch (e) { /* экран уже сменился */ } } else toast('Расшифровываю…');
           try {
             const b64 = await toB64(blob);
             const r = await api('/api/transcribe', { audio: { b64, mime: blob.type.split(';')[0] }, lang: { kz: 'kk', en: 'en' }[S.yazyk] || 'ru' });
             spend(1, r.ostatok); onText(r.text || '');
           } catch (e) { toast(e.message); }
+          finally { if (ui && ui.zhdu) { try { ui.zhdu(false); } catch (e) { /* экран уже сменился */ } } }
         };
         btn.classList.add('zapis'); S.voiceAbort = abort; if (ui) { try { ui.on(true); } catch (e) { /* экран уже сменился */ } } rec.start();
         tm = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 90000);
@@ -1877,20 +1939,20 @@
       if (e.target.closest('[data-pk-nazad]')) { root.innerHTML = telo(); return; }
       const op = e.target.closest('[data-pk-oplatil]');
       if (op) {
-        op.disabled = true;
+        const otp = zanyato(op, 'Отправляю…');
         try { const r = await api('/api/schet/oplatil', { schet: op.dataset.pkOplatil, chek: ($('#pkchek', root) || {}).value || '', iz: 'app' }); toast(r.soobshchenie_ru || r.soobshchenie || 'Получили'); b.close(); loadMe().then(() => { if ((location.hash || '').startsWith('#/kabinet') && S.me) drawKab(S.me); }); }
-        catch (er) { toast(er.message); op.disabled = false; }
+        catch (er) { otp(); toast(er.message); }
         return;
       }
       const k = e.target.closest('[data-kupit="paket"]'); if (!k) return;
       if (root.dataset.zhdu) return;   // счёт уже выставляется: второе нажатие по соседнему пакету не делает второй счёт
-      hap('medium'); k.disabled = true; root.dataset.zhdu = '1';
+      hap('medium'); const otp = zanyato(k, 'Открываю…'); root.dataset.zhdu = '1';
       try {
         const r = await api('/api/schet', { tip: 'paket', paket: k.dataset.paket }); await loadMe();
         const s = arr(S.me && S.me.scheta).find((x) => x.id === r.schet.id) || r.schet;
         root.innerHTML = schetHtml(s, (S.me && S.me.rekvizity) || r.rekvizity);
         if ((location.hash || '').startsWith('#/kabinet') && S.me) drawKab(S.me);
-      } catch (er) { toast(er.message); k.disabled = false; } finally { delete root.dataset.zhdu; }
+      } catch (er) { otp(); toast(er.message); } finally { delete root.dataset.zhdu; }
     };
     return b;
   }
@@ -1989,13 +2051,13 @@
     const otpravit = async () => {
       const m2 = $('#vpm').value.trim().toLowerCase();
       if (!/^[a-z0-9._+\-]{1,64}@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,24}$/.test(m2)) { /* как на сервере (pochta.ADRES_RE), без «%» */ st('Проверьте адрес почты', true); $('#vpm').focus(); return; }
-      const b = $('#vpgo'); b.disabled = true; st('');
+      const b = $('#vpgo'); const otp = zanyato(b, 'Отправляю…'); st('');
       try {
         const r = await api('/api/pochta/kod', { pochta: m2 }, { 'X-Login-Key': klyuch });
         adres = m2; $('#vpk').hidden = false; $('#vpkuda').textContent = 'Код отправили на ' + (r.kuda || m2) + '. Он действует 10 минут. Нет письма — загляните в «Спам».';
         pauza(60); const c = $('#vpc'); if (c) c.focus();
       } catch (e) { if (/скоро откроется/i.test(e.message)) { $('#vp').innerHTML = '<p class="small muted" style="margin-top:14px">' + esc(e.message) + '</p>'; return; } st(e.message, true); }
-      b.disabled = false;
+      otp();
     };
     f.addEventListener('submit', (e) => { e.preventDefault(); otpravit(); });
     $('#vpre').addEventListener('click', () => { $('#vpm').value = adres || $('#vpm').value; otpravit(); });
@@ -2188,7 +2250,7 @@
     try { const x = new URL(u); if (/^https?:$/.test(x.protocol) && SVOI_HOSTY.test(x.hostname)) return x.href; } catch (e) { /* не адрес */ }
     return '';
   }
-  window.JASA = { istChto, opKlyuch, opGotovo, openSec, api, esc, toast, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, kupitList, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
+  window.JASA = { istChto, opKlyuch, opGotovo, openSec, api, esc, toast, zanyato, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, kupitList, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
   window.addEventListener('jasa:ready', route);
   if (!window.JASA_DEFER) route();
 })();

@@ -200,7 +200,8 @@
     try { await api('/api/brend/sozdat', { name }); await load(); cur = 'golos'; draw(); } catch (e) { toast(e.message); }
   }
   async function template(kod) {
-    try { await api('/api/brend/shablon', { kod }); await load(); cur = 'logo'; draw(); toast('Карта Welluma собрана: лого, палитра, голос, право'); } catch (e) { toast(e.message); }
+    const otp = window.JASA.zanyato(document.getElementById('btpl'), 'Собираю…');   // 12.12: видно, что нажатие принято; второе нажатие не создаёт вторую карту
+    try { await api('/api/brend/shablon', { kod }); await load(); cur = 'logo'; draw(); toast('Карта Welluma собрана: лого, палитра, голос, право'); } catch (e) { otp(); toast(e.message); }
   }
 
   /* 07.12 · Александр: нажал на название бренда в шапке — хочет видеть все свои бренды и переходить между ними.

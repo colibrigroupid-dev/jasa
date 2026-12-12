@@ -82,7 +82,7 @@
         <p class="small muted" id="rlgp"></p></div>
       <p class="rl-cena" id="rlc"></p>
       <div class="rl-row"><button class="btn accent" type="submit">Начать · бесплатно</button></div></form>` +
-      (pr.length ? `<span class="caps rl-moi">Мои мультики</span><div class="rl-list">${pr.map((x) => `<a class="card rl-pr ${gor(x.format) ? 'gor' : ''}" href="#/reels?p=${esc(x.id)}">${x.kadr ? `<img src="${esc(absUrl(x.kadr))}" alt="">` : '<span class="rl-pusto"></span>'}<span class="rl-prt"><b data-no-i18n>${esc(x.nazvanie)}</b><span class="small muted">${x.gotov ? `<span>Готов</span> <span data-no-i18n>· ${x.gotov}</span>` : '<span>В работе</span>'} · ${sek(x.dlit)}</span></span></a>`).join('')}</div>` : '');
+      (pr.length ? `<span class="caps rl-moi">Мои мультики</span><div class="rl-list">${pr.map((x) => `<a class="card rl-pr ${gor(x.format) ? 'gor' : ''}" href="#/${x.po_shagam ? 'multik' : 'reels'}?p=${esc(x.id)}">${x.kadr ? `<img src="${esc(absUrl(x.kadr))}" alt="">` : '<span class="rl-pusto"></span>'}<span class="rl-prt"><b data-no-i18n>${esc(x.nazvanie)}</b><span class="small muted">${x.gotov ? `<span>Готов</span> <span data-no-i18n>· ${x.gotov}</span>` : '<span>В работе</span>'} · ${sek(x.dlit)}</span></span></a>`).join('')}</div>` : '');
     const f = $('#rlf');
     drawNovye();
     const val = (id) => ($(id + ' .chip.on', f) || {}).dataset.v;

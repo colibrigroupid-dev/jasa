@@ -87,9 +87,10 @@
   }
 
   async function poll(id, token) {
-    for (let i = 0; i < 160; i++) {
-      await new Promise((r) => setTimeout(r, 2500));
+    for (let i = 0; i < 280; i++) {   // около 7 минут каждые 2,5 с, потом ещё полчаса каждые 15 с — и человек видит, что разбор не брошен
+      await new Promise((r) => setTimeout(r, i < 160 ? 2500 : 15000));
       if (token !== S.pollToken || !$('#izres')) return;
+      if (i === 160 && !$('#izdolgo')) $('#izres').insertAdjacentHTML('beforeend', '<p class="small muted" id="izdolgo" role="status">Разбор идёт дольше обычного. Результат появится здесь.</p>');
       let j; try { j = await api('/api/izuchit/' + id); } catch (e) { continue; }
       if (j.etap && $('#izet')) $('#izet').textContent = j.etap[0].toUpperCase() + j.etap.slice(1) + '…';
       if (j.status === 'idet') continue;
