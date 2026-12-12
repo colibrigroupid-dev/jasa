@@ -1403,3 +1403,9 @@ mark.ut{background:var(--warn-soft);color:var(--ink);border-radius:6px;padding:1
 .mob .composer .cmp-act .cmp-go{flex:1 1 0;min-width:0;height:48px}
 .mob .composer .cmp-act .cmp-go .cmp-l{align-items:center;text-align:center}
 .mob .composer.has-feed:not(:focus-within):not(.has) .cmp-act #fotobtn.cmp-k{flex:0 1 auto}
+
+/* 12.12 · «Сохранить» под готовой картинкой: строка под пальцем, 44 px */
+.imgs .img .sv{display:flex;align-items:center;min-height:44px;padding:0 2px;font-size:14px}
+/* 12.12 · три плитки ровно по трети: у плитки с картинкой 4/5 побеждало правило авто-высоты (она раздувалась, подпись и «Сохранить» вылезали из сетки на заголовки) */
+.imgs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.imgs.three .img:has(>img){aspect-ratio:auto}

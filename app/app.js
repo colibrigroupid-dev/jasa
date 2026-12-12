@@ -846,6 +846,7 @@
     el.addEventListener('click', (e) => {
       const h = e.target.closest('.hooks button'); if (h) { $$('.hooks button', el).forEach((b) => b.classList.toggle('on', b === h)); return; }
       const d = e.target.closest('.draw'); if (d) { drawImage(d, item); return; }
+      const sv = e.target.closest('a.sv'); if (sv) { hap('light'); e.preventDefault(); sohranitKartinku(sv); return; }
       if (e.target.closest('[data-pub]')) { if (utStop(item, el, postText(item))) return; hap('light'); publish(item, el); return; }
       if (e.target.closest('[data-edit]')) { hap('light'); editor(item, el); return; }
       if (e.target.closest('[data-svoya]')) { hap('light'); svoyaKartinka(item, el); return; }
@@ -910,11 +911,14 @@
   const actionsBlock = (extra) => `<div class="actions rv"><button class="btn sm" data-copy="self"><svg class="ic" style="width:18px;height:18px"><use href="#i-copy"/></svg>Скопировать</button>${extra || ''}<span class="dim small aimark" style="margin-left:auto;align-self:center">Метка ИИ добавится сама (закон РК № 230-VIII, ст. 21)</span></div>`;
   const imgCard = (im, cls, i) => `<div class="img ${cls || ''} rv" data-i="${i == null ? '' : i}" data-prompt="${esc(im.prompt)}" data-aspect="${esc(im.aspect || '4:5')}"><div class="ph"></div>${im.url ? `<img src="${esc(absUrl(im.url))}" alt="">` : '<button class="btn sm accent draw">Нарисовать · 12 кр</button>'}<div class="cap">${esc(im.caption || im.text || '')}</div></div>`;
 
+  // 12.12, проход «женщина 50»: готовую картинку было нечем сохранить — тап открывал просмотр без скачивания. Ссылка под картинкой;
+  // имя файла — с настоящим расширением (метка ИИ пишет .png/.jpg/.webp)
+  const svLink = (url, n) => `<a class="lnk sv" href="${esc(absUrl(url))}" download="jasa-kartinka-${esc(n || 1)}${(/\.(png|jpe?g|webp)(?:$|\?)/i.exec(String(url)) || ['', 'jpg'])[1].toLowerCase().replace(/^/, '.')}">Сохранить</a>`;
   function threeImgs(item) {
     const its = arr(item.imgItems);
     const logo = item.brand && item.brand.logo;
     if (its.length && item.svoe) return `<div class="caps rv" style="margin-top:16px">${its.length > 1 ? 'Ваши фото · первое — обложка' : 'Ваше фото'}</div><div class="imgs three">${its.filter((it) => it.url).map((it) => `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous">${it.ramka || it.ul ? `<div class="cap">${it.ramka && it.ul ? 'в рамке · обработано' : it.ramka ? 'в рамке' : 'обработано'}</div>` : ''}</div>`).join('')}</div>${J_RAMKA() && !item.shablon ? `<details class="more rv"${its.some((it) => it.ramka) ? ' open' : ''}><summary>Ещё: рамка вокруг фото</summary><div class="zh-knopki" style="margin-top:10px"><button type="button" class="btn sm accent" data-ramka>${its.some((it) => it.ramka) ? 'Другая рамка' : 'Оформить в рамку'}</button><span class="small dim" style="align-self:center">Фото не меняем — вокруг него фон, заголовок и название</span></div></details>` : ''}`;
-    if (its.length) return `<div class="caps rv" style="margin-top:16px">Выберите картинку${logo ? ' · лого поставим без искажений' : ''}</div><div class="imgs three">${its.map((it) => it.url ? `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous"><div class="cap">вариант ${esc(it.variant)}${it.svoya ? ' · по вашему описанию' : ''}</div>${logo ? `<button class="btn sm accent withlogo" data-src="${esc(absUrl(it.url))}" data-logo="${esc(absUrl(logo.url))}" data-ugol="${esc(logo.ugol)}" style="position:absolute;top:8px;right:8px">С лого</button>` : ''}</div>` : it.dorisovat ? `<div class="img dor rv" data-v="${esc(it.variant)}" data-kod="${esc(it.kod || '')}" data-prompt="${esc(it.prompt || '')}" data-aspect="${esc(it.aspect || '4:5')}"><div class="ph"></div><button class="btn sm accent draw" type="button">Нарисовать · 12 кр</button><div class="cap">вариант ${esc(it.variant)} · другой художник</div></div>` : `<div class="img rv"><div class="ph"></div><div class="cap">вариант ${esc(it.variant)}: ${esc(it.error || 'не вышло')}</div></div>`).join('')}</div>`;
+    if (its.length) return `<div class="caps rv" style="margin-top:16px">Выберите картинку${logo ? ' · лого поставим без искажений' : ''}</div><div class="imgs three">${its.map((it) => it.url ? `<div class="img rv"><img src="${esc(absUrl(it.url))}" alt="" loading="lazy" crossorigin="anonymous"><div class="cap">вариант ${esc(it.variant)}${it.svoya ? ' · по вашему описанию' : ''}</div>${svLink(it.url, it.variant)}${logo ? `<button class="btn sm accent withlogo" data-src="${esc(absUrl(it.url))}" data-logo="${esc(absUrl(logo.url))}" data-ugol="${esc(logo.ugol)}" style="position:absolute;top:8px;right:8px">С лого</button>` : ''}</div>` : it.dorisovat ? `<div class="img dor rv" data-v="${esc(it.variant)}" data-kod="${esc(it.kod || '')}" data-prompt="${esc(it.prompt || '')}" data-aspect="${esc(it.aspect || '4:5')}"><div class="ph"></div><button class="btn sm accent draw" type="button">Нарисовать · 12 кр</button><div class="cap">вариант ${esc(it.variant)} · другой художник</div></div>` : it.prompt ? `<div class="img dor nev rv" data-v="${esc(it.variant)}" data-kod="${esc(it.kod || '')}" data-prompt="${esc(it.prompt)}" data-aspect="${esc(it.aspect || '4:5')}"><div class="ph"></div><button class="btn sm accent draw" type="button">Нарисовать · 12 кр</button><div class="cap">вариант ${esc(it.variant)} не вышел</div></div>` : `<div class="img rv"><div class="ph"></div><div class="cap">вариант ${esc(it.variant)}: ${esc(it.error || 'не вышло')}</div></div>`).join('')}</div>${its.some((it) => !it.url && !it.dorisovat && it.prompt) ? '<p class="small muted img-nev rv" style="margin-top:8px"><b>Картинка не нарисовалась.</b> Кредиты за картинку не списаны.</p>' : ''}`;
     if (item.imgJob && item.imgZhdali) return `<div class="warn img-err rv"><p><b>Картинка рисуется дольше обычного.</b> Она появится здесь, когда будет готова; кредиты за неё спишем только за готовую.</p><div class="zh-knopki"><button type="button" class="btn sm accent" data-proverit>Проверить ещё раз</button></div></div>`;
     if (item.imgJob) return `<div class="working rv" style="margin-top:16px"><span class="spin"></span><span>Рисую, 1–2 минуты…</span></div>`;
     if (item.imgError && ['post', 'afisha', 'karusel'].includes(item.tip)) return `<div class="warn img-err rv"><p><b>Картинка не нарисовалась.</b> Кредиты за неё не списаны. Текст поста готов — картинку можно нарисовать ещё раз.</p><div class="zh-knopki"><button type="button" class="btn sm accent" data-perenarisovat>Нарисовать ещё раз · до ${esc(cenaSvoya())} кр</button><button type="button" class="btn sm quiet" data-svoya>Описать картинку самому</button></div></div>`;
@@ -1160,6 +1164,19 @@
   }
   function renderRaw(r) { return `<pre class="posttext rv">${esc(JSON.stringify(r, null, 2))}</pre>`; }
 
+  // «Сохранить» под картинкой. В Telegram — его окно сохранения. В браузере картинка лежит на другом адресе (api.jasa.asia): там download
+  // у ссылки не действует, тап увёл бы человека из приложения. Поэтому забираем файл сами и отдаём браузеру как свой.
+  async function sohranitKartinku(a) {
+    const url = a.href, imya = a.getAttribute('download') || 'jasa-kartinka.jpg';
+    if (TG && TG.downloadFile && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0')) { TG.downloadFile({ url, file_name: imya }); return; }
+    if (a.dataset.idet) return; a.dataset.idet = '1';
+    try {
+      const r = await fetch(url); if (!r.ok) throw new Error('файл не отдан');
+      const u = URL.createObjectURL(await r.blob()), t = document.createElement('a'); t.href = u; t.download = imya; document.body.appendChild(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+    } catch (err) { window.open(url, '_blank', 'noopener'); }   // не забрали — открываем картинку рядом, приложение остаётся на месте
+    finally { delete a.dataset.idet; }
+  }
+
   async function drawImage(btn, item) {
     const card = btn.closest('.img, .var');
     const prompt = btn.dataset.prompt || (card && card.dataset.prompt);
@@ -1171,7 +1188,12 @@
       spend(r.kredity, r.ostatok);
       const img = document.createElement('img'); img.src = absUrl(r.image); img.alt = '';
       (card.querySelector('.pv') || card).prepend(img); btn.remove();
-      if (card.dataset.v && item && item.imgItems) { const it = item.imgItems[+card.dataset.v - 1]; if (it) { it.url = r.image; delete it.dorisovat; } store.set('feed', S.feed); }
+      if (card.dataset.v && item && item.imgItems) { const it = item.imgItems[+card.dataset.v - 1]; if (it) { it.url = r.image; delete it.dorisovat; delete it.error;
+          // плитку доводим на месте, карточку не перерисовываем: рядом может ещё рисоваться соседний вариант (его кнопка ожила бы — второе списание), а выбранный заголовок живёт в разметке
+          const cap = card.querySelector('.cap'), sh = card.closest('.sheet'); card.classList.remove('dor');
+          if (cap) { if (card.classList.contains('nev')) cap.textContent = 'вариант ' + it.variant; if (!card.querySelector('a.sv')) cap.insertAdjacentHTML('afterend', svLink(r.image, it.variant)); }
+          card.classList.remove('nev'); const nv = sh && sh.querySelector('.img-nev'); if (nv && !item.imgItems.some((x) => !x.url && !x.dorisovat && x.prompt)) nv.remove(); }
+        store.set('feed', S.feed); }
       const i = card.dataset.i; if (item && item.result) { if (i !== '' && arr(item.result.images)[i]) item.result.images[i].url = r.image; else if (item.tip === 'rils' && item.result.cover) item.result.cover.url = r.image; else if (item.tip === 'afisha') { const k = $$('.var', btn.closest('.sheet')).indexOf(card); if (arr(item.result.variants)[k]) item.result.variants[k].url = r.image; } store.set('feed', S.feed); }
     } catch (e) { btn.disabled = false; btn.textContent = 'Нарисовать · 12 кр'; toast(e.message); }
   }
