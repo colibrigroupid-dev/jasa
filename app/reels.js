@@ -207,7 +207,7 @@
     const risuyu = sc.some((s) => idet(s.kadr)), nado = sc.filter((s) => !ready(s.kadr) && !idet(s.kadr)), nadoKadrov = nado.length;
     const cenaKadrov = nado.reduce((a, s) => a + (s.kadr_cena == null ? P.ceny.kadr : s.kadr_cena), 0);
     box.classList.toggle('rl-gor', gor(b.format));
-    const est = P.kartinki.map((x) => x.rol), ktoBylo = ($('#rlkto', box) || {}).value || '';
+    const est = P.kartinki.map((x) => x.rol), ktoBylo = ($('#rlkto', box) || {}).value || '', obrazBylo = ($('#rlobraz', box) || {}).value || '';
     box.innerHTML = `<div class="rl-head"><h2 data-no-i18n>${esc(P.nazvanie)}</h2>
         <p class="small muted">${sek(b.dlit)} · <span>${FMT[b.format] || FMT['9:16']}</span> <span data-no-i18n>${esc(b.format || '9:16')}</span> · <span>${STIL[b.stil]}</span> · <span>${GOLOS[b.golos]}</span> · <span>${b.yazyk === 'kz' ? 'Субтитры на казахском' : 'Субтитры на русском'}</span></p>
         <p class="rl-ideya" data-no-i18n>${esc(b.ideya)}</p></div>
@@ -215,6 +215,8 @@
         ${P.kartinki.length < L.max_kartinok ? `<label class="rl-nrol"><span>Следующая картинка:</span> ${rolSel(svobodnaya(est), 'id="rlnr"')}</label>` : ''}
         ${L.geroj_kr && !geroiIdut().length && P.kartinki.length < L.max_kartinok ? `<div class="rl-gf"><b>Герой по фото</b>
           <p class="small muted">Нарисуем героя мультика по фото взрослого человека. Фото обработает ИИ-сервис, у нас оно не хранится: остаётся только рисунок.</p>
+          <div class="field rl-obr"><label for="rlobraz">Каким нарисовать</label><textarea id="rlobraz" rows="2" maxlength="200" placeholder="Например: в зелёном плаще, с длинными волосами, как эльф"></textarea>
+            <p class="small muted">Одежда, причёска, образ, настроение — как вы видите героя. Лицо, возраст и фигура останутся как на фото. Можно не заполнять.</p></div>
           <div class="rl-row"><input id="rlkto" maxlength="40" placeholder="Кто это: имя или «подруга»" aria-label="Кто это">
             <label class="btn sm accent" id="rlgfb"><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="rlgf"><span>Нарисовать по фото</span> · ${kr(L.geroj_kr)}</label></div></div>` : ''}
         ${arr(P.geroi_foto).filter((g) => g.error && g.status === 'oshibka').map((g) => `<p class="warn small">${esc(g.error)}</p>`).join('')}
@@ -237,7 +239,8 @@
         <div class="rl-row"><button class="btn sm quiet" type="button" id="rlcopy">Скопировать подпись</button>${sc[0] && sc[0].kadr.url ? '<button class="btn sm quiet" type="button" id="rlobl">Скачать обложку</button>' : ''}</div>
         <p class="small muted">Обложка — первый кадр с названием: в сетке профиля виден её центр.</p></section>` : ''}
       <div class="rl-niz"><span class="small muted"><span>Потрачено:</span> ${kr(P.potracheno)}</span><button class="btn sm quiet" type="button" id="rldel">Удалить мультик</button></div>`;
-    if (ktoBylo && $('#rlkto', box)) $('#rlkto', box).value = ktoBylo;   // набранное имя переживает перерисовку
+    if (ktoBylo && $('#rlkto', box)) $('#rlkto', box).value = ktoBylo;
+    if (obrazBylo && $('#rlobraz', box)) $('#rlobraz', box).value = obrazBylo;   // и пожелание тоже   // набранное имя переживает перерисовку
     bind(box);
     if (window.JASA_I18N) window.JASA_I18N.sledit();
     avtoSborka();
@@ -294,13 +297,14 @@
     if (gf) gf.onchange = async () => {
       const file = gf.files[0]; if (!file) return;
       const kto = $('#rlkto').value.trim();
+      const obraz = (($('#rlobraz') || {}).value || '').trim();
       const da = await ask('На фото один взрослый человек, и он согласен стать героем мультика? Детей по фото не рисуем.');
       let k = null;
       if (da) { try { k = await szhat(file); } catch (e) { toast('Картинка не открылась — попробуйте другую'); } }
       gf.value = '';
       if (!k || !(await sohranit(true))) return;
       $('#rlgfb').classList.add('rl-zan');
-      if (!(await call(null, 'geroj_foto', { kto, soglasie: true, fajl: { b64: k.b64, mime: 'image/jpeg' } }))) { const b = $('#rlgfb'); if (b) b.classList.remove('rl-zan'); }
+      if (!(await call(null, 'geroj_foto', Object.assign({ kto, soglasie: true, fajl: { b64: k.b64, mime: 'image/jpeg' } }, obraz ? { obraz } : {})))) { const b = $('#rlgfb'); if (b) b.classList.remove('rl-zan'); }
     };
     $$('[data-kdel]', box).forEach((b) => { b.onclick = () => call(b, 'kartinka_ubrat', { id: b.dataset.kdel }, ''); });
     on('#rlplan', async (b) => { if (P.plan && !(await ask('Переписать план заново? Ваши правки и кадры заменятся новыми.'))) return; call(b, 'plan', {}, 'Пишу план…'); });
@@ -437,7 +441,7 @@
 .rl-pr.gor img,.rl-pr.gor .rl-pusto{width:96px;height:54px}
 .rl-gor .rl-sc{grid-template-columns:280px 1fr}.rl-gor .rl-kadr img,.rl-gor .rl-ph{aspect-ratio:16/9}.rl-gor .rl-ph.sm{aspect-ratio:auto}
 .rl-gor .rl-kach video{max-width:100%;aspect-ratio:16/9}
-.rl-gf{border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;margin:12px 0}.rl-gf .rl-row{margin-top:8px}.rl-gf input#rlkto{flex:1 1 200px;min-width:0}.rl-gf label.btn{cursor:pointer}.rl-zan{opacity:.5;pointer-events:none}.rl-gi{width:104px;height:104px;min-height:0;display:grid;place-items:center}
+.rl-gf{border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;margin:12px 0}.rl-gf .rl-row{margin-top:8px}.rl-gf .rl-obr{margin-top:10px}.rl-gf .rl-obr label{font-size:13px;color:var(--muted)}.rl-gf .rl-obr textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);resize:vertical}.rl-gf .rl-obr p{margin:6px 0 0}.rl-gf input#rlkto{flex:1 1 200px;min-width:0}.rl-gf label.btn{cursor:pointer}.rl-zan{opacity:.5;pointer-events:none}.rl-gi{width:104px;height:104px;min-height:0;display:grid;place-items:center}
 .rl-nrol{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}.rl-nrol>span{white-space:nowrap}.rl-nrol select{width:auto;max-width:220px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background-color:var(--field);color:var(--ink);min-height:36px}
 .rl-zam{margin-top:8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--warn-bg,#FFF3D6);color:var(--warn-ink,#7A5200);font-size:14px}.rl-zam ul{margin:4px 0 0 18px}
 @media (max-width:640px){.rl-gor .rl-sc{grid-template-columns:1fr}.rl-gor .rl-kadr img{max-width:100%}.rl-sc{grid-template-columns:1fr}.rl-kadr img{max-width:200px}.rl-kadr .rl-ph{aspect-ratio:auto;min-height:84px}.rl-2{grid-template-columns:1fr}.rl-row .btn{min-height:44px}}`;
