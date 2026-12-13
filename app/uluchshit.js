@@ -154,13 +154,13 @@
       const krugCena = Math.round(((oc.paket || {}).cena || 0) * (oc.krug_dolya || 0.5)); const planKr = Math.round(krugCena * 0.15);
       const ostanetsya = Math.floor((+S.credits || 0) - planKr);
       if (!(await J.confirm(`Спишем ${kr(planKr)} за план версии ${posl.uroven + 1}, останется ${ostanetsya} кр. Команда возьмёт версию ${posl.uroven}${slova ? ' и ваши слова' : ''} и покажет, что меняет по сценам. Переписывать или нет — решите после.`))) return;
-      e.target.disabled = true;
+      const otp = J.zanyato(e.target, 'Составляю план…');
       try {
         const r = await api('/api/scenariy/uluchshit/krug', { id: posl.id, cel, tekst: slova });
         const p2 = await api('/api/scenariy/uluchshit/plan', { id: r.zadanie.id });
         if (p2.ostatok != null) spend(0, p2.ostatok);
         ekranStatus(job, r.zadanie.id);
-      } catch (er) { toast(er.message); e.target.disabled = false; }
+      } catch (er) { toast(er.message); otp(); }
     });
   }
 
@@ -183,9 +183,9 @@
     $('#ul-pick').addEventListener('click', () => $('#ul-file').click());
     $('#ul-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) f.text().then((t) => { $('#ul-ta').value = t; }); });
     $('#ul-save').addEventListener('click', async (e) => {
-      e.target.disabled = true;
+      const otp = J.zanyato(e.target, 'Сохраняю…');
       try { await api('/api/scenariy/uluchshit/tekst', { razbor: job.id, text: $('#ul-ta').value }); toast('Текст сохранён'); const oc = await api('/api/scenariy/uluchshit/ocenka', { razbor: job.id }); ekranZadanie(job, oc); }
-      catch (er) { toast(er.message); e.target.disabled = false; }
+      catch (er) { toast(er.message); otp(); }
     });
   }
 
@@ -214,7 +214,7 @@
       if (!Object.values(prinyato).some((v) => v)) { toast('Отметьте хотя бы одну правку'); return; }
       const ok = await J.confirm(`Составить план за ${kr(pk.plan_kr)}? Разберём принятые правки по сценам и покажем, что меняем. Переписывать или нет — решите после.`);
       if (!ok) return;
-      e.target.disabled = true;
+      const otp = J.zanyato(e.target, 'Составляю план…');
       const intens = ($('#ul-int .chip.on') || {}).dataset ? $('#ul-int .chip.on').dataset.int : 'srednyaya';
       try {
         const r = await api('/api/scenariy/uluchshit/zadanie', { razbor: job.id, prinyato, otvety, intensivnost: intens, pitch: $('#ul-pitch').checked });
@@ -222,7 +222,7 @@
         const p = await api('/api/scenariy/uluchshit/plan', { id: r.zadanie.id });
         if (p.ostatok != null) spend(0, p.ostatok);
         ekranStatus(job, r.zadanie.id);
-      } catch (er) { toast(er.message); e.target.disabled = false; }
+      } catch (er) { toast(er.message); otp(); }
     });
   }
 
@@ -266,15 +266,15 @@
     const zag = z.cel ? `Версия ${esc(z.uroven)} · цель: ${esc(z.cel.imya)}${z.cel.slova ? ' · «' + esc(z.cel.slova.slice(0, 80)) + (z.cel.slova.length > 80 ? '…' : '') + '»' : ''} · ${kr(pk.cena)}` : `Версия ${esc(z.uroven || 2)} по правкам разбора · пакет «до ${esc(pk.do)} мин» · ${kr(pk.cena)}${z.pitch ? ' + питч' : ''}`;
     pokazat(shapka(job, shag, z) + `<div class="ul-blok" id="ul-root"><span class="caps">${zag}</span>${body}</div>`);
     $('#ul-back').addEventListener('click', back);
-    const rt = $('#ul-retry'); if (rt) rt.addEventListener('click', async () => { rt.disabled = true; try { const op = z.plan ? 'pravit' : 'plan'; const r = await api('/api/scenariy/uluchshit/' + op, { id: z.id }); if (r.ostatok != null) spend(0, r.ostatok); ekranStatus(job, z.id); } catch (e) { toast(e.message); rt.disabled = false; } });
+    const rt = $('#ul-retry'); if (rt) rt.addEventListener('click', async () => { const otp = J.zanyato(rt, 'Запускаю…'); try { const op = z.plan ? 'pravit' : 'plan'; const r = await api('/api/scenariy/uluchshit/' + op, { id: z.id }); if (r.ostatok != null) spend(0, r.ostatok); ekranStatus(job, z.id); } catch (e) { toast(e.message); otp(); } });
     const p2 = $('#ul-pitch2'); if (p2) p2.addEventListener('change', () => { $('#ul-pravit').textContent = `Переписать по плану · ${kr(pk.cena - pk.plan_kr + (p2.checked ? 400 : 0))}`; });
     const pv = $('#ul-pravit'); if (pv) pv.addEventListener('click', async () => {
       const pitch = $('#ul-pitch2').checked; const summa = pk.cena - pk.plan_kr + (pitch ? 400 : 0);
       const ok = await J.confirm(`Переписать сценарий по плану за ${kr(summa)}? Это остаток пакета${pitch ? ' и питч-пакет' : ''}; работа займёт до часа, результат придёт в Telegram.`);
       if (!ok) return;
-      pv.disabled = true;
+      const otp = J.zanyato(pv, 'Отправляю переписывать…'); if (p2) p2.disabled = true;   // запрос ушёл с этой галочкой — пока он идёт, её не переключить
       try { const r = await api('/api/scenariy/uluchshit/pravit', { id: z.id, pitch, ne_trogat: $$('.ul-nt:checked').map((c) => c.dataset.id) }); if (r.ostatok != null) spend(0, r.ostatok); ekranStatus(job, z.id); }
-      catch (e) { toast(e.message); pv.disabled = false; }
+      catch (e) { toast(e.message); otp(); if (p2) p2.disabled = false; }
     });
     if (st === 'gotovo') rezultat(job, z);
   }
@@ -309,7 +309,7 @@
         if (!p.gotov && !p.titul) {
           const oshibki = Object.entries(z.errors || {}).filter(([k2]) => /pitcher|vizual|kartink|koloda/.test(k2)).map(([, v]) => v).join(' · ');
           el.innerHTML = `<p class="ul-dim">${z.pitch && oshibki ? 'Питч-пакет не собрался, ' + (arr(Object.values(z.oplata || {})).length && (z.oplata.pitch || {}).vozvrashcheno ? '400 кр вернули на баланс. ' : '') + esc(oshibki) : 'Питч-пакет: логлайн, синопсис короткий и на страницу, презентация для фонда или продюсера с постером и кадрами.'}</p><div class="ul-row"><button class="btn sm accent" id="ul-pitch-add">${z.pitch && oshibki ? 'Собрать питч-пакет ещё раз' : 'Добавить питч-пакет'} · +400 кр</button></div>`;
-          const pa = $('#ul-pitch-add', el); if (pa) pa.addEventListener('click', async () => { if (!(await J.confirm('Собрать питч-пакет за 400 кр? Логлайн, синопсисы, постер, кадры и презентация по версии 2. Если не соберётся — вернём 400 кр.'))) return; pa.disabled = true; try { const r = await api('/api/scenariy/uluchshit/pitch', { id: z.id }); if (r.ostatok != null) spend(0, r.ostatok); ekranStatus(job, z.id); } catch (er) { toast(er.message); pa.disabled = false; } });
+          const pa = $('#ul-pitch-add', el); if (pa) pa.addEventListener('click', async () => { if (!(await J.confirm('Собрать питч-пакет за 400 кр? Логлайн, синопсисы, постер, кадры и презентация по версии 2. Если не соберётся — вернём 400 кр.'))) return; const otp = J.zanyato(pa, 'Запускаю…'); try { const r = await api('/api/scenariy/uluchshit/pitch', { id: z.id }); if (r.ostatok != null) spend(0, r.ostatok); ekranStatus(job, z.id); } catch (er) { toast(er.message); otp(); } });
           return;
         }
         el.innerHTML = `<div class="ul-row" style="margin:0 0 12px">${p.pid ? `<button class="btn sm accent" id="ul-koloda">Открыть презентацию · ${esc(p.slajdov || '')} слайдов → PPTX / PDF</button>` : '<span class="ul-dim">колода не собралась</span>'}</div>
@@ -353,16 +353,16 @@
     const ud = $('#ul-dalshe'); if (ud) ud.addEventListener('click', async () => {
       const ostanetsya = Math.floor((+S.credits || 0) - planKr);
       if (!(await J.confirm(`Спишем ${kr(planKr)} за план версии ${uv + 1}, останется ${ostanetsya} кр. Команда возьмёт главное замечание критика и покажет, что меняет. Переписывать или нет — решите после.`))) return;
-      ud.disabled = true;
+      const otp = J.zanyato(ud, 'Составляю план…');
       try { const r = await api('/api/scenariy/uluchshit/krug', { id: z.id, cel: 'svoe', tekst: glavnoe }); const p2 = await api('/api/scenariy/uluchshit/plan', { id: r.zadanie.id }); if (p2.ostatok != null) spend(0, p2.ostatok); ekranStatus(job, r.zadanie.id); }
-      catch (er) { toast(er.message); ud.disabled = false; }
+      catch (er) { toast(er.message); otp(); }
     });
     $$('#ul-res .ul-tabs .chip').forEach((b) => b.addEventListener('click', () => { $$('#ul-res .ul-tabs .chip').forEach((c) => c.classList.toggle('on', c === b)); draw(b.dataset.tab); }));
     $('#ul-res').addEventListener('click', async (e) => {
       const f = e.target.closest('[data-f]');
-      if (f) { f.disabled = true; try { const r = await api('/api/scenariy/uluchshit/fajl', { id: z.id, ext: f.dataset.f, versiya: f.dataset.v ? 1 : 2 }); skachat(r); } catch (er) { toast(er.message); } f.disabled = false; return; }
+      if (f) { const otp = J.zanyato(f, 'Готовлю файл…'); try { const r = await api('/api/scenariy/uluchshit/fajl', { id: z.id, ext: f.dataset.f, versiya: f.dataset.v ? 1 : 2 }); skachat(r); } catch (er) { toast(er.message); } otp(); return; }
       const o = e.target.closest('[data-otkat]');
-      if (o) { o.disabled = true; try { await api('/api/scenariy/uluchshit/otkat', { id: z.id, scena: o.dataset.otkat, vernut: o.dataset.v === '1' }); toast(o.dataset.v === '1' ? 'Сцена возвращена к вашей версии' : 'Взяли версию 2'); ekranStatus(job, z.id); } catch (er) { toast(er.message); o.disabled = false; } }
+      if (o) { const otp = J.zanyato(o, 'Меняю…'); try { await api('/api/scenariy/uluchshit/otkat', { id: z.id, scena: o.dataset.otkat, vernut: o.dataset.v === '1' }); toast(o.dataset.v === '1' ? 'Сцена возвращена к вашей версии' : 'Взяли версию 2'); ekranStatus(job, z.id); } catch (er) { toast(er.message); otp(); } }
     });
   }
 

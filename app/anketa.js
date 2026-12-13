@@ -252,7 +252,7 @@
     if (!P) {
       try {
         const r = await api('/api/reels/sozdat', { brif: { ideya: sobrat({ Идея: t }), dlit: DLIT, stil: '3d', golos: 'bez_slov', yazyk: kzUi() ? 'kz' : 'ru', format: '9:16' }, kartinki: [], chernovik: true });
-        P = r.proekt; history.replaceState(null, '', '#/multik?p=' + P.id); sozdatErr = false;
+        P = r.proekt; history.replaceState(history.state, '', '#/multik?p=' + P.id); sozdatErr = false;
       } catch (e) { sozdatErr = true; draw(); return; }
     } else if (!(await brifSohranit({ Идея: t }))) return;
     vid = null; sig = ''; pomState = null; draw();

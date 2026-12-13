@@ -225,7 +225,7 @@
       if (!$('#fopravo', b.el).checked) { toast('Отметьте, что у вас есть право на эти фото'); $('#fopravo', b.el).focus(); return; }
       if (n.ul > 0 && !$('#fodeti', b.el).checked) { toast('Отметьте, что на фото нет детей, — или выключите улучшение'); $('#fodeti', b.el).focus(); return; }
       store.set('fotoPravo', 1); store.set('fotoRazmer', n.razmer); store.set('fotoFiltr', n.filtr); store.set('fotoSila', n.sila);
-      const btn = $('#fogo', b.el); btn.disabled = true;
+      const btn = $('#fogo', b.el); btn.disabled = true; btn.textContent = 'Загружаю…';
       const nov = [];
       try {
         const fb = $('#fobrend', b.el);
@@ -269,7 +269,7 @@
       const d = $('#fodone', b.el); d.textContent = vybor.length ? `Готово · ${vybor.length} фото` : 'Готово';
     };
     if (MOI) draw();
-    else $('#fogrid', b.el).insertAdjacentHTML('beforeend', '<div class="fo-wait working"><span class="spin"></span></div>');
+    else $('#fogrid', b.el).insertAdjacentHTML('beforeend', '<div class="fo-wait working" role="status" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 0"><span class="spin"></span><span>Открываю ваши фото…</span></div>');
     api('/api/foto').then((r) => { MOI = arr(r.items); const est = new Set(MOI.map((x) => x.id)); vybor = vybor.filter((id) => est.has(id)); draw(); }).catch((e) => { toast(e.message); if (!MOI) { MOI = []; draw(); } });
     $('#fofile', b.el).addEventListener('change', (e) => {
       const fs = Array.from(e.target.files || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)); e.target.value = '';
@@ -282,8 +282,12 @@
       const dl = e.target.closest('[data-fdel]');
       if (dl) {
         e.stopPropagation(); const id = dl.dataset.fdel;
-        if (!(await J.confirm('Удалить это фото? Из готовых постов оно тоже пропадёт.'))) return;
-        try { await api('/api/foto/udalit', { id }); MOI = arr(MOI).filter((x) => x.id !== id); vybor = vybor.filter((x) => x !== id); if (arr(S.foto).some((x) => x.id === id)) { S.foto = S.foto.filter((x) => x.id !== id); store.set('foto', S.foto); } draw(); } catch (er) { toast(er.message); }
+        const pl = dl.closest('.fo-it'); if (pl && pl.dataset.udal) return;   // это фото уже удаляется: второй тап по крестику ничего не делает
+        if (pl) pl.dataset.udal = '1';
+        if (!(await J.confirm('Удалить это фото? Из готовых постов оно тоже пропадёт.'))) { if (pl) pl.removeAttribute('data-udal'); return; }
+        if (pl) { pl.disabled = true; pl.style.opacity = '.35'; }   // пока удаляется — плитка бледная и не нажимается
+        toast('Удаляю фото…');
+        try { await api('/api/foto/udalit', { id }); toast('Фото удалено'); MOI = arr(MOI).filter((x) => x.id !== id); vybor = vybor.filter((x) => x !== id); if (arr(S.foto).some((x) => x.id === id)) { S.foto = S.foto.filter((x) => x.id !== id); store.set('foto', S.foto); } draw(); } catch (er) { toast(er.message); if (pl) { pl.disabled = false; pl.style.opacity = ''; pl.removeAttribute('data-udal'); } }
         return;
       }
       const it = e.target.closest('[data-fid]');

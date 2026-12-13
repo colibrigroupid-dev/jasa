@@ -37,7 +37,7 @@
   function zabratAnketu() {
     const m = (location.hash.split('?')[1] || '').match(/(?:^|&)a=([A-Za-z0-9_-]{4,6000})/); if (!m) return;
     try { const o = JSON.parse(b64u(m[1])); if (o && L_TIPY.includes(o.t) && String(o.m || '').length > 4) store.set('pzAnketa', Object.assign({}, o, { n: Math.max(0, Math.min(60, +o.n || 0)) || undefined, ts: Date.now() })); } catch (e) { /* битая ссылка — просто откроем раздел */ }
-    history.replaceState(null, '', '#/prezentacii');
+    history.replaceState(history.state, '', '#/prezentacii');
   }
   const L_TIPY = ['diplom', 'kursovaya', 'pitch', 'kp', 'produkt', 'otchet'];
   const anketa = () => { const a = store.get('pzAnketa', null); return a && Date.now() - (a.ts || 0) < 3 * 86400e3 ? a : null; };
@@ -146,7 +146,7 @@
         const mt = $('#pzmat', form) && $('#pzmat', form).value.trim();
         if (fajl || mt) { go.innerHTML = '<span class="spin"></span> Читаю материалы…'; pr = (await api('/api/prezentacii/material', fajl ? { pid: pr.id, fajl: { b64: await toB64(fajl), imya: fajl.name } } : { pid: pr.id, tekst: mt })).proekt; }
         P = pr; cur = 'struktura'; screen._pid = P.id;
-        history.replaceState(null, '', '#/prezentacii?p=' + P.id);
+        history.replaceState(history.state, '', '#/prezentacii?p=' + P.id);
         zanyat = false; draw(); run('struktura', {}, (P.komanda === 'student' ? 'Методист' : 'Стратег') + ' собирает структуру… 20–40 секунд');
       } catch (err) { toast(err.message); go.disabled = false; go.textContent = 'Собрать структуру'; zanyat = false; }
     });
@@ -626,6 +626,7 @@
       await fontsReady();
       const blob = kak === 'pptx' ? await pptx() : await pdf(kak === 'pdf-rech');
       okExpo();
+      if (TG && window.Telegram && window.Telegram.WebApp) btn.innerHTML = '<span class="spin"></span> Отправляю файл…';   // в Telegram файл сначала уходит на сервер — это секунды, и кнопка об этом говорит
       await otdat(blob, imya() + (kak === 'pdf-rech' ? '-s-rechyu' : '') + (kak === 'pptx' ? '.pptx' : '.pdf'), kak === 'pptx' ? 'pptx' : 'pdf');
     } catch (e) { toast('Не собралось: ' + e.message); }
     cernovik = false; expo = null; btn.disabled = false; btn.textContent = o;

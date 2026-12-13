@@ -12,13 +12,17 @@
   const sec = (b, kod) => (b.sections[kod] || (b.custom || []).find((c) => c.kod === kod) || { fields: {}, files: [] });
   const sch = (kod) => (D.schema.find((s) => s.kod === kod) || { kod, name: ((B().custom || []).find((c) => c.kod === kod) || {}).name || 'Папка', opis: 'Своя папка: всё, что агенты должны знать. Текст попадёт в контекст каждого поста.', files: true, agent: 'все агенты', fields: [{ key: 'tekst', label: 'Содержимое', hint: 'заметки, правила, факты' }] });
 
+  const logoOf = (b) => { const f = b && b.sections && b.sections.logo && b.sections.logo.files; return f && f[0] && f[0].url ? f[0].url : null; };
+
   function remember(b) {
     S.brandId = b ? b.id : null; S.brandName = b ? b.name : null;
+    S.brandLogo = logoOf(b); store.set('brandLogo', S.brandLogo);   // 13.12: лого в шапке вместо буквы
     /* 10.11: адрес, запись и часы из папки «Призыв и контакты» — лист «Создать» показывает, что они уже есть */
     const kf = (b && b.sections && b.sections.kontakty && b.sections.kontakty.fields) || {}; const one = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 120);
     S.brandFakty = b ? { adres: one(kf.adres), kontakt: one(kf.ssylki), chasy: one(kf.chasy) } : null; store.set('brandFakty', S.brandFakty);
     if (b && J.openSec) J.openSec('brend');
     store.set('brandId', S.brandId); store.set('brandName', S.brandName);
+    if (J.drawHead) J.drawHead();
   }
 
   async function load() {
@@ -211,8 +215,19 @@
     if (vyborIdet) return; vyborIdet = true;
     try { await load(); } catch (e) { toast(e.message); return; } finally { vyborIdet = false; }
     if (!D.brands.length) { location.hash = '#/brend'; return; }
-    const row = (x) => { const on = x.id === D.active; return `<button type="button" class="bs-row ${on ? 'on' : ''}" data-bid="${esc(x.id)}" aria-pressed="${on}"><span class="av" data-no-i18n>${esc(String(x.name || '').trim().charAt(0).toUpperCase())}</span><span class="tx"><b data-no-i18n>${esc(x.name)}</b><small>${on ? 'Сейчас пишем от него' : 'Перейти к этому бренду'}</small></span>${on ? '<svg class="ic bv-ok" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</button>`; };
-    const s = J.bsheet(`${J.bsHead('Мои бренды')}<div class="bvybor">${D.brands.map(row).join('')}</div><button type="button" class="btn accent bv-new" data-bnew>+ Новый бренд</button><a class="bs-link" href="#/brend" data-bs-close>Открыть карту бренда</a>`);
+    const row = (x) => { const on = x.id === D.active; return `<button type="button" class="bs-row ${on ? 'on' : ''}" data-bid="${esc(x.id)}" aria-pressed="${on}">${J.brandAva(x.name, logoOf(x))}<span class="tx"><b data-no-i18n>${esc(x.name)}</b><small>${on ? 'Сейчас пишем от него' : 'Перейти к этому бренду'}</small></span>${on ? '<svg class="ic bv-ok" aria-hidden="true"><use href="#i-check"/></svg>' : ''}</button>`; };
+    const s = J.bsheet(`${J.bsHead('Мои бренды')}<div class="bvybor">${D.brands.map(row).join('')}</div>${B() && !logoOf(B()) ? `<label class="bs-link bv-logo"><input type="file" accept="image/png,image/jpeg,image/webp" hidden data-blogo><span>+ Загрузить лого: ${esc(B().name)}</span></label>` : ''}<button type="button" class="btn accent bv-new" data-bnew>+ Новый бренд</button><a class="bs-link" href="#/brend" data-bs-close>Открыть карту бренда</a>`);
+    /* 13.12 · Александр: у бренда без лого — загрузка прямо отсюда, без похода в карту бренда. Пока файл идёт, строка говорит об этом. */
+    s.el.addEventListener('change', async (e) => {
+      const inp = e.target.closest('[data-blogo]'); const file = inp && inp.files[0]; if (!file) return;
+      const sp = inp.parentNode.querySelector('span'); const bylo = sp.innerHTML;
+      inp.disabled = true; sp.innerHTML = '<span class="spin"></span> Загружаю лого…';
+      try { await api('/api/brend/fajl', { bid: D.active, kod: 'logo', fajl: await prepare(file, 'logo') }); await load(); }
+      catch (er) { toast('Лого не загрузилось: ' + er.message); inp.disabled = false; inp.value = ''; sp.innerHTML = bylo; return; }
+      toast('Лого загружено'); s.close();
+      if ((location.hash || '').startsWith('#/brend')) J.route();
+      vybor();   // список открывается заново — уже с лого
+    });
     const zamok = (v) => $$('[data-bid]', s.el).forEach((x) => { x.disabled = v; });
     s.el.addEventListener('click', async (e) => {
       if (e.target.closest('[data-bnew]')) {

@@ -39,6 +39,7 @@
     session: store.get('session', null),
     brandId: store.get('brandId', null),
     brandName: store.get('brandName', null),
+    brandLogo: store.get('brandLogo', null),
     me: null,
     ceny: { image: 12, zadanie: { post: 21, afisha: 21, karusel: 21, rils: 6, plan: 6, dna: 6 }, zadanie_3: { post: 45, afisha: 45, karusel: 45, rils: 6, plan: 6, dna: 6 }, depo_prochitat: 2 },   // запас до ответа /api/ceny: одна картинка 21, три — 45 (09.11: было 45 и 45 — «Тарифы» показывали «пост с картинкой до 45»)
     recepty: [],
@@ -47,12 +48,14 @@
     lastError: '',
   };
   function spend(k, ostatok) { S.credits = typeof ostatok === 'number' ? ostatok : Math.max(0, Math.round((S.credits - (k || 0)) * 10) / 10); store.set('credits', S.credits); drawCredits(); }
+  // адрес сервера нужен уже первой отрисовке шапки (лого бренда из памяти браузера) — объявлен до неё
+  const API_BASE = /^(jasa\.asia|www\.jasa\.asia)$/.test(location.hostname) ? 'https://api.jasa.asia' : '';
+  const logoFon = {};   // адрес лого → светлое ли оно; объявлено до первого drawHead(): шапка рисуется уже при старте, из памяти браузера
   function drawCredits() { drawHead(); $('#cred').textContent = Math.floor(+S.credits || 0); $('#cred').title = S.credits + ' кр'; $('#credbar').style.width = Math.min(100, S.credits / 3) + '%'; const ta = document.getElementById('ask'); if (ta) ta.dispatchEvent(new Event('input')); }
   drawCredits();
 
   // ---------- Telegram Mini App ----------
   const TG = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
-  const API_BASE = /^(jasa\.asia|www\.jasa\.asia)$/.test(location.hostname) ? 'https://api.jasa.asia' : '';
   if (TG) {
     try { TG.ready(); TG.expand(); document.documentElement.classList.add('tg'); if (TG.setHeaderColor) TG.setHeaderColor('#F5F1E8'); if (TG.setBackgroundColor) TG.setBackgroundColor('#F5F1E8'); } catch (e) { /* старый клиент */ }
   }
@@ -62,7 +65,23 @@
   const INERT_SEL = '#main, .rail, #tabbar, #mhead, #composer, #fab';
   const syncOverlays = () => { const on = overlays.length > 0; $$(INERT_SEL).forEach((e) => { if (on) e.setAttribute('inert', ''); else e.removeAttribute('inert'); }); if (TG && TG.BackButton) { try { (on || backNeeded()) ? TG.BackButton.show() : TG.BackButton.hide(); } catch (e) { /* старый клиент */ } } };
   const backNeeded = () => { const h = (location.hash || '#/sozdat').replace('#/', '').split('?')[0]; return !!routes[h] && !ROOT_TABS.includes(h); };
-  if (TG) { try { if (TG.disableVerticalSwipes) TG.disableVerticalSwipes(); if (TG.BackButton) TG.BackButton.onClick(() => { if (overlays.length) { overlays[overlays.length - 1].close(); return; } if (window.JASA && window.JASA.tgNazad && window.JASA.tgNazad()) return; if (history.length > 1) history.back(); else location.hash = '#/sozdat'; }); } catch (e) { /* старый клиент */ } }
+  /* 13.12 · Александр: «стрелочку назад — там, где она у всех», чтобы вернуться туда, где был. Стрелка стоит слева в шапке на всех
+     вложенных экранах; сама шапка её рисует (drawHead). Путь по экранам помним сами: history.length считает и чужие страницы,
+     и «назад» с первого экрана приложения уводил бы человека с сайта. Нет своего пути — возвращаем на «Создать». */
+  // «Назад» = шаг назад в истории браузера, пока она внутри приложения. Номер шага лежит в history.state: по нему видно, вернулся человек
+  // или пришёл на тот же экран по ссылке (свой список экранов эти случаи путал и расходился с историей). Номер 0 — первый экран захода.
+  let hod = 0;
+  const hodIz = () => { try { const s = history.state; return s && typeof s.jn === 'number' ? s.jn : null; } catch (e) { return null; } };
+  const hodV = (n) => { hod = n; try { history.replaceState(Object.assign({}, history.state, { jn: n }), ''); } catch (e) { /* история закрыта — номер живёт в памяти */ } };
+  if (hodIz() === null) hodV(0); else hod = hodIz();
+  window.addEventListener('hashchange', () => { const n = hodIz(); if (n === null) hodV(hod + 1); else hod = n; });
+  function nazad() {
+    if (overlays.length) { overlays[overlays.length - 1].close(); return; }
+    if (window.JASA && window.JASA.tgNazad && window.JASA.tgNazad()) return;
+    if (hod > 0) history.back(); else location.hash = '#/sozdat';
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('#mback')) nazad(); });
+  if (TG) { try { if (TG.disableVerticalSwipes) TG.disableVerticalSwipes(); if (TG.BackButton) TG.BackButton.onClick(nazad); } catch (e) { /* старый клиент */ } }
   // лёгкий отклик на касание: в Telegram — родной, в браузере на Android — короткая вибрация
   const hap = (k) => { try { const H = TG && TG.HapticFeedback; if (H) { if (k === 'success' || k === 'error') H.notificationOccurred(k); else if (k === 'sel') H.selectionChanged(); else H.impactOccurred(k || 'light'); } else if (navigator.vibrate && k !== 'sel') navigator.vibrate(k === 'medium' ? 15 : 8); } catch (e) { /* без отклика */ } };
   // клавиатура: на iOS окно не сжимается, поэтому высоту клавиатуры считаем сами и поднимаем поле
@@ -287,14 +306,40 @@
   if (S.brandId) S.open.includes('brend') || S.open.push('brend');   // бренд уже есть — его раздел сразу в меню
   drawNav();
   S.meP.then(() => { if (S.me && S.me.reels) drawNav(); }).catch(() => { /* без профиля меню остаётся прежним */ });
+  /* 13.12 · Александр: в шапке и в «Мои бренды» — лого бренда, а не буква: сразу видно, с каким брендом работаешь.
+     Лого прозрачное и бывает светлым, поэтому фон плашки выбираем по яркости самого лого (светлое — на тёмном).
+     Не загрузилось — остаётся буква, как раньше. */
+  function brandAva(name, logo) {
+    const bukva = esc(([...String(name || '').trim()][0] || '').toUpperCase());   // первая буква целиком: имя может начинаться с эмодзи
+    if (!logo) return `<span class="av" data-no-i18n>${bukva}</span>`;
+    const u = absUrl(logo);
+    return `<span class="av foto${logoFon[u] ? ' tm' : ''}" data-no-i18n><img class="blogo" src="${esc(u)}" alt="" width="32" height="32" crossorigin="anonymous" data-bukva="${bukva}"></span>`;
+  }
+  document.addEventListener('load', (e) => {
+    const im = e.target; if (!im || !im.classList || !im.classList.contains('blogo')) return;
+    const u = im.getAttribute('src'); if (u in logoFon) return;
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data; let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 60) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+      logoFon[u] = n > 0 && sum / n > 200;
+    } catch (er) { logoFon[u] = false; }
+    if (logoFon[u]) $$('img.blogo').forEach((x) => { if (x.getAttribute('src') === u) x.parentNode.classList.add('tm'); });
+  }, true);
+  document.addEventListener('error', (e) => {
+    const im = e.target; if (!im || !im.classList || !im.classList.contains('blogo')) return;
+    const a = im.parentNode; a.classList.remove('foto', 'tm'); a.textContent = im.dataset.bukva || '';
+  }, true);
   function drawHead() {
     const h = $('#mhead'); if (!h) return;
     const name = S.brandName || (S.brend && S.brend.name) || '';
-    const slot = (S.brandId || S.brend) && name ? `<a class="mh-proj" id="mproj" href="#/brend"><span class="av">${esc(name.trim().charAt(0).toUpperCase())}</span><span class="n">${esc(name)}</span></a>` : `<a class="mh-proj" id="mproj" href="#/sozdat"><span class="av logo"><img class="znachok" src="/app/jasa-znachok.svg" alt="" width="32" height="32"></span><span class="n">JASA</span></a>`;
+    const slot = (S.brandId || S.brend) && name ? `<a class="mh-proj" id="mproj" href="#/brend">${brandAva(name, S.brandLogo)}<span class="n">${esc(name)}</span></a>` : `<a class="mh-proj" id="mproj" href="#/sozdat"><span class="av logo"><img class="znachok" src="/app/jasa-znachok.svg" alt="" width="32" height="32"></span><span class="n">JASA</span></a>`;
     const c = Math.floor(+S.credits || 0);
     const guest = S.me && S.me.guest, ph = guest ? postovHvatit() : 0;   // S.me приходит после запуска, поэтому цены и кошельки к этому мигу уже объявлены
-    const sig = slot + c + (guest ? 'g' + ph : '') + UI(); if (headSig === sig) return; headSig = sig;
-    h.innerHTML = slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? podarokFraza() + ', один раз.' : 'Пополнить'}">${guest && ph >= 1 ? c + ' кр · ' + ph + ' ' + postSl(ph) : c + ' кр'}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
+    let nz = false; try { nz = backNeeded(); } catch (e) { /* маршруты ещё не объявлены — первый кадр без стрелки */ }
+    const strelka = nz ? '<button type="button" class="mh-back" id="mback" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>' : '';
+    const sig = strelka.length + slot + c + (guest ? 'g' + ph : '') + UI(); if (headSig === sig) return; headSig = sig;
+    h.innerHTML = strelka + slot + `<span class="sp"></span>${window.JASA_I18N ? `<button type="button" class="mh-lang" id="mlang" data-no-i18n aria-label="${esc(window.JASA_I18N.t('Язык'))}: ${window.JASA_I18N.NAZV[UI()]}" title="RU · KZ · EN">${window.JASA_I18N.KOD[UI()]}</button>` : ''}<a class="mh-cr ${c < 10 ? 'low' : ''} ${guest ? 'gost' : ''}" id="mcred" href="#/kabinet" title="${guest ? podarokFraza() + ', один раз.' : 'Пополнить'}">${guest && ph >= 1 ? c + ' кр · ' + ph + ' ' + postSl(ph) : c + ' кр'}</a>${guest ? '<a class="mh-in" href="#/kabinet">Войти</a>' : ''}<button type="button" class="mh-help" id="mhelp" aria-label="Помощь"><svg class="ic"><use href="#i-help"/></svg></button>`;
   }
   document.addEventListener('click', (e) => { if (e.target.closest('#mhelp')) { const f = $('#fab'); if (f) f.click(); } });
   // Первый вход: один экран «Выберите язык», пока не выбран — приложение не показываем. Язык влияет на тексты результатов, кнопки пока русские.
@@ -1149,7 +1194,7 @@
       otpR(); btn.textContent = vgoTekst(panel);   // пока шла проверка, человек мог сменить качество — цена на кнопке по нынешнему
       if (rk && rk.uroven === 'vysoko') {
         const box = $('.vrisk', panel) || panel.insertAdjacentElement('beforeend', Object.assign(document.createElement('div'), { className: 'vrisk warn' }));
-        box.innerHTML = `<b>Перед съёмкой:</b> ${esc(rk.soobshchenie)}${rk.chasti > 1 ? ` Можно разбить на ${rk.chasti} ролика по 5 с — всего ${rk.chasti * rk.kredity} кр вместо ${rk.kredity}.` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${rk.mozhno_glavnoe ? '<button class="btn sm accent vmain" type="button">Оставить главное · бесплатно</button>' : ''}<button class="btn sm quiet vasis" type="button">Снять как есть · ${esc(rk.kredity)} кр</button></div>`;
+        box.innerHTML = `<b>Перед съёмкой:</b> ${String(rk.soobshchenie || '').replace(/\.\s+/g, '.\n').split('\n').map((p) => '<span>' + esc(p) + '</span>').join(' ')}${rk.chasti > 1 ? ` <span>Можно разбить на ${rk.chasti} ролика по 5 с — всего ${rk.chasti * rk.kredity} кр вместо ${rk.kredity}.</span>` : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${rk.mozhno_glavnoe ? '<button class="btn sm accent vmain" type="button">Оставить главное · бесплатно</button>' : ''}<button class="btn sm quiet vasis" type="button">Снять как есть · ${esc(rk.kredity)} кр</button></div>`;
         if ($('.vmain', box)) $('.vmain', box).onclick = () => { $('.vprompt', panel).value = rk.glavnoe; panel.dataset.riskOk = rk.glavnoe.trim(); box.remove(); toast('Оставил первое событие — проверьте текст и нажмите «Снять»'); };
         $('.vasis', box).onclick = () => { panel.dataset.riskOk = prompt; box.remove(); startVideo(btn, item, el); };
         return;
@@ -2250,7 +2295,7 @@
     try { const x = new URL(u); if (/^https?:$/.test(x.protocol) && SVOI_HOSTY.test(x.hostname)) return x.href; } catch (e) { /* не адрес */ }
     return '';
   }
-  window.JASA = { istChto, opKlyuch, opGotovo, openSec, api, esc, toast, zanyato, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, kupitList, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
+  window.JASA = { brandAva, drawHead, istChto, opKlyuch, opGotovo, openSec, api, esc, toast, zanyato, voice, spend, $, $$, arr, lightbox, routes, route, S, store, topbar, toB64, compose, trimAlpha, loadImg, API_BASE, TG: !!TG, loadMe, shrink, confirm: askConfirm, prompt: askPrompt, kupitList, bsheet, bsHead, blokName, dotfix: dotfix2, slej: slej2, absUrl, nishaIdei, GRUPPA_URL };
   window.addEventListener('jasa:ready', route);
   if (!window.JASA_DEFER) route();
 })();

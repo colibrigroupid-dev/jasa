@@ -496,6 +496,7 @@
       try { serverom = await izServera(j, imyaFajla(j), btn, opts); } catch (e) { console.warn('отчёт: сервер не напечатал, собираю в браузере', e); }
       if (serverom) { idet = false; if (btn) { btn.disabled = false; btn.innerHTML = o; } return; }
       const blob = await sobrat(j, (s) => { if (btn) btn.innerHTML = '<span class="spin"></span> ' + esc(s); });
+      if (btn && TG && window.Telegram && window.Telegram.WebApp) btn.innerHTML = '<span class="spin"></span> Отправляю файл…';
       await otdat(blob, imyaFajla(j), j);
       if (razlozhit.obrezano) toast('Отчёт скачан, но на ' + razlozhit.obrezano + ' стр. часть очень длинного текста не поместилась — полный текст есть на экране');
     } catch (e) { console.warn('отчёт:', e); const m = e && e.message ? String(e.message) : ''; toast('Отчёт не собрался: ' + (/[а-яё]/i.test(m) ? m : 'проверьте интернет и попробуйте ещё раз')); }

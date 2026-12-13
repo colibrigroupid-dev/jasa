@@ -117,6 +117,7 @@
 
   function otkryt(t) {
     if (!t) return;
+    stil();   // 13.12: из «Идей» лист шаблона открывается без захода на экран «Шаблоны» — оформление ставил только тот экран, и форма выходила голой
     const P = (D && D.polya) || {};
     const polya = arr(t.polya).filter((k) => P[k]);
     const zn = izvestno();
