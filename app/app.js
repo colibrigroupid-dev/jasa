@@ -1930,6 +1930,8 @@
   // ---------- лист покупки (выпуск 21): три пакета карточками, одно нажатие — счёт, оплата переводом в Kaspi ----------
   // Открывается с баланса в шапке, из «Пополнить» и сам — когда сервер отказал из-за нехватки кредитов (ответ 402 с kod net_kreditov).
   const oplCeny = () => (S.me && S.me.ceny_oplaty) || (S.ceny && S.ceny.oplata) || {};
+  // 13.12.2026: реквизитов получателя нет — оплату не принимаем: не зовём переводить, не показываем «Я оплатил» и поле чека
+  const oplGotova = () => !!(S.me && S.me.rekvizity && S.me.rekvizity.gotovo);
   const spc = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const multSl = (x) => { const a = x % 10, b = x % 100; return a === 1 && b !== 11 ? 'мультик' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'мультика' : 'мультиков'; };
   // мультики на карточке — только когда раздел открыт этому человеку или всем: закрытое не обещаем
@@ -1961,10 +1963,15 @@
     const estAgent = () => { const c = oplCeny(); return !!(c.agentstvo && (c.pakety || {})[c.agentstvo]); };
     const seg = () => (estAgent() ? `<div class="bs-seg pk-seg" role="group" aria-label="Кому пакет">${[['svoi', 'Для себя'], ['agent', 'Агентствам']].map(([k, t]) => `<button type="button" data-pk-vid="${k}" class="${vid === k ? 'on' : ''}" aria-pressed="${vid === k}">${t}</button>`).join('')}</div>` : '');
     const telo = () => `${o.prichina ? `<p class="pk-pr">${esc(String(o.prichina).replace(/\s*(Пополнить можно в кабинете\.|Кабинетте толтыруға болады\.)\s*$/, ''))}</p>` : ''}${seg()}${paketKarty(vid)}
-      <p class="small dim pk-sn">Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi.</p>
+      <p class="small dim pk-sn">${oplGotova() ? 'Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi.' : 'Пакеты разовые, кредиты не сгорают.'}</p>
       <a class="bs-link" href="#/stoimost" data-bs-close>Сколько что стоит</a>`;
     const schetHtml = (s, rk) => {
       const rekv = rk && rk.gotovo ? `<div class="rekv">${['poluchatel', 'kaspi', 'iban', 'bin'].filter((k) => rk[k]).map((k) => `<span><span>${({ poluchatel: 'Получатель', kaspi: 'Kaspi', iban: 'IBAN', bin: 'БИН' })[k]}</span>: <b data-copy="${esc(rk[k])}" data-no-i18n title="Скопировать">${esc(rk[k])}</b></span>`).join('')}</div>` : `<p class="small muted">${esc((rk || {}).tekst || '')}</p>`;
+      const mozhno = !!(rk && rk.gotovo);   // без реквизитов: сумма, номер счёта и текст сервера — без «переведите», поля чека и «Я оплатил»
+      if (!mozhno) return `<div class="pk-schet"><div class="pk-sum"><b data-no-i18n>${tng(s.tenge)}</b>${podpisSchet(s)}</div>
+        <p class="small"><span>Счёт</span> <b class="mono" data-copy="${esc(s.id)}" data-no-i18n title="Скопировать номер">${esc(s.id)}</b></p>
+        ${rekv}
+        <button type="button" class="bs-link" data-pk-nazad>Выбрать другой пакет</button></div>`;
       return `<div class="pk-schet"><div class="pk-sum"><b data-no-i18n>${tng(s.tenge)}</b>${podpisSchet(s)}</div>
         <p class="small"><span>Счёт</span> <b class="mono" data-copy="${esc(s.id)}" data-no-i18n title="Скопировать номер">${esc(s.id)}</b>${s.naznachenie ? ` · <span>назначение платежа:</span> <b data-copy="${esc(s.naznachenie)}" data-no-i18n>${esc(s.naznachenie)}</b>` : ''}</p>
         <p class="small">Переведите сумму в Kaspi и нажмите «Я оплатил». Кредиты зачислим после проверки перевода. <span>Обычно в течение часа.</span>${s.do ? ` <span>Оплатить до:</span> <span data-no-i18n>${esc(String(s.do).replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$3.$2.$1'))}</span>` : ''}</p>
@@ -2017,7 +2024,7 @@
       ${agT ? `<button type="button" class="chip pk-ag ${String(podsvet() || '').replace(/\s/g, '') === ag ? 'on' : ''}" data-kupit="paket" data-paket="${esc(ag)}"><span>Агентствам: ${spc(ag)} кредитов</span> <b data-no-i18n>${tng(agT)}</b></button>` : ''}
       <p class="small" style="margin-top:10px"><a href="#/stoimost">Сколько что стоит</a></p>
       <div class="summa"><input id="summa" type="number" min="${esc((c.summa || {}).min || 1000)}" step="100" placeholder="Своя сумма, ₸" inputmode="numeric"><button class="btn sm quiet" data-kupit="summa">Счёт на сумму</button><small class="dim">по ${esc((c.summa || {}).tenge_za_kr || 14)} ₸ за кредит — пакеты выгоднее</small></div>
-      <p class="small dim" style="margin-top:10px">Счёт оплачивается в Kaspi, кредиты зачисляются после подтверждения. Один чек — одно зачисление.</p></div>`;
+      ${(m.rekvizity || {}).gotovo ? '<p class="small dim" style="margin-top:10px">Счёт оплачивается в Kaspi, кредиты зачисляются после подтверждения. Один чек — одно зачисление.</p>' : ''}</div>`;
   }
   function schetaHtml(m) {
     const sc = arr(m.scheta); if (!sc.length) return '';
@@ -2217,7 +2224,7 @@
       <h2 class="cn-h2">Все варианты</h2>
       <div class="tiers">${vidno.map((t) => `<div class="tier ${t.hot ? 'hot' : ''}">${t.znak ? `<span class="pk-zn">${esc(t.znak)}</span>` : ''}<span class="caps">${esc(t.kto)}</span><h3>${esc(t.n)}</h3><div class="price">${esc(cenaT(t))}${t.per ? `<small> ${esc(t.per)}</small>` : ''}</div><ul>${liT(t).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="btn ${t.hot ? 'accent' : 'quiet'}" data-tarif="${esc(t.n)}">${esc(t.knopka)}</button></div>`).join('')}</div>
       ${prochie.map((k) => `<p class="muted cn-pak">${esc('Агентствам: ' + sp(k) + ' кредитов — ' + tng(pak[k]) + '. Это ' + Math.floor(k / p1) + ' ' + postSl(Math.floor(k / p1)) + ' с картинкой.')} <button type="button" class="lnk" data-paket="${k}">Купить</button></p>`).join('')}
-      <p class="muted cn-kak">Как платить: нажимаете «Купить», переводите в Kaspi по реквизитам и нажимаете «Я оплатил». Мы проверяем перевод — и кредиты на балансе.</p></div>`;
+      ${oplGotova() ? '<p class="muted cn-kak">Как платить: нажимаете «Купить», переводите в Kaspi по реквизитам и нажимаете «Я оплатил». Мы проверяем перевод — и кредиты на балансе.</p>' : ''}</div>`;
     main.onclick = (e) => {
       const ch = e.target.closest('[data-kto]');
       if (ch) { hap('sel'); kto = ch.dataset.kto; store.set('cenyKto', kto); $$('[data-kto]', main).forEach((x) => { x.classList.toggle('on', x === ch); x.setAttribute('aria-pressed', x === ch); }); $('#cnpan').innerHTML = panel(); return; }

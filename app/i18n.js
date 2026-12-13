@@ -210,6 +210,8 @@
     'Пост каждый день': ['Күн сайын пост', 'A post every day'], 'Для начала': ['Бастау үшін', 'To get started'], 'SMM, ведёте клиентов': ['SMM, клиенттерді жүргізесіз', 'SMM, you run client accounts'],
     'Для себя': ['Өзім үшін', 'For me'], 'Агентствам': ['Агенттіктерге', 'For agencies'], 'Кому пакет': ['Пакет кімге', 'Who the pack is for'],
     'Пакеты разовые, кредиты не сгорают. Оплата — переводом в Kaspi.': ['Пакеттер бір реттік, кредиттер күймейді. Төлем — Kaspi арқылы аударыммен.', 'Packs are one-off, credits never expire. Payment is by Kaspi transfer.'],
+    'Пакеты разовые, кредиты не сгорают.': ['Пакеттер бір реттік, кредиттер күймейді.', 'Packs are one-off, credits never expire.'],
+    'Оплата временно недоступна: меняем способ оплаты. Напишите боту @jasa_asia_bot номер счёта — сообщим, когда можно будет оплатить.': ['Төлем уақытша қолжетімсіз: төлем тәсілін ауыстырып жатырмыз. @jasa_asia_bot ботына шот нөмірін жазыңыз — төлеуге болатын кезде хабарлаймыз.', 'Payment is temporarily unavailable: we are changing the payment method. Send the invoice number to @jasa_asia_bot — we will let you know when you can pay.'],
     'Сколько что стоит': ['Ненің бағасы қанша', 'What things cost'], 'Счёт': ['Шот', 'Invoice'], 'Я оплатил': ['Төледім', 'I have paid'], 'Получили': ['Алдық', 'Got it'],
     'Номер чека Kaspi — с ним проверим быстрее': ['Kaspi чегінің нөмірі — онымен тезірек тексереміз', 'Kaspi receipt number — it speeds up the check'],
     'Сценарий и картинки': ['Сценарий мен суреттер', 'Script and pictures'], 'Чёткий ролик': ['Анық ролик', 'Sharp clip'], 'Всего': ['Барлығы', 'Total'],
